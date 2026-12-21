@@ -1,0 +1,34 @@
+name = "gitaclarity-worker"
+
+main = "src/index.ts"
+
+compatibility_date = "2024-09-30"
+
+[env.dev]
+workers_dev = true
+http_port = 8787
+
+[env.prod]
+workers_dev = false
+
+[vars.dev]
+
+[vars.prod]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gitaclarity-dev"
+database_id = ""
+
+[[r2_buckets]]
+binding = "ASSETS"
+bucket_name = "gitaclarity-wisdom"
+
+[kv_namespaces]
+binding = "KVF"
+preview_name = "gitaclarity-prod"
+workers_dev_name = "gitaclarity-prod"
+
+[[env.secrets]]
+# Uncomment and set your Gemini key to enable live AI generation:
+# GEMINI_API_KEY = "your-gemini-key-here"

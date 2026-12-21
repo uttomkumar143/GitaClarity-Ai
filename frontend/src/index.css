@@ -1,0 +1,169 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --obsidian: #070b14;
+  --gold: #f5c563;
+  --cyan: #22d3ee;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--obsidian);
+  background-image:
+    radial-gradient(1100px 620px at 12% -8%, rgba(245, 197, 99, 0.1), transparent 62%),
+    radial-gradient(900px 560px at 92% 4%, rgba(34, 211, 238, 0.09), transparent 60%),
+    radial-gradient(800px 520px at 50% 108%, rgba(99, 102, 241, 0.08), transparent 65%),
+    linear-gradient(180deg, #070b14 0%, #060912 48%, #04070d 100%);
+  background-attachment: fixed;
+  color: #e2e8f0;
+  font-family: Inter, 'Noto Sans Bengali', system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(245, 197, 99, 0.28);
+  color: #fff8e7;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(245, 197, 99, 0.35), rgba(34, 211, 238, 0.25));
+  border-radius: 999px;
+  border: 2px solid #070b14;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(245, 197, 99, 0.8);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+@layer components {
+  .glass {
+    @apply relative rounded-3xl border border-white/[0.08] bg-white/[0.035] shadow-glass backdrop-blur-xl;
+  }
+
+  .glass-strong {
+    @apply relative rounded-3xl border border-white/[0.11] bg-white/[0.055] shadow-glass backdrop-blur-2xl;
+  }
+
+  .glass::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(140deg, rgba(255, 255, 255, 0.09), transparent 34%, transparent 68%, rgba(245, 197, 99, 0.06));
+    opacity: 0.75;
+    mix-blend-mode: overlay;
+  }
+
+  .gold-text {
+    background: linear-gradient(100deg, #ffe6ad 0%, #f5c563 42%, #d8a445 78%, #ffe6ad 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .cyan-text {
+    background: linear-gradient(100deg, #67e8f9, #22d3ee 60%, #0e7490);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hairline {
+    background: linear-gradient(90deg, transparent, rgba(245, 197, 99, 0.45), rgba(34, 211, 238, 0.35), transparent);
+    height: 1px;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .btn-gold {
+    @apply btn bg-gradient-to-br from-gold-light via-gold to-gold-dark text-obsidian-300 shadow-glow-gold hover:brightness-110 active:scale-[0.985];
+  }
+
+  .btn-ghost {
+    @apply btn border border-white/10 bg-white/[0.04] text-slate-200 hover:border-gold/40 hover:bg-white/[0.07] hover:text-white;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium tracking-wide text-slate-300;
+  }
+
+  .label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400;
+  }
+
+  .devnagari {
+    font-family: 'Noto Serif Devanagari', 'Noto Serif Bengali', Georgia, serif;
+    line-height: 1.9;
+    letter-spacing: 0.01em;
+  }
+
+  .bn-text {
+    font-family: 'Noto Sans Bengali', 'Noto Serif Bengali', Inter, sans-serif;
+    line-height: 1.85;
+  }
+
+  .bengali-serif {
+    font-family: 'Noto Serif Bengali', 'Noto Sans Bengali', Georgia, serif;
+  }
+
+  .glow-ring {
+    box-shadow:
+      0 0 0 1px rgba(245, 197, 99, 0.22),
+      0 0 28px rgba(245, 197, 99, 0.16),
+      inset 0 0 28px rgba(34, 211, 238, 0.06);
+  }
+
+  .scene-gradient {
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(34, 211, 238, 0.16), transparent 60%),
+      radial-gradient(80% 70% at 20% 100%, rgba(245, 197, 99, 0.2), transparent 65%),
+      linear-gradient(180deg, #0a1120, #050810);
+  }
+
+  .shimmer-line {
+    background: linear-gradient(90deg, transparent, rgba(245, 197, 99, 0.5), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 2.6s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hide native disclosure markers in custom <summary> */
+summary::-webkit-details-marker {
+  display: none;
+}
