@@ -17,7 +17,7 @@ function computeCorpusChecksum(): string {
 
 const lines: string[] = [];
 
-lines.push('-- GitaClarity AI — Idempotent Verified Knowledge Base Seed (20 Canonical Verses)');
+lines.push(`-- GitaClarity AI — Idempotent Verified Knowledge Base Seed (${VERIFIED_VERSES.length} Canonical Verses)`);
 lines.push('-- Generated directly from src/data/verses.ts, src/data/chapters.ts, and src/data/starters.ts');
 lines.push('-- Safe to re-run without creating duplicate rows or altering unrelated data.');
 lines.push('PRAGMA foreign_keys = ON;');
@@ -141,7 +141,7 @@ const corpusChecksum = computeCorpusChecksum();
 lines.push(
   `INSERT INTO corpus_versions (version, edition_id, published_count, corpus_checksum, release_notes, published_at) VALUES (` +
     `${sqlStr(CORPUS_VERSION)}, ${sqlStr(EDITION_ID)}, ${VERIFIED_VERSES.length}, ${sqlStr(corpusChecksum)}, ` +
-    `${sqlStr('Initial 20 verified canonical verses across trilingual bn/en/hi editions.')}, ${sqlStr(PUBLISHED_AT)}` +
+    `${sqlStr(`${VERIFIED_VERSES.length} verified canonical verses across trilingual bn/en/hi editions.`)}, ${sqlStr(PUBLISHED_AT)}` +
     `) ON CONFLICT(version) DO UPDATE SET ` +
     `published_count = excluded.published_count, corpus_checksum = excluded.corpus_checksum, ` +
     `release_notes = excluded.release_notes, published_at = excluded.published_at;`

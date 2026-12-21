@@ -14,7 +14,9 @@ const chapterData: ChapterModuleData = {
     "bn": "সত্ত্ব (স্বচ্ছতা), রজঃ (অস্থিরতা) ও তমঃ (জড়তা) বুঝে নিজের মানসিক অবস্থা সামলানো।",
     "hi": "सत्त्व (स्पष्टता), रजस (चंचलता) और तमस (जड़ता) को समझकर मानसिक संतुलन साधना।"
   },
-  "verifiedVerseIds": []
+  "verifiedVerseIds": [
+    "BG-14.5"
+  ]
 };
 
 export default chapterData;

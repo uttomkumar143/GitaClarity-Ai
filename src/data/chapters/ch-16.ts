@@ -15,7 +15,8 @@ const chapterData: ChapterModuleData = {
     "hi": "निर्भयता, सरलता और ईमानदारी की तुलना अनियंत्रित क्रोध, लोभ और अहंकार से करना।"
   },
   "verifiedVerseIds": [
-    "BG-16.1"
+    "BG-16.1",
+    "BG-16.21"
   ]
 };
 

@@ -303,6 +303,52 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     keywords: ['calm', 'mind', 'balance', 'equanimity', 'stress', 'restless', 'yoga', 'success', 'failure'],
   }),
   makeVerse({
+    id: 'BG-2.56',
+    chapter: 2,
+    verse: 56,
+    sanskrit: 'दुःखेष्वनुद्विग्नमनाः सुखेषु विगतस्पृहः । वीतरागभयक्रोधः स्थितधीर्मुनिरुच्यते ॥',
+    transliteration: 'duḥkheṣv anudvigna-manāḥ sukheṣu vigata-spṛhaḥ | vīta-rāga-bhaya-krodhaḥ sthita-dhīr munir ucyate ||',
+    translation: {
+      en: 'One whose mind is undisturbed in sorrow, free from longing in pleasure, and free from attachment, fear and anger, is called a sage of steady wisdom.',
+      bn: 'দুঃখে যার মন উদ্বিগ্ন হয় না, সুখে যার স্পৃহা থাকে না, যিনি রাগ, ভয় ও ক্রোধ থেকে মুক্ত—তাঁকেই স্থিতধী মুনি বলা হয়।',
+      hi: 'दुख में जिसका मन उद्विग्न नहीं होता, सुख में जिसकी स्पृहा निवृत्त हो गई है, जिसके मन से राग, भय और क्रोध नष्ट हो गए हैं, वह मुनि स्थितप्रज्ञ कहलाता है।',
+    },
+    context: {
+      en: 'Arjuna asks Krishna how a person of steady wisdom speaks, sits, and walks through everyday life. Krishna responds by describing inner balance in both hardship and ease.',
+      bn: 'অর্জুন শ্রীকৃষ্ণকে জিজ্ঞাসা করেন স্থিতপ্রজ্ঞ মানুষ দৈনন্দিন জীবনে কীভাবে থাকেন, কথা বলেন ও চলেন। উত্তরে শ্রীকৃষ্ণ সুখ ও দুঃখ উভয় অবস্থাতেই অন্তরের ভারসাম্যের বর্ণনা দেন।',
+      hi: 'अर्जुन श्रीकृष्ण से पूछते हैं कि स्थिर बुद्धि वाला मनुष्य दैनिक जीवन में कैसे रहता और आचरण करता है। उत्तर में श्रीकृष्ण सुख और दुख दोनों में आंतरिक संतुलन का वर्णन करते हैं।',
+    },
+    whyThisVerse: {
+      en: 'It frames calm steadiness not as numbness, but as freedom from being swept away by spikes of fear, anger, or craving.',
+      bn: 'এটি শান্ত স্থিরতাকে অনুভূতিহীনতা নয়, বরং ভয়, ক্রোধ ও প্রবল আসক্তির ঝড়ে ভেসে না যাওয়ার স্বাধীনতা হিসেবে দেখায়।',
+      hi: 'यह श्लोक स्थिरता को संवेदनहीनता नहीं, बल्कि भय, क्रोध और लालसा के आवेगों से मुक्त रहने के रूप में समझाता है।',
+    },
+    whatItDoesNotMean: {
+      en: 'It does not mean suppressing genuine grief or pretending hardship does not hurt; it points to staying grounded while feeling.',
+      bn: 'এর অর্থ সত্যিকারের শোক চেপে রাখা বা কষ্ট অস্বীকার করা নয়; বরং অনুভূতির মাঝেও নিজের ভিত স্থির রাখা।',
+      hi: 'इसका अर्थ वास्तविक दुख को दबाना या पीड़ा से इनकार करना नहीं है; यह अनुभव के बीच संतुलित रहने का संकेत है।',
+    },
+    interpretations: {
+      modern: {
+        en: 'Emotional steadiness is a trainable skill: lower reactivity to pain, lower grasping at pleasure, lower anger.',
+        bn: 'আবেগিক স্থিরতা অনুশীলনযোগ্য দক্ষতা: দুঃখে কম প্রতিক্রিয়া, সুখে কম আঁকড়ে ধরা, কম ক্রোধ।',
+        hi: 'भावनात्मक स्थिरता एक अभ्यास-योग्य कौशल है: दुख में कम प्रतिक्रिया, सुख में कम पकड़ और कम क्रोध।',
+      },
+      advaita: {
+        en: 'The steady one knows the Self is neither pained nor pleased. Experiences arise; the knower stays still.',
+        bn: 'স্থিতধী জানেন আত্মা দুঃখ বা সুখ পায় না। অভিজ্ঞতা আসে; জ্ঞাতা স্থির থাকে।',
+        hi: 'स्थिरबुद्धि साधक जानता है कि आत्मतत्त्व सुख-दुख से परे है; अनुभव आते-जाते हैं, साक्षी स्थिर रहता है।',
+      },
+      bhakti: {
+        en: 'Steadiness grows when the heart rests in one unchanging refuge rather than in changing events.',
+        bn: 'হৃদয় যখন পরিবর্তনশীল ঘটনায় নয়, অপরিবর্তনীয় আশ্রয়ে বিশ্রাম নেয়, তখনই স্থিরতা বাড়ে।',
+        hi: 'जब हृदय बदलती परिस्थितियों की बजाय एक स्थिर आश्रय में विश्राम करता है, तब संतुलन स्वाभाविक रूप से बढ़ता है।',
+      },
+    },
+    topics: ['anger', 'anxiety', 'self_control'],
+    keywords: ['steady', 'sorrow', 'pleasure', 'fear', 'anger', 'attachment', 'balance', 'calm', 'sage'],
+  }),
+  makeVerse({
     id: 'BG-2.62',
     chapter: 2,
     verse: 62,
@@ -347,6 +393,52 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     },
     topics: ['anger', 'self_control', 'relationships'],
     keywords: ['anger', 'angry', 'rumination', 'craving', 'attachment', 'resentment', 'frustrated', 'let go'],
+  }),
+  makeVerse({
+    id: 'BG-2.63',
+    chapter: 2,
+    verse: 63,
+    sanskrit: 'क्रोधाद्भवति सम्मोहः सम्मोहात्स्मृतिविभ्रमः । स्मृतिभ्रंशाद् बुद्धिनाशो बुद्धिनाशात्प्रणश्यति ॥',
+    transliteration: 'krodhād bhavati sammohaḥ sammohāt smṛti-vibhramaḥ | smṛti-bhraṁśād buddhi-nāśo buddhi-nāśāt praṇaśyati ||',
+    translation: {
+      en: 'From anger comes delusion; from delusion, confusion of memory; from that, loss of reason; and from loss of reason, one perishes.',
+      bn: 'ক্রোধ থেকে মোহ, মোহ থেকে স্মৃতিভ্রংশ, স্মৃতিভ্রংশ থেকে বুদ্ধিনাশ, আর বুদ্ধিনাশে মানুষ বিনষ্ট হয়।',
+      hi: 'क्रोध से उत्पन्न होता है मोह और मोह से स्मृति-विभ्रम। स्मृति के भ्रमित होने पर बुद्धि का नाश होता है और बुद्धि के नाश होने से मनुष्य नष्ट हो जाता है।',
+    },
+    context: {
+      en: 'Continuing directly from verse 2.62 on how dwelling on craving breeds anger, Krishna traces the final steps showing how unchecked anger clouds memory and judgment.',
+      bn: '২.৬২ শ্লোকের ধারাবাহিকতায় শ্রীকৃষ্ণ দেখান কীভাবে অনিয়ন্ত্রিত ক্রোধ ধাপে ধাপে স্মৃতি, বিচারবুদ্ধি ও ভারসাম্যকে গ্রাস করে।',
+      hi: 'श्लोक २.६२ के क्रम में श्रीकृष्ण आगे स्पष्ट करते हैं कि अनियंत्रित क्रोध किस प्रकार धीरे-धीरे स्मृति और विवेक को धूमिल कर देता है।',
+    },
+    whyThisVerse: {
+      en: 'It gives a crystal-clear cause-and-effect map of why heated decisions backfire, inviting a quiet pause before reacting.',
+      bn: 'রাগের মাথায় নেওয়া সিদ্ধান্ত কেন ক্ষতিকর হয়, তার স্পষ্ট ধারাবাহিক মানচিত্র দিয়ে এটি প্রতিক্রিয়ার আগে একটু থামার পরামর্শ দেয়।',
+      hi: 'यह स्पष्ट करता है कि क्रोध में लिए गए निर्णय क्यों बिगड़ जाते हैं, और प्रतिक्रिया से पहले ठहरने की प्रेरणा देता है।',
+    },
+    whatItDoesNotMean: {
+      en: 'It does not shame you for feeling angry; anger is a signal to pause and protect your clarity before speaking or acting.',
+      bn: 'রাগ অনুভব করলেই নিজেকে দোষী ভাবতে বলা হয়নি; এটি কথা বা কাজের আগে থেমে স্বচ্ছতা রক্ষা করার সতর্কবার্তা।',
+      hi: 'यह क्रोध आने पर अपराधबोध नहीं देता; बल्कि बोलने या करने से पहले रुककर विवेक की रक्षा करने का संकेत देता है।',
+    },
+    interpretations: {
+      modern: {
+        en: 'Anger is a five-second chemical wave before judgment degrades. Breathe, delay the reply, then decide.',
+        bn: 'ক্রোধ বিচারশক্তি ক্ষয়ের আগে পাঁচ সেকেন্ডের রাসায়নিক তরঙ্গ। শ্বাস নাও, উত্তর দিতে দেরি করো, তারপর সিদ্ধান্ত নাও।',
+        hi: 'क्रोध निर्णय बिगड़ने से पहले की एक तीव्र आवेग-लहर है। सांस लें, उत्तर को थोड़ा रोकें, फिर निर्णय करें।',
+      },
+      advaita: {
+        en: 'Anger is a passing modification of mind, not your self. Watch it as a witness; it cannot rule what it cannot claim.',
+        bn: 'ক্রোধ মনের ক্ষণস্থায়ী পরিবর্তন, তোমার আত্মা নয়। সাক্ষীর মতো দেখো; যা তোমাকে দাবি করতে পারে না, তা শাসনও করতে পারে না।',
+        hi: 'क्रोध मन की एक क्षणिक वृत्ति है, आपका वास्तविक स्वरूप नहीं। इसे साक्षी बनकर देखने पर इसका प्रभाव शांत हो जाता है।',
+      },
+      bhakti: {
+        en: 'Chant, bow, or simply remember: the Lord is patient with you. Let His patience become yours.',
+        bn: 'জপ করো, প্রণাম করো, বা শুধু স্মরণ করো: প্রভু তোমার প্রতি ধৈর্যশীল। তাঁর ধৈর্যই তোমার ধৈর্য হোক।',
+        hi: 'स्मरण करें और ठहरें: ईश्वर आपके प्रति धैर्यवान हैं; उसी धैर्य को अपने व्यवहार में उतरने दें।',
+      },
+    },
+    topics: ['anger', 'relationships', 'self_control'],
+    keywords: ['anger', 'delusion', 'memory', 'judgment', 'reason', 'pause', 'conflict', 'reactivity'],
   }),
   makeVerse({
     id: 'BG-2.70',
@@ -485,6 +577,98 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     },
     topics: ['purpose', 'work', 'duty'],
     keywords: ['purpose', 'comparison', 'authentic', 'path', 'career', 'envy', 'identity', 'self-doubt', 'imposter'],
+  }),
+  makeVerse({
+    id: 'BG-4.7',
+    chapter: 4,
+    verse: 7,
+    sanskrit: 'यदा यदा हि धर्मस्य ग्लानिर्भवति भारत । अभ्युत्थानमधर्मस्य तदात्मानं सृजाम्यहम् ॥',
+    transliteration: 'yadā yadā hi dharmasya glānir bhavati bhārata | abhyutthānam adharmasya tadātmānaṁ sṛjāmy aham ||',
+    translation: {
+      en: 'Whenever virtue declines and unrighteousness rises, O Bharata, then I manifest Myself.',
+      bn: 'হে ভারত, যখনই ধর্মের ক্ষয় ও অধর্মের উত্থান হয়, তখনই আমি নিজেকে প্রকাশ করি।',
+      hi: 'हे भारत! जब-जब धर्म की हानि और अधर्म की वृद्धि होती है, तब-तब मैं स्वयं को प्रकट करता हूँ।',
+    },
+    context: {
+      en: 'In Chapter 4, Krishna explains the enduring lineage of wisdom and reassures Arjuna that righteous order is never permanently abandoned when times grow dark.',
+      bn: 'চতুর্থ অধ্যায়ে শ্রীকৃষ্ণ শাশ্বত জ্ঞানের পরম্পরা ব্যাখ্যা করেন এবং অর্জুনকে আশ্বস্ত করেন যে কঠিন সময়েও ন্যায় ও ধর্ম চিরতরে হারিয়ে যায় না।',
+      hi: 'चौथे अध्याय में श्रीकृष्ण सनातन ज्ञान की परंपरा समझाते हुए अर्जुन को आश्वस्त करते हैं कि कठिन समय में भी धर्म और न्याय पूरी तरह समाप्त नहीं होते।',
+    },
+    whyThisVerse: {
+      en: 'When fairness feels overwhelmed, this verse restores hope that renewal and integrity continually re-emerge.',
+      bn: 'অন্যায় বা অস্থিরতা প্রবল মনে হলে এই শ্লোক মনে আশা জাগায় যে সত্য, ন্যায় ও পুনর্গঠন আবারও জেগে ওঠে।',
+      hi: 'जब अव्यवस्था और अन्याय भारी लगें, तो यह श्लोक आशा देता है कि संतुलन और सद्भाव पुनः स्थापित होते हैं।',
+    },
+    whatItDoesNotMean: {
+      en: 'It does not excuse passive neglect of harm or self-righteousness; standing for fairness begins with honest, grounded conduct.',
+      bn: 'এর অর্থ অন্যায় দেখে নিষ্ক্রিয় থাকা বা নিজেকেই একমাত্র সঠিক ভাবা নয়; ন্যায়ের শুরু হয় নিজের সৎ ও সংযত আচরণ থেকে।',
+      hi: 'इसका अर्थ निष्क्रिय बैठकर प्रतीक्षा करना या अहंकारपूर्ण पक्षपात नहीं है; धर्म का आरंभ अपने ईमानदार आचरण से होता है।',
+    },
+    interpretations: {
+      modern: {
+        en: 'Correction is built into the system. When things degrade, restoration is already on its way — align with the repair, not the decay.',
+        bn: 'সংস্কার ব্যবস্থার মধ্যেই আছে। যখন কিছু ভাঙে, পুনর্গঠন ইতিমধ্যেই পথে—ক্ষয়ের বদলে মেরামতের সঙ্গে যুক্ত হও।',
+        hi: 'सुधार की प्रक्रिया जीवन में ही निहित है। जब कुछ बिखरता है, तो पुनर्निर्माण का समय भी साथ चलता है—सुधार का पक्ष चुनें।',
+      },
+      advaita: {
+        en: 'Dharma is order itself. Restoring it inwardly is the same movement as restoring it outwardly.',
+        bn: 'ধর্ম নিজেই বিধান। ভেতরে তা পুনঃপ্রতিষ্ঠা করা বাইরের পুনঃস্থাপনেরই অংশ।',
+        hi: 'धर्म स्वयं संतुलन और व्यवस्था है। इसे भीतर स्थापित करना बाहर की व्यवस्था से जुड़ा है।',
+      },
+      bhakti: {
+        en: 'You are never alone in the fight for what is right. The Divine descends into the very struggle you face.',
+        bn: 'ন্যায়ের লড়াইয়ে তুমি কখনো একা নও। তুমি যে সংগ্রামে আছো, ঈশ্বর সেই সংগ্রামেই অবতীর্ণ হন।',
+        hi: 'न्याय और सत्य के पथ पर आप कभी अकेले नहीं हैं; ईश्वरीय संबल आपके संघर्ष के साथ है।',
+      },
+    },
+    topics: ['duty', 'purpose', 'anxiety'],
+    keywords: ['dharma', 'righteousness', 'renewal', 'hope', 'integrity', 'justice', 'crisis', 'restore'],
+  }),
+  makeVerse({
+    id: 'BG-4.34',
+    chapter: 4,
+    verse: 34,
+    sanskrit: 'तद्विद्धि प्रणिपातेन परिप्रश्नेन सेवया । उपदेक्ष्यन्ति ते ज्ञानं ज्ञानिनस्तत्त्वदर्शिनः ॥',
+    transliteration: 'tad viddhi praṇipātena paripraśnena sevayā | upadekṣyanti te jñānaṁ jñāninas tattva-darśinaḥ ||',
+    translation: {
+      en: 'Know this by prostrating, by enquiring, and by service. The wise who have seen the truth will instruct you in knowledge.',
+      bn: 'প্রণাম, প্রশ্ন ও সেবার মাধ্যমে এটি জানো। সত্যদ্রষ্টা জ্ঞানীগণ তোমাকে জ্ঞান উপদেশ দেবেন।',
+      hi: 'उस ज्ञान को साष्टांग प्रणाम, सरल प्रश्न तथा सेवा करके जानो; ये तत्त्वदर्शी ज्ञानी पुरुष तुम्हें ज्ञान का उपदेश करेंगे।',
+    },
+    context: {
+      en: 'After describing selfless action and inner clarity, Krishna explains how genuine wisdom is learned—not through arrogance, but through humility, sincere questions, and helpfulness.',
+      bn: 'নিষ্কাম কর্ম ও জ্ঞানের মহিমা বলার পর শ্রীকৃষ্ণ শেখার সঠিক পথ দেখান: বিনয়, আন্তরিক প্রশ্ন এবং সেবার মনোভাব।',
+      hi: 'निष्काम कर्म और ज्ञान की महिमा बताने के बाद श्रीकृष्ण सच्चे ज्ञान को सीखने की विधि बताते हैं: विनम्रता, ईमानदार जिज्ञासा और सेवा।',
+    },
+    whyThisVerse: {
+      en: 'When facing confusion you cannot untangle alone, it reminds you that wise mentorship and honest questioning are strengths.',
+      bn: 'একা জটিল সিদ্ধান্তে আটকে গেলে এটি মনে করায় যে অভিজ্ঞ পরামর্শদাতা ও সৎ প্রশ্ন করা দুর্বলতা নয়, শক্তির পরিচয়।',
+      hi: 'जब उलझन अकेले न सुलझे, तो यह श्लोक याद दिलाता है कि योग्य मार्गदर्शन और सच्चे प्रश्न पूछना समझदारी की निशानी है।',
+    },
+    whatItDoesNotMean: {
+      en: 'It does not promote blind obedience without questions—note that Krishna explicitly includes sincere inquiry (pariprashna).',
+      bn: 'এর অর্থ প্রশ্নহীন অন্ধ আনুগত্য নয়—শ্রীকৃষ্ণ নিজেই আন্তরিক প্রশ্ন (পরিপ্ৰশ্ন)-কে শেখার মূল অংশ বলেছেন।',
+      hi: 'इसका अर्थ बिना सोचे-समझे अंधा अनुसरण नहीं है—श्रीकृष्ण ने स्वयं सच्ची जिज्ञासा और प्रश्न पूछने को अनिवार्य माना है।',
+    },
+    interpretations: {
+      modern: {
+        en: 'Humility + good questions + service is the fastest learning loop. Find a mentor, then earn their time.',
+        bn: 'বিনয় + ভালো প্রশ্ন + সেবা—দ্রুততম শিখনচক্র। একজন গুরু খোঁজো, তারপর তার সময় অর্জন করো।',
+        hi: 'विनम्रता, सटीक प्रश्न और सेवा सीखने की सबसे तेज़ प्रक्रिया है। अच्छे मार्गदर्शक से सीखें और अभ्यास करें।',
+      },
+      advaita: {
+        en: 'The teacher outside points to the teacher within. Enquiry (paripraśnā) is the movement of the same Self.',
+        bn: 'বাইরের গুরু ভেতরের গুরুর দিকে দেখান। প্রশ্নই আত্মার স্বীকৃতি।',
+        hi: 'बाहर का मार्गदर्शक भीतर के विवेक की ओर संकेत करता है। सच्ची जिज्ञासा स्वयं सत्य तक ले जाती है।',
+      },
+      bhakti: {
+        en: 'Surrender first, then learn. The ego cannot receive what it insists on judging.',
+        bn: 'আগে আত্মসমর্পণ, তারপর শেখা। অহং যাকে বিচার করে, তা গ্রহণ করতে পারে না।',
+        hi: 'पहले अहंकार छोड़कर विनम्र हों, फिर सीखें; खुला हृदय ही वास्तविक ज्ञान ग्रहण कर पाता है।',
+      },
+    },
+    topics: ['purpose', 'work', 'duty'],
+    keywords: ['mentor', 'learning', 'humility', 'questions', 'inquiry', 'service', 'guidance', 'wisdom'],
   }),
   makeVerse({
     id: 'BG-4.38',
@@ -763,6 +947,52 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     keywords: ['loneliness', 'lonely', 'alone', 'trust', 'gratitude', 'support', 'fear', 'future', 'afraid'],
   }),
   makeVerse({
+    id: 'BG-11.32',
+    chapter: 11,
+    verse: 32,
+    sanskrit: 'कालोऽस्मि लोकक्षयकृत्प्रवृद्धो लोकान्समाहर्तुमिह प्रवृत्तः । ऋतेऽपि त्वां न भविष्यन्ति सर्वे येऽवस्थिताः प्रत्यनीकेषु योधाः ॥',
+    transliteration: 'kālo ’smi loka-kṣaya-kṛt pravṛddho lokān samāhartum iha pravṛttaḥ | ṛte ’pi tvāṁ na bhaviṣyanti sarve ye ’vasthitāḥ pratyanīkeṣu yodhāḥ ||',
+    translation: {
+      en: 'I am Time, the great destroyer of worlds, arisen here to destroy all people. Even without you, all the warriors arrayed in opposing armies shall cease to be.',
+      bn: 'আমি কাল, লোকক্ষয়কারী মহান, এখানে সবাইকে নষ্ট করতে উদ্যত। তুমি ছাড়াও যোদ্ধারা—যারা প্রতিপক্ষে দাঁড়িয়ে আছে—সবাই লুপ্ত হবে।',
+      hi: 'मैं लोकों का नाश करने वाला प्रवृद्ध काल हूँ और इस समय इन लोकों का संहार करने में प्रवृत्त हूँ। जो प्रतिपक्षियों की सेना में स्थित योद्धा हैं, वे सब तुम्हारे बिना भी नहीं रहेंगे।',
+    },
+    context: {
+      en: 'Overwhelmed by the vast cosmic vision revealed in Chapter 11, Arjuna asks who this immense presence is. Krishna replies as Time, placing individual anxiety inside a far larger horizon.',
+      bn: 'একাদশ অধ্যায়ে বিশাল বিশ্বরূপ দেখে বিস্মিত অর্জুন জানতে চান এই মহাশক্তি কে। উত্তরে শ্রীকৃষ্ণ নিজেকে কালরূপে পরিচয় দিয়ে ব্যক্তিগত ভয়কে বৃহৎ পরিসরে স্থাপন করেন।',
+      hi: 'ग्यारहवें अध्याय के विराट स्वरूप को देखकर विस्मित अर्जुन उसका परिचय पूछते हैं। श्रीकृष्ण स्वयं को काल बताकर व्यक्तिगत चिंता को व्यापक दृष्टिकोण में रखते हैं।',
+    },
+    whyThisVerse: {
+      en: 'It softens the burden of feeling solely responsible for controlling every outcome beyond your human reach.',
+      bn: 'সব কিছু একা নিয়ন্ত্রণ করার অসহনীয় ভারকে এটি হালকা করে, নিজের সীমা মেনে শান্তভাবে এগিয়ে যেতে সাহায্য করে।',
+      hi: 'यह हर परिणाम को अकेले नियंत्रित करने का भारी तनाव हल्का करता है और समय के व्यापक प्रवाह को समझने की दृष्टि देता है।',
+    },
+    whatItDoesNotMean: {
+      en: 'It does not promote fatalism, apathy, or harm; it frees you from the illusion of absolute control so you act responsibly.',
+      bn: 'এর অর্থ ভাগ্যবাদ, উদাসীনতা বা ক্ষতিকে সমর্থন নয়; বরং পূর্ণ নিয়ন্ত্রণের ভ্রম থেকে মুক্ত হয়ে দায়িত্বশীল কাজ করা।',
+      hi: 'इसका अर्थ भाग्यवाद या उदासीनता नहीं है; यह पूर्ण नियंत्रण के भ्रम से मुक्त होकर जिम्मेदारी से कार्य करने की प्रेरणा है।',
+    },
+    interpretations: {
+      modern: {
+        en: 'Time is the true arbiter. Act with urgency but without delusion that you are irreplaceable.',
+        bn: 'কালই প্রকৃত বিচারক। দ্রুত কাজ করো, কিন্তু "আমি ছাড়া হবে না" এই ভ্রম ছাড়া।',
+        hi: 'समय ही सबसे बड़ा निर्णायक है। तत्परता से काम करें, पर इस भ्रम के बिना कि सब कुछ केवल आप पर ही टिका है।',
+      },
+      advaita: {
+        en: 'The universal form reveals that you are part of a vast process, not its author.',
+        bn: 'বিশ্বরূপ দেখায় তুমি এক বিশাল প্রক্রিয়ার অংশ, তার রচয়িতা নও।',
+        hi: 'यह व्यापक दृष्टि दर्शाती है कि हम एक विशाल प्रक्रिया का हिस्सा हैं, उसके अकेले रचयिता नहीं।',
+      },
+      bhakti: {
+        en: 'Seeing the cosmic scale, surrender your need to control. Awe is the beginning of devotion.',
+        bn: 'মহাবিশ্ব-মহিমা দেখে নিয়ন্ত্রণ-চাহিদা সমর্পণ করো। বিস্ময়ই ভক্তির শুরু।',
+        hi: 'इस अनंत विस्तार को देखकर नियंत्रण की जिद छोड़ें; विनम्र विस्मय ही गहरी आस्था की शुरुआत है।',
+      },
+    },
+    topics: ['anxiety', 'grief', 'purpose'],
+    keywords: ['time', 'impermanence', 'control', 'perspective', 'awe', 'change', 'scale', 'surrender'],
+  }),
+  makeVerse({
     id: 'BG-12.13',
     chapter: 12,
     verse: 13,
@@ -855,6 +1085,52 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     keywords: ['calm', 'relationship', 'agitated', 'fear', 'anxious', 'ego', 'communication', 'boundary', 'peace'],
   }),
   makeVerse({
+    id: 'BG-14.5',
+    chapter: 14,
+    verse: 5,
+    sanskrit: 'सत्त्वं रजस्तम इति गुणाः प्रकृतिसम्भवाः । निबध्नन्ति महाबाहो देहे देहिनमव्ययम् ॥',
+    transliteration: 'sattvaṁ rajas tama iti guṇāḥ prakṛti-sambhavāḥ | nibadhnanti mahā-bāho dehe dehinam avyayam ||',
+    translation: {
+      en: 'Sattva, rajas and tamas — the qualities born of nature — bind the imperishable dweller in the body, O mighty-armed one.',
+      bn: 'প্রকৃতি থেকে জন্ম নেওয়া সত্ত্ব, রজঃ ও তমঃ—এই গুণ তিনটি অক্ষয় দেহীর দেহে বন্ধন ঘটায়, হে মহাবাহু।',
+      hi: 'हे महाबाहो! सत्त्व, रज और तम — ये प्रकृति से उत्पन्न तीनों गुण अविनाशी देही आत्मा को देह के साथ बाँध देते हैं।',
+    },
+    context: {
+      en: 'Opening the analysis of the three qualities of nature (gunas), Krishna explains why our mind swings between calm clarity, restless drive, and heavy inertia.',
+      bn: 'প্রকৃতির তিনটি গুণের ব্যাখ্যা শুরু করে শ্রীকৃষ্ণ বোঝান কেন আমাদের মন কখনো স্বচ্ছ ও শান্ত, কখনো অস্থির, আবার কখনো জড়তায় ভরে ওঠে।',
+      hi: 'प्रकृति के तीन गुणों की चर्चा आरंभ करते हुए श्रीकृष्ण बताते हैं कि हमारा मन क्यों कभी शांत स्पष्टता, कभी बेचैन सक्रियता और कभी भारी सुस्ती में झूलता है।',
+    },
+    whyThisVerse: {
+      en: 'Naming your current mental state (calm, agitated, or drained) creates instant distance before making an important choice.',
+      bn: 'নিজের বর্তমান মানসিক অবস্থা (শান্ত, অস্থির বা ক্লান্ত) চিনতে পারলে গুরুত্বপূর্ণ সিদ্ধান্তের আগে একটু পরিষ্কার দূরত্ব তৈরি হয়।',
+      hi: 'अपनी वर्तमान मानसिक स्थिति (शांत, चंचल या थकी हुई) को पहचानने से बड़े निर्णय से पहले स्पष्टता मिलती है।',
+    },
+    whatItDoesNotMean: {
+      en: 'It does not label you permanently as stuck or flawed; gunas are shifting weather patterns, not fixed identities.',
+      bn: 'এটি আপনাকে স্থায়ীভাবে দুর্বল বা ত্রুটিপূর্ণ বলে চিহ্নিত করে না; গুণগুলো বদলে যাওয়া আবহাওয়ার মতো, স্থায়ী পরিচয় নয়।',
+      hi: 'यह आपको स्थायी रूप से कमज़ोर नहीं मानता; ये तीनों गुण बदलते मौसम की तरह हैं, आपकी स्थायी पहचान नहीं।',
+    },
+    interpretations: {
+      modern: {
+        en: 'Know your state before you decide. Tamas says sleep; rajas says act; sattva says see clearly. Choose the seat of clarity.',
+        bn: 'সিদ্ধান্তের আগে নিজের অবস্থা জানো। তমঃ বলে ঘুমাও; রজঃ বলে কাজ করো; সত্ত্ব বলে স্পষ্ট দেখো। স্পষ্টতার আসন বেছে নাও।',
+        hi: 'निर्णय से पहले अपनी अवस्था पहचानें। तमस रुककर सुस्ताना चाहता है, रजस तुरंत प्रतिक्रिया; सत्त्व स्पष्ट देखता है। स्पष्टता का स्थान चुनें।',
+      },
+      advaita: {
+        en: 'You are beyond the three gunas. Watching them move is freedom from being moved by them.',
+        bn: 'তুমি তিন গুণের অতীত। তাদের চলা দেখাই তাদের দ্বারা চালিত না হওয়ার স্বাধীনতা।',
+        hi: 'आप इन तीनों गुणों से परे हैं। उनके बदलाव को शांत होकर देखना ही उनसे मुक्त होने का मार्ग है।',
+      },
+      bhakti: {
+        en: 'Sattva is the clean mirror; devotion is the light that fills it. Seek both.',
+        bn: 'সত্ত্ব স্বচ্ছ আয়না; ভক্তি সেই আয়নায় আলো। দুটোই চাও।',
+        hi: 'सत्त्व स्वच्छ दर्पण है और भक्ति उसमें जलने वाला प्रकाश; संतुलन और श्रद्धा दोनों को सहेजें।',
+      },
+    },
+    topics: ['self_control', 'anxiety', 'work'],
+    keywords: ['gunas', 'sattva', 'rajas', 'tamas', 'mood', 'clarity', 'restless', 'inertia', 'awareness'],
+  }),
+  makeVerse({
     id: 'BG-16.1',
     chapter: 16,
     verse: 1,
@@ -901,6 +1177,98 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     keywords: ['fear', 'afraid', 'courage', 'fearless', 'integrity', 'honesty', 'gratitude', 'simplicity', 'character'],
   }),
   makeVerse({
+    id: 'BG-16.21',
+    chapter: 16,
+    verse: 21,
+    sanskrit: 'त्रिविधं नरकस्येदं द्वारं नाशनमात्मनः । कामः क्रोधस्तथा लोभस्तस्मादेतत्त्रयं त्यजेत् ॥',
+    transliteration: 'tri-vidhaṁ narakasyedaṁ dvāraṁ nāśanam ātmanaḥ | kāmaḥ krodhas tathā lobhas tasmād etat trayaṁ tyajet ||',
+    translation: {
+      en: 'There are three gates leading to the destruction of the self: lust, anger, and greed. Therefore one should abandon these three.',
+      bn: 'আত্মবিনাশের তিনটি দ্বার আছে: কাম, ক্রোধ ও লোভ। তাই এই তিনটি ত্যাগ করা উচিত।',
+      hi: 'काम, क्रोध और लोभ — ये आत्मनाश के तीन द्वार हैं, इसलिए इन तीनों का त्याग कर देना चाहिए।',
+    },
+    context: {
+      en: 'Summarizing the contrast between constructive and harmful inner tendencies, Krishna isolates three recurring triggers that erode peace and relationships.',
+      bn: 'গঠনমূলক ও ক্ষতিকর মানসিক প্রবণতার তুলনার উপসংহারে শ্রীকৃষ্ণ তিনটি মূল কারণ চিহ্নিত করেন যা শান্তি ও সম্পর্ককে ক্ষতিগ্রস্ত করে।',
+      hi: 'सकारात्मक और हानिकारक प्रवृत्तियों के अंतर को समेटते हुए श्रीकृष्ण उन तीन मूल कारणों को चिह्नित करते हैं जो शांति और संबंधों को नुकसान पहुँचाते हैं।',
+    },
+    whyThisVerse: {
+      en: 'It offers a compact diagnostic check when you feel pulled into a choice you might regret: is desire, anger, or greed steering this?',
+      bn: 'অনুশোচনা হতে পারে এমন কোনো সিদ্ধান্তের আগে এটি একটি সহজ প্রশ্ন দেয়: আমাকে কি অতিরিক্ত কামনা, রাগ নাকি লোভ চালিত করছে?',
+      hi: 'किसी निर्णय से पहले यह एक सरल आत्म-जाँच देता है: क्या यह कदम तीव्र इच्छा, क्रोध या लोभ से संचालित हो रहा है?',
+    },
+    whatItDoesNotMean: {
+      en: 'It does not forbid healthy goals, honest income, or setting boundaries; it warns against blind compulsion driving harm.',
+      bn: 'এটি সুস্থ লক্ষ্য, সৎ উপার্জন বা সীমারেখা টানাকে নিষেধ করে না; শুধু অন্ধ আবেগের বশে ক্ষতিকর পথে যাওয়া থেকে সতর্ক করে।',
+      hi: 'यह स्वस्थ लक्ष्यों, ईमानदार आजीविका या सीमाएँ तय करने से नहीं रोकता; केवल अंधी वासना, क्रोध और लालच से सावधान करता है।',
+    },
+    interpretations: {
+      modern: {
+        en: 'Name the exact gate you are standing in. Clarity about the vice is half the victory.',
+        bn: 'তুমি কোন দ্বারে দাঁড়িয়ে আছো, নাম দাও। দোষ সম্পর্কে স্পষ্টতাই অর্ধেক জয়।',
+        hi: 'आप किस आवेग के द्वार पर खड़े हैं, उसे स्पष्ट नाम दें। समस्या को पहचानना ही आधा समाधान है।',
+      },
+      advaita: {
+        en: 'Lust, anger and greed all presuppose a lack in you. See that you lack nothing; the gates close.',
+        bn: 'কাম, ক্রোধ ও লোভ—সবই তোমার অভাব কল্পনা করে। দেখো তোমার কোনো অভাব নেই; দ্বার বন্ধ হয়।',
+        hi: 'काम, क्रोध और लोभ भीतर किसी कमी की कल्पना से जन्मते हैं। पूर्णता की अनुभूति होते ही इनका प्रभाव समाप्त हो जाता है।',
+      },
+      bhakti: {
+        en: 'Ask for strength rather than for the thing you crave. The Lord’s grace is a more reliable remedy.',
+        bn: 'যা চাও তা নয়, শক্তি চাও। প্রভুর কৃপা বেশি নির্ভরযোগ্য প্রতিকার।',
+        hi: 'जिस वस्तु की लालसा हो, उसकी बजाय आत्मबल माँगें; शांत श्रद्धा और कृपा सबसे स्थिर सहारा हैं।',
+      },
+    },
+    topics: ['anger', 'self_control', 'relationships'],
+    keywords: ['greed', 'anger', 'craving', 'desire', 'lust', 'discipline', 'regret', 'self-control'],
+  }),
+  makeVerse({
+    id: 'BG-18.47',
+    chapter: 18,
+    verse: 47,
+    sanskrit: 'श्रेयान्स्वधर्मो विगुणः परधर्मात्स्वनुष्ठितात् । स्वभावनियतं कर्म कुर्वन्नाप्नोति किल्बिषम् ॥',
+    transliteration: 'śreyān sva-dharmo viguṇaḥ para-dharmāt sv-anuṣṭhitāt | svabhāva-niyataṁ karma kurvan nāpnoti kilbiṣam ||',
+    translation: {
+      en: 'Better one’s own dharma, though imperfect, than the dharma of another well performed. Performing the work ordained by one’s own nature, one incurs no sin.',
+      bn: 'অপরের ধর্ম সুসম্পন্ন হলেও নিজের ধর্ম অসম্পূর্ণভাবে পালন শ্রেয়। স্বভাব-নির্ধারিত কর্ম করলে পাপ হয় না।',
+      hi: 'अच्छी तरह से किए गए परधर्म की अपेक्षा गुणरहित अपना स्वधर्म श्रेष्ठ है। अपने स्वभाव के अनुसार नियत कर्म करते हुए मनुष्य पाप को प्राप्त नहीं होता।',
+    },
+    context: {
+      en: 'In the closing chapter, Krishna revisits the theme of authentic vocation—reminding Arjuna that honoring one’s own genuine nature matters more than imitating someone else’s path.',
+      bn: 'শেষ অধ্যায়ে শ্রীকৃষ্ণ আবারও নিজের প্রকৃত পথের গুরুত্ব তুলে ধরেন—অন্যের পথ অনুকরণের চেয়ে নিজের স্বভাবসুলভ কর্তব্য পালনই অধিক শান্তি দেয়।',
+      hi: 'अंतिम अध्याय में श्रीकृष्ण पुनः स्वाभाविक कर्तव्य का महत्त्व समझाते हैं—किसी और की नकल करने से अधिक श्रेयस्कर अपनी प्रकृति के अनुकूल कार्य करना है।',
+    },
+    whyThisVerse: {
+      en: 'It brings relief from social comparison, validating an honest path that fits your actual strengths and values.',
+      bn: 'অন্যের সাথে তুলনার চাপ কমিয়ে এটি আপনার নিজের প্রকৃত শক্তি ও মূল্যবোধের সাথে মানানসই সৎ পথকে স্বীকৃতি দেয়।',
+      hi: 'यह सामाजिक तुलना का दबाव कम करता है और आपकी वास्तविक क्षमताओं व मूल्यों के अनुरूप पथ को सम्मान देता है।',
+    },
+    whatItDoesNotMean: {
+      en: 'It does not freeze you out of learning new skills or changing careers; it invites authentic alignment over blind mimicry.',
+      bn: 'এর অর্থ নতুন দক্ষতা শেখা বা পেশা বদলানো নিষেধ নয়; এটি অন্ধ অনুকরণের বদলে নিজের সাথে সৎ সামঞ্জস্যের আহ্বান জানায়।',
+      hi: 'इसका अर्थ नए कौशल सीखने या दिशा बदलने पर रोक नहीं है; यह अंधी नकल की बजाय आत्म-सामंजस्य का आह्वान है।',
+    },
+    interpretations: {
+      modern: {
+        en: 'Design your life around your actual strengths, not a borrowed ideal. Fit beats prestige.',
+        bn: 'জীবন গড়ো নিজের প্রকৃত শক্তির উপর, ধার করা আদর্শের উপর নয়। উপযুক্ততা খ্যাতির চেয়ে বড়।',
+        hi: 'जीवन को उधार के आदर्शों की बजाय अपनी वास्तविक शक्ति पर गढ़ें। सही मेल दिखावे और प्रतिष्ठा से बड़ा है।',
+      },
+      advaita: {
+        en: 'Svabhava is how the Self moves through you. Align action with it and effort becomes effortless.',
+        bn: 'স্বভাব হলো আত্মা তোমার মধ্য দিয়ে যেভাবে চলে। কর্মকে তার সঙ্গে মিলাও, চেষ্টা অনায়াস হয়ে যায়।',
+        hi: 'स्वभाव आपकी सहज चेतना की अभिव्यक्ति है। कर्म को उसके साथ जोड़ने पर प्रयास सहज हो जाता है।',
+      },
+      bhakti: {
+        en: 'Do what your hands find to do, offered to Him. The offering purifies the work.',
+        bn: 'যে কাজ তোমার হাতে আসে, তা তাঁকে অর্পণ করে করো। অর্পণই কর্মকে পবিত্র করে।',
+        hi: 'जो कार्य आपके सामने है, उसे समर्पण भाव से करें; यही अर्पण कर्म को शुद्ध करता है।',
+      },
+    },
+    topics: ['duty', 'work', 'purpose'],
+    keywords: ['vocation', 'comparison', 'swadharma', 'strengths', 'career', 'authentic', 'nature', 'path'],
+  }),
+  makeVerse({
     id: 'BG-18.63',
     chapter: 18,
     verse: 63,
@@ -945,6 +1313,52 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     },
     topics: ['duty', 'purpose'],
     keywords: ['decision', 'choice', 'free will', 'agency', 'reflect', 'clarity', 'torn', 'responsibility', 'choose'],
+  }),
+  makeVerse({
+    id: 'BG-18.66',
+    chapter: 18,
+    verse: 66,
+    sanskrit: 'सर्वधर्मान्परित्यज्य मामेकं शरणं व्रज । अहं त्वां सर्वपापेभ्यो मोक्षयिष्यामि मा शुचः ॥',
+    transliteration: 'sarva-dharmān parityajya mām ekaṁ śaraṇaṁ vraja | ahaṁ tvāṁ sarva-pāpebhyo mokṣayiṣyāmi mā śucaḥ ||',
+    translation: {
+      en: 'Abandon all varieties of dharma and simply surrender unto Me alone. I shall liberate you from all sins; do not grieve.',
+      bn: 'সমস্ত ধর্ম ত্যাগ করে একমাত্র আমার শরণাপন্ন হও। আমি তোমাকে সব পাপ থেকে মুক্ত করব; শোক করো না।',
+      hi: 'सब धर्मों का परित्याग करके तुम एक मेरी ही शरण में आओ; मैं तुम्हें समस्त पापों से मुक्त कर दूँगा, तुम शोक मत करो।',
+    },
+    context: {
+      en: 'Immediately after inviting Arjuna to reflect freely (18.63), Krishna offers the Gita’s final reassurance: release crushing guilt and fear, trust deeply, and do not grieve.',
+      bn: 'অর্জুনকে স্বাধীনভাবে বিচার করার আহ্বান জানানোর পর (১৮.৬৩), শ্রীকৃষ্ণ গীতার চূড়ান্ত আশ্বাস দেন: অতিরিক্ত অপরাধবোধ ও ভয় ছেড়ে নির্ভর করো, শোক কোরো না।',
+      hi: 'अर्जुन को स्वतंत्र विचार के लिए प्रेरित करने (१८.६३) के तुरंत बाद श्रीकृष्ण गीता का अंतिम आश्वासन देते हैं: भारी अपराधबोध और भय छोड़कर विश्वास रखो, शोक मत करो।',
+    },
+    whyThisVerse: {
+      en: 'It meets moments of deep exhaustion and guilt with quiet reassurance—reminding you that you do not have to carry everything alone.',
+      bn: 'গভীর ক্লান্তি ও অপরাধবোধের মুহূর্তে এটি শান্ত আশ্বাস দেয়—সব ভার একা বয়ে বেড়াতে হয় না।',
+      hi: 'गहरी थकान और अपराधबोध के क्षणों में यह शांत संबल देता है कि हर बोझ अकेले ढोना आवश्यक नहीं है।',
+    },
+    whatItDoesNotMean: {
+      en: 'It does not excuse harming others or abandoning basic ethical care; true trust expresses itself through calm, responsible living.',
+      bn: 'এর অর্থ অন্যের ক্ষতি করা বা নৈতিক দায়িত্ব এড়িয়ে যাওয়া নয়; প্রকৃত আস্থা প্রকাশ পায় শান্ত ও দায়িত্বশীল জীবনযাপনে।',
+      hi: 'इसका अर्थ किसी को हानि पहुँचाना या नैतिक जिम्मेदारी से भागना नहीं है; सच्चा समर्पण शांत और जिम्मेदार जीवन में झलकता है।',
+    },
+    interpretations: {
+      modern: {
+        en: 'When over-analysis becomes paralysis, the wisest move is often a single act of trust in a larger order.',
+        bn: 'অতিরিক্ত বিশ্লেষণ যখন পক্ষাঘাত হয়, তখন বড় কোনো ব্যবস্থার উপর একটিই ভরসার পদক্ষেপ সবচেয়ে জ্ঞানী।',
+        hi: 'जब अत्यधिक विश्लेषण व्यक्ति को जकड़ ले, तब बड़े संतुलन पर विश्वास का एक शांत कदम सबसे समझदारी भरा होता है।',
+      },
+      advaita: {
+        en: 'Surrender is the dissolution of the separate doer. What remains is peace itself.',
+        bn: 'আত্মসমর্পণ পৃথক কর্তার বিলয়। যা অবশিষ্ট থাকে তা শান্তিই।',
+        hi: 'समर्पण अलग अहंकारी कर्ता-भाव का विलय है; उसके बाद जो शेष रहता है, वही सच्ची शांति है।',
+      },
+      bhakti: {
+        en: 'This is the heart of the Gita: let go and be held. Do not grieve.',
+        bn: 'এটিই গীতার হৃদয়: ছেড়ে দাও, ধরা পড়ো। শোক করো না।',
+        hi: 'यही गीता का हृदय है: अतिरिक्त चिंता छोड़ें, आश्रय लें और शोक न करें।',
+      },
+    },
+    topics: ['grief', 'anxiety', 'purpose'],
+    keywords: ['surrender', 'trust', 'let go', 'grief', 'guilt', 'overthinking', 'peace', 'refuge'],
   }),
 ];
 

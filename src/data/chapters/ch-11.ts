@@ -14,7 +14,9 @@ const chapterData: ChapterModuleData = {
     "bn": "ব্যক্তিগত ভয় থেকে একটু সরে এসে সময়, পরিবর্তন ও পরস্পরনির্ভরতার বৃহৎ চিত্র দেখা।",
     "hi": "व्यक्तिगत भय से ऊपर उठकर समय, परिवर्तन और परस्पर निर्भरता का व्यापक रूप देखना।"
   },
-  "verifiedVerseIds": []
+  "verifiedVerseIds": [
+    "BG-11.32"
+  ]
 };
 
 export default chapterData;

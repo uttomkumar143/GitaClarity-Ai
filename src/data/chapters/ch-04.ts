@@ -15,6 +15,8 @@ const chapterData: ChapterModuleData = {
     "hi": "समझ और दैनिक व्यवहार का मेल, जिससे कर्म सचेत, संतुलित और अहंकार से मुक्त हो।"
   },
   "verifiedVerseIds": [
+    "BG-4.7",
+    "BG-4.34",
     "BG-4.38"
   ]
 };

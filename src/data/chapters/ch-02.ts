@@ -20,7 +20,9 @@ const chapterData: ChapterModuleData = {
     "BG-2.38",
     "BG-2.47",
     "BG-2.48",
+    "BG-2.56",
     "BG-2.62",
+    "BG-2.63",
     "BG-2.70"
   ]
 };
