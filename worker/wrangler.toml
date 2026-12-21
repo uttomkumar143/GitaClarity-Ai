@@ -17,8 +17,7 @@ RATE_LIMIT_WINDOW_SECONDS = "600"
 [[d1_databases]]
 binding = "DB"
 database_name = "gitaclarity-prod"
-# Replace with the database_id returned by: wrangler d1 create gitaclarity-prod
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "a4c0caef-2099-47a8-a817-bbb31da34850"
 migrations_dir = "migrations"
 
 # Optional R2 bucket binding for pre-recorded human shloka audio files.
