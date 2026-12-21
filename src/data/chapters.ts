@@ -3,7 +3,7 @@ import type { ChapterMeta } from '../types/gita';
 // Traditional 700-verse edition chapter counts (sum = 700 exact)
 export const EDITION_ID = 'standard-700' as const;
 export const EDITION_TOTAL_VERSES = 700;
-export const CORPUS_VERSION = '2026.12.v7';
+export const CORPUS_VERSION = '2026.12.v8';
 
 export const CHAPTERS: ChapterMeta[] = [
   {

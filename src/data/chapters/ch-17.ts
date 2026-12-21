@@ -14,7 +14,13 @@ const chapterData: ChapterModuleData = {
     "bn": "সত্য ও প্রিয় বাক্য, সুষম জীবনযাপন এবং প্রত্যাশামুক্ত দানের দৈনন্দিন চর্চা।",
     "hi": "सत्य और प्रिय वाणी, संतुलित जीवन तथा निस्वार्थ सहयोग के दैनिक अभ्यास।"
   },
-  "verifiedVerseIds": []
+  "verifiedVerseIds": [
+    "BG-17.3",
+    "BG-17.14",
+    "BG-17.15",
+    "BG-17.16",
+    "BG-17.20"
+  ]
 };
 
 export default chapterData;
