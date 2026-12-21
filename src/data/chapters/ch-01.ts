@@ -15,6 +15,7 @@ const chapterData: ChapterModuleData = {
     "hi": "दोनों सेनाओं के मध्य खड़े होकर अर्जुन शोक, व्याकुलता और कर्तव्य के द्वंद्व का अनुभव करते हैं।"
   },
   "verifiedVerseIds": [
+    "BG-1.28",
     "BG-1.46"
   ]
 };

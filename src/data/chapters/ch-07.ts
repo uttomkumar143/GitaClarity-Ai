@@ -14,7 +14,9 @@ const chapterData: ChapterModuleData = {
     "bn": "বাইরের কোলাহলের ভেতর গভীর বোধ, বিনয় ও কৃতজ্ঞতা গড়ে তোলার দৃষ্টিভঙ্গি।",
     "hi": "सतही दिखावे से परे जाकर गहरी समझ, विनम्रता और कृतज्ञता विकसित करने की दृष्टि।"
   },
-  "verifiedVerseIds": []
+  "verifiedVerseIds": [
+    "BG-7.7"
+  ]
 };
 
 export default chapterData;

@@ -14,7 +14,9 @@ const chapterData: ChapterModuleData = {
     "bn": "পরিবর্তনশীল সময়ে স্থির দৃষ্টিভঙ্গি এবং যা চিরন্তন তার প্রতি সচেতন থাকার অনুশীলন।",
     "hi": "परिवर्तनशील परिस्थितियों में दीर्घकालिक दृष्टि और स्थायी मूल्यों के प्रति सजगता।"
   },
-  "verifiedVerseIds": []
+  "verifiedVerseIds": [
+    "BG-8.6"
+  ]
 };
 
 export default chapterData;

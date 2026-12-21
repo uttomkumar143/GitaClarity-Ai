@@ -15,7 +15,9 @@ const chapterData: ChapterModuleData = {
     "hi": "सक्रिय जीवन में रहते हुए भी अनावश्यक आसक्ति छोड़कर भीतर की शांति बनाए रखना।"
   },
   "verifiedVerseIds": [
-    "BG-5.10"
+    "BG-5.10",
+    "BG-5.18",
+    "BG-5.22"
   ]
 };
 

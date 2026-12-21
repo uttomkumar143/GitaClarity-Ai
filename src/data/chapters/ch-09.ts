@@ -15,7 +15,8 @@ const chapterData: ChapterModuleData = {
     "hi": "बाहरी प्रदर्शन की बजाय सरलता, ईमानदारी और सच्ची भावना का महत्व।"
   },
   "verifiedVerseIds": [
-    "BG-9.22"
+    "BG-9.22",
+    "BG-9.26"
   ]
 };
 

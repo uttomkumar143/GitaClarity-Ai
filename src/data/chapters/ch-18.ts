@@ -17,7 +17,8 @@ const chapterData: ChapterModuleData = {
   "verifiedVerseIds": [
     "BG-18.47",
     "BG-18.63",
-    "BG-18.66"
+    "BG-18.66",
+    "BG-18.78"
   ]
 };
 
