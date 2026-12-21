@@ -1,0 +1,206 @@
+import { motion } from 'framer-motion';
+import { ArrowRight, BookOpen, Brain, CheckCircle2, Navigation, ShieldCheck } from 'lucide-react';
+import { CosmicLotusCanvas } from '../3d/CosmicLotusCanvas';
+import type { Language, NavRoute } from '../../types/gita';
+
+interface CosmicHeroProps {
+  language: Language;
+  onStartClarity: () => void;
+  onNavigate: (route: NavRoute) => void;
+}
+
+export function CosmicHero({ language, onStartClarity, onNavigate }: CosmicHeroProps) {
+  const copy = {
+    en: {
+      badge: 'Verified Wisdom',
+      line1: 'When Life Gets Complicated,',
+      line2: 'Find Clarity.',
+      sub1: 'Verified Bhagavad Gita Wisdom.',
+      sub2: 'Practical Perspectives. Your Decision.',
+      cta: 'Help Me Find Clarity',
+      trust: 'No judgment. No forced answers.',
+      p1: { title: 'Understand', sub: 'Your Situation' },
+      p2: { title: 'Explore', sub: 'Gita Wisdom' },
+      p3: { title: 'Choose', sub: 'Your Next Step' },
+    },
+    bn: {
+      badge: 'যাচাইকৃত প্রজ্ঞা',
+      line1: 'জীবন যখন জটিল হয়ে ওঠে,',
+      line2: 'স্বচ্ছতা খুঁজুন।',
+      sub1: 'যাচাইকৃত ভগবদ্গীতার জ্ঞান।',
+      sub2: 'বাস্তবসম্মত দৃষ্টিভঙ্গি। আপনার সিদ্ধান্ত।',
+      cta: 'স্বচ্ছতা খুঁজতে সাহায্য করুন',
+      trust: 'কোনো বিচার নয়। জোর করে উত্তর নয়।',
+      p1: { title: 'পরিস্থিতি', sub: 'বুঝে নিন' },
+      p2: { title: 'গীতার জ্ঞান', sub: 'অনুসন্ধান করুন' },
+      p3: { title: 'পরবর্তী পদক্ষেপ', sub: 'বেছে নিন' },
+    },
+    hi: {
+      badge: 'प्रमाणित ज्ञान',
+      line1: 'जब जीवन उलझ जाए,',
+      line2: 'स्पष्टता पाएँ।',
+      sub1: 'प्रमाणित भगवद्गीता ज्ञान।',
+      sub2: 'व्यावहारिक दृष्टिकोण। आपका निर्णय।',
+      cta: 'स्पष्टता पाने में मदद करें',
+      trust: 'कोई निर्णय थोपना नहीं। कोई दबाव नहीं।',
+      p1: { title: 'अपनी स्थिति', sub: 'समझें' },
+      p2: { title: 'गीता ज्ञान', sub: 'जानें' },
+      p3: { title: 'अगला कदम', sub: 'चुनें' },
+    },
+  }[language];
+
+  return (
+    <section
+      className="relative overflow-hidden border-b border-indigo-300/15"
+      aria-labelledby="cosmic-hero-heading"
+    >
+      {/* Ambient Cosmic Gradient Backdrop */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 60% 75% at 62% 48%, rgba(124, 58, 237, 0.34), transparent 65%), radial-gradient(ellipse 50% 60% at 78% 20%, rgba(56, 189, 248, 0.2), transparent 60%), radial-gradient(ellipse 40% 50% at 55% 88%, rgba(245, 196, 81, 0.26), transparent 65%)',
+        }}
+      />
+
+      {/* Interactive 3D Three.js Starfield, Orbital Rings & Multi-Layer Lotus Core */}
+      <CosmicLotusCanvas className="absolute inset-0 w-full h-full opacity-75" />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-12 lg:pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+          {/* Left Copy Column */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 space-y-5 text-left"
+          >
+            {/* Verified Wisdom Badge */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#131D46]/90 border border-emerald-400/35 text-xs font-medium text-[#F7CE68]">
+              <CheckCircle2 className="w-4 h-4 text-[#4ADE80] shrink-0" aria-hidden="true" />
+              <span>{copy.badge}</span>
+            </div>
+
+            <p className="font-devanagari text-sm sm:text-[15px] tracking-wide text-[#F5C563]/90">
+              कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ॥
+            </p>
+
+            <div className="space-y-1">
+              <h1
+                id="cosmic-hero-heading"
+                className="font-serif-display text-4xl sm:text-5xl lg:text-[3.35rem] font-semibold leading-[1.06] text-white tracking-tight"
+              >
+                <span className="block text-[0.72em] sm:text-[0.68em] font-medium text-slate-100 leading-[1.18] mb-1">
+                  {copy.line1}
+                </span>
+                <span className="block text-gold-gradient text-[1.18em] sm:text-[1.24em] font-bold">
+                  {copy.line2}
+                </span>
+              </h1>
+            </div>
+
+            <p className="text-base sm:text-lg leading-relaxed text-slate-200/95 max-w-md">
+              {copy.sub1}
+              <br />
+              {copy.sub2}
+            </p>
+
+            <div className="pt-2 space-y-3">
+              <button
+                type="button"
+                onClick={onStartClarity}
+                className="btn-gold-glow w-full sm:w-auto inline-flex items-center justify-center gap-3 min-h-[54px] px-8 py-3 rounded-full text-base font-bold cursor-pointer whitespace-nowrap"
+              >
+                <span>{copy.cta}</span>
+                <ArrowRight className="w-5 h-5" aria-hidden="true" />
+              </button>
+
+              <p className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-300/90 pl-1">
+                <ShieldCheck className="w-4 h-4 text-[#F7CE68] shrink-0" aria-hidden="true" />
+                <span>{copy.trust}</span>
+              </p>
+            </div>
+          </motion.div>
+
+          {/* Center-Right: Exact Krishna-Arjuna Glowing Lotus Visual Composition */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 relative flex items-center justify-center"
+          >
+            <div
+              className="relative w-full max-w-[520px] aspect-[376/382] overflow-hidden"
+              style={{
+                maskImage:
+                  'radial-gradient(ellipse 50% 50% at 50% 50%, black 50%, rgba(0,0,0,0.82) 68%, transparent 99%)',
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 50% 50% at 50% 50%, black 50%, rgba(0,0,0,0.82) 68%, transparent 99%)',
+              }}
+            >
+              <img
+                src="/assets/crops/hero_krishna_arjuna.jpg"
+                alt="Krishna and Arjuna beside a glowing golden lotus beneath a cosmic violet halo and illuminated tree"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  boxShadow: 'inset 0 0 60px 28px rgba(6, 11, 28, 0.85)',
+                }}
+              />
+            </div>
+          </motion.div>
+
+          {/* Far Right: Three Floating Feature Indicators (Clickable) */}
+          <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3.5 lg:pl-1">
+            {([
+              {
+                id: 'decide' as const,
+                Icon: Brain,
+                iconBg: 'bg-violet-500/25 text-violet-300 border-violet-400/50',
+                title: copy.p1.title,
+                sub: copy.p1.sub,
+              },
+              {
+                id: 'library' as const,
+                Icon: BookOpen,
+                iconBg: 'bg-amber-400/20 text-[#F7CE68] border-amber-300/50',
+                title: copy.p2.title,
+                sub: copy.p2.sub,
+              },
+              {
+                id: 'actions' as const,
+                Icon: Navigation,
+                iconBg: 'bg-cyan-400/20 text-cyan-300 border-cyan-300/50',
+                title: copy.p3.title,
+                sub: copy.p3.sub,
+              },
+            ]).map((item, idx) => (
+              <motion.button
+                key={item.id}
+                type="button"
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.45, delay: 0.2 + idx * 0.08 }}
+                whileHover={{ scale: 1.03, y: -2 }}
+                onClick={() => onNavigate(item.id)}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-[#101844]/90 border border-indigo-300/30 hover:border-[#F7CE68]/60 text-left cursor-pointer transition-colors shadow-[0_8px_28px_-12px_rgba(0,0,0,0.75)]"
+              >
+                <span className={`w-10 h-10 rounded-full border flex items-center justify-center shrink-0 ${item.iconBg}`}>
+                  <item.Icon className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <span className="leading-tight">
+                  <span className="block text-xs font-semibold text-white whitespace-nowrap">{item.title}</span>
+                  <span className="block text-[11px] text-slate-300 whitespace-nowrap">{item.sub}</span>
+                </span>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

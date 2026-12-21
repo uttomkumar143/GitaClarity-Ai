@@ -1,11 +1,10 @@
 node_modules/
+build/
 dist/
-.wrangler/
-.dev.vars
-.env
-.env.local
+coverage/
 .DS_Store
 *.log
-frontend/.env
-frontend/dist/
-worker/node_modules/
+.env*
+!.env.example
+.wrangler/
+

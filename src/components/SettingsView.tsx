@@ -1,0 +1,267 @@
+import { useRef, useState, type ChangeEvent } from 'react';
+import { CheckCircle2, Download, Moon, ShieldCheck, Sun, Trash2, Upload } from 'lucide-react';
+import { PWAInstallButton } from './PWAInstallButton';
+import { EDITION_TOTAL_VERSES } from '../data/chapters';
+import { UI_STRINGS } from '../data/translations';
+import { validateImportedBackup, verifyCorpusIntegrity } from '../utils/matcher';
+import type { AppPersistedState, AppSettings, InterpretationLens, Language, ThemeMode } from '../types/gita';
+
+interface SettingsViewProps {
+  settings: AppSettings;
+  onUpdateSettings: (patch: Partial<AppSettings>) => void;
+  onExportJson: () => void;
+  onImportBackup: (restored: AppPersistedState) => void;
+  onDeleteAllData: () => void;
+  contentReportCount: number;
+}
+
+export function SettingsView({
+  settings,
+  onUpdateSettings,
+  onExportJson,
+  onImportBackup,
+  onDeleteAllData,
+  contentReportCount,
+}: SettingsViewProps) {
+  const s = UI_STRINGS[settings.language].settings;
+  const integrity = verifyCorpusIntegrity();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deletedBanner, setDeletedBanner] = useState(false);
+  const [importStatus, setImportStatus] = useState<'ok' | 'error' | null>(null);
+
+  const handleImportChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      if (text.length > 2_000_000) {
+        setImportStatus('error');
+        return;
+      }
+      const parsed: unknown = JSON.parse(text);
+      const validated = validateImportedBackup(parsed);
+      if (!validated) {
+        setImportStatus('error');
+        return;
+      }
+      onImportBackup(validated);
+      setImportStatus('ok');
+      window.setTimeout(() => setImportStatus(null), 4000);
+    } catch {
+      setImportStatus('error');
+      window.setTimeout(() => setImportStatus(null), 4000);
+    }
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-6 animate-gentle-rise">
+      <header className="space-y-1.5">
+        <h1 className="font-serif-display text-3xl sm:text-4xl font-semibold text-[var(--ink)]">
+          {s.title}
+        </h1>
+        <p className="text-sm sm:text-base text-[var(--ink-muted)]">{s.subtitle}</p>
+      </header>
+
+      {/* Preferences */}
+      <section className="rounded-xl bg-[var(--surface)] border border-[var(--line)] p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="text-sm font-medium text-[var(--ink)]">{s.language}</span>
+          <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)]">
+            {([
+              { id: 'bn', label: 'বাংলা' },
+              { id: 'en', label: 'English' },
+              { id: 'hi', label: 'हिन्दी' },
+            ] as Array<{ id: Language; label: string }>).map((lang) => (
+              <button
+                key={lang.id}
+                type="button"
+                onClick={() => onUpdateSettings({ language: lang.id })}
+                className={`min-h-[36px] px-3.5 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                  settings.language === lang.id
+                    ? 'bg-[var(--surface)] text-[var(--ink)]'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {lang.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[var(--line)]">
+          <span className="text-sm font-medium text-[var(--ink)]">{s.theme}</span>
+          <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)]">
+            {([
+              { id: 'light', label: s.light, Icon: Sun },
+              { id: 'dark', label: s.dark, Icon: Moon },
+            ] as Array<{ id: ThemeMode; label: string; Icon: typeof Sun }>).map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onUpdateSettings({ theme: id })}
+                className={`inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                  settings.theme === id
+                    ? 'bg-[var(--surface)] text-[var(--ink)]'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[var(--line)]">
+          <span className="text-sm font-medium text-[var(--ink)]">{s.defaultLens}</span>
+          <select
+            value={settings.defaultLens}
+            aria-label={s.defaultLens}
+            onChange={(e) => onUpdateSettings({ defaultLens: e.target.value as InterpretationLens })}
+            className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--line)] bg-[var(--canvas)] text-sm text-[var(--ink)]"
+          >
+            <option value="modern">{UI_STRINGS[settings.language].result.lensLabels.modern}</option>
+            <option value="advaita">{UI_STRINGS[settings.language].result.lensLabels.advaita}</option>
+            <option value="bhakti">{UI_STRINGS[settings.language].result.lensLabels.bhakti}</option>
+          </select>
+        </div>
+      </section>
+
+      {/* Corpus Verification Metadata */}
+      <section className="rounded-xl bg-[var(--surface)] border border-[var(--line)] p-6 space-y-4">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="w-5 h-5 text-[var(--sage)]" aria-hidden="true" />
+          <h2 className="text-base font-semibold text-[var(--ink)]">{s.corpusTitle}</h2>
+        </div>
+        <dl className="divide-y divide-[var(--line)] text-sm">
+          <div className="py-2.5 flex items-center justify-between">
+            <dt className="text-[var(--ink-muted)]">{s.editionLabel}</dt>
+            <dd className="font-mono-tabular text-[var(--ink)]">
+              {settings.language === 'bn'
+                ? `৭০০-শ্লোকের সংস্করণ (${EDITION_TOTAL_VERSES})`
+                : settings.language === 'hi'
+                  ? `700-श्लोक संस्करण (${EDITION_TOTAL_VERSES})`
+                  : `Standard ${EDITION_TOTAL_VERSES}-Verse Edition`}
+            </dd>
+          </div>
+          <div className="py-2.5 flex items-center justify-between">
+            <dt className="text-[var(--ink-muted)]">{s.verifiedLabel}</dt>
+            <dd className="font-mono-tabular text-[var(--ink)]">{integrity.totalPublished}</dd>
+          </div>
+          <div className="py-2.5 flex items-center justify-between">
+            <dt className="text-[var(--ink-muted)]">
+              {settings.language === 'bn'
+                ? 'যাচাই অবস্থা'
+                : settings.language === 'hi'
+                  ? 'प्रमाणन स्थिति'
+                  : 'Verification status'}
+            </dt>
+            <dd className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--sage)]">
+              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+              {s.integrityOk}
+            </dd>
+          </div>
+          {contentReportCount > 0 && (
+            <div className="py-2.5 flex items-center justify-between">
+              <dt className="text-[var(--ink-muted)]">
+                {settings.language === 'bn'
+                  ? 'সংরক্ষিত মতামত'
+                  : settings.language === 'hi'
+                    ? 'सहेजे गए सुझाव'
+                    : 'Saved review notes'}
+              </dt>
+              <dd className="font-mono-tabular text-[var(--ink)]">{contentReportCount}</dd>
+            </div>
+          )}
+        </dl>
+      </section>
+
+      {/* Local Data & PWA Install */}
+      <section className="rounded-xl bg-[var(--surface)] border border-[var(--line)] p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-semibold text-[var(--ink)]">{s.dataTitle}</h2>
+          <span className="text-xs text-[var(--sage)]">{s.offlineReady}</span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={onExportJson}
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] text-sm font-medium text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+          >
+            <Download className="w-4 h-4" aria-hidden="true" />
+            {s.exportBtn}
+          </button>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleImportChange}
+            className="hidden"
+            aria-label={s.importBtn}
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] text-sm font-medium text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+          >
+            <Upload className="w-4 h-4" aria-hidden="true" />
+            {s.importBtn}
+          </button>
+
+          <PWAInstallButton language={settings.language} />
+
+          {!confirmingDelete ? (
+            <button
+              type="button"
+              onClick={() => setConfirmingDelete(true)}
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-[var(--line)] text-sm font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)] cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+              {s.deleteAllBtn}
+            </button>
+          ) : (
+            <div className="inline-flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onDeleteAllData();
+                  setConfirmingDelete(false);
+                  setDeletedBanner(true);
+                  window.setTimeout(() => setDeletedBanner(false), 3000);
+                }}
+                className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] text-sm font-medium cursor-pointer"
+              >
+                {s.confirmDelete}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmingDelete(false)}
+                className="min-h-[44px] px-3 py-2 rounded-lg border border-[var(--line)] text-sm text-[var(--ink)] cursor-pointer"
+              >
+                {s.cancel}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {importStatus === 'ok' && (
+          <p role="status" className="text-xs text-[var(--sage)]">
+            {s.importSuccess}
+          </p>
+        )}
+        {importStatus === 'error' && (
+          <p role="alert" className="text-xs text-[var(--accent)]">
+            {s.importError}
+          </p>
+        )}
+        {deletedBanner && <p className="text-xs text-[var(--sage)]">{s.deletedMsg}</p>}
+      </section>
+
+      <p className="text-xs leading-relaxed text-[var(--ink-faint)] px-1">{s.disclaimer}</p>
+    </div>
+  );
+}

@@ -1,396 +1,542 @@
 import { Hono } from 'hono';
-import { z } from 'zod';
-import { cors } from 'hono/cors';
-import { secureHeaders } from 'hono/secure-headers';
+import {
+  normalizeCanonicalVerseId,
+  parseAllowedOrigins,
+  parseChapterQuery,
+  parseLanguageQuery,
+  parseSinceCursor,
+  parseTopicQuery,
+  safeJsonParseStringArray,
+  sanitizeReportReason,
+  sha256Hex,
+  type InterpretationLens,
+  type SupportedLanguage,
+} from './validation';
 
-/**
- * GitaClarity AI Worker — Hono on Cloudflare.
- *
- * Environment bindings (see wrangler.toml):
- *   DB        — D1 database (shlokas, memory_nodes, daily_dilemmas)
- *   ASSETS    — R2 bucket (wisdom-card images / exported cards)
- *   KVF       — KV namespace (short-lived cache)
- *   GEMINI_API_KEY — optional live Gemini key for AI generation
- *
- * Zero-Hallucination rule (enforced in /api/analyze):
- *   The worker only ever returns verse IDs drawn from D1 rows it fetched
- *   in the same request. The system prompt passed to any generative model
- *   is explicit: choose selected_shloka_id ONLY from the provided context
- *   rows. The worker then validates the returned id against those rows
- *   before responding.
- */
-
-type Bindings = {
+export interface Env {
   DB: D1Database;
-  ASSETS: R2Bucket;
-  KVF: KVNamespace;
-  GEMINI_API_KEY?: string;
-};
-
-/* ---------- schemas ---------- */
-
-const AnalyzeSchema = z.object({
-  category: z.string().min(1),
-  situation: z.string().min(3).max(3000),
-  lang: z.enum(['en', 'bn']),
-  perspective: z.enum(['modern', 'advaita', 'bhakti']),
-  chainedCategory: z.string().optional(),
-});
-
-const VisualizeSchema = z.object({
-  shlokaId: z.string().min(1),
-  category: z.string().min(1),
-});
-
-/* ---------- zero-hallucination system prompt ---------- */
-
-/**
- * Strict system prompt injected into any generative call. It binds the
- * model to the exact verse rows the worker fetched from D1 — it may not
- * invent a verse, invent a number, or return an id absent from context.
- */
-function buildZeroHallucinationPrompt(
-  shlokas: Array<{ id: string; chapter: number; verse: number; sanskrit: string; tags: string[] }>,
-): string {
-  const verseList = shlokas
-    .map((s) => `- ${s.id} (${s.chapter}.${s.verse}): ${s.sanskrit.slice(0, 80).replace(/\s+/g, ' ')} [tags: ${s.tags.join(', ')}]`)
-    .join('\n');
-
-  return `You are the GitaClarity analyzer. STRICT ZERO-HALLUCINATION RULE:
-
-You must select exactly one verse from the CONTEXT VERSES below and return its exact id as "selected_shloka_id".
-You must NOT invent verse numbers, chapter numbers, Sanskrit text, or any verse id not present in CONTEXT VERSES.
-If none of the context verses is relevant, choose the closest match among them — never create a new one.
-Perspective is one of: modern, advaita, bhakti.
-
-CONTEXT VERSES (these are the ONLY ids allowed as selected_shloka_id):
-${verseList}
-
-Return JSON only, matching the AdviceResult schema, with selected_shloka_id taken verbatim from CONTEXT VERSES.`;
+  AUDIO_BUCKET?: R2Bucket;
+  ALLOWED_ORIGINS?: string;
+  RATE_LIMIT_MAX_REPORTS?: string;
+  RATE_LIMIT_WINDOW_SECONDS?: string;
 }
 
-/* ---------- local fallback generation (worker-side, no API key needed) ---------- */
+interface VerseRow {
+  id: string;
+  edition_id: string;
+  chapter: number;
+  verse: number;
+  sanskrit: string;
+  transliteration: string;
+  context_bn: string;
+  context_en: string;
+  context_hi: string;
+  why_bn: string;
+  why_en: string;
+  why_hi: string;
+  not_mean_bn: string;
+  not_mean_en: string;
+  not_mean_hi: string;
+  keywords_json: string;
+  source_attribution: string;
+  status: 'PUBLISHED' | 'WITHDRAWN';
+  version: number;
+  checksum: string;
+  updated_at: string;
+  withdrawn_at: string | null;
+}
 
-const TAGS_KEYWORDS: Record<string, string[]> = {
-  indecision: ['decide', 'decision', 'choose', 'choice', 'stuck', 'confused', 'paralysis', 'সিদ্ধান্ত', 'দ্বিধা'],
-  anger: ['angry', 'anger', 'rage', 'irritated', 'snapped', 'ক্রোধ', 'রাগ', 'বিরক্ত'],
-  fear: ['fear', 'afraid', 'scared', 'anxious', 'worry', 'panic', 'ভয়', 'উদ্বেগ'],
-  relationship: ['relationship', 'partner', 'friend', 'family', 'বন্ধু', 'পরিবার', 'সম্পর্ক'],
-  focus: ['focus', 'distract', 'procrastinate', 'phone', 'attention', 'মনোযোগ', 'মোবাইল'],
-  career: ['career', 'job', 'work', 'boss', 'promotion', 'কাজ', 'ক্যারিয়ার', 'চাকরি'],
-};
+interface TranslationRow {
+  verse_id: string;
+  language: SupportedLanguage;
+  text: string;
+  translator: string;
+  license: string;
+}
 
-function detectCategory(situation: string): string {
-  const lower = situation.toLowerCase();
-  let best = 'indecision';
-  let bestScore = 0;
-  for (const [cat, kws] of Object.entries(TAGS_KEYWORDS)) {
-    const score = kws.filter((kw) => lower.includes(kw.toLowerCase())).length;
-    if (score > bestScore) {
-      bestScore = score;
-      best = cat;
+interface InterpretationRow {
+  verse_id: string;
+  lens: InterpretationLens;
+  language: SupportedLanguage;
+  content: string;
+}
+
+interface TagRow {
+  verse_id: string;
+  topic_id: string;
+}
+
+interface CorpusVersionRow {
+  version: string;
+  edition_id: string;
+  published_count: number;
+  corpus_checksum: string;
+  release_notes: string;
+  published_at: string;
+}
+
+interface SyncEventRow {
+  seq: number;
+  event_type: 'INSERT' | 'UPDATE' | 'WITHDRAW';
+  verse_id: string;
+  version: number;
+  checksum: string;
+  created_at: string;
+}
+
+const app = new Hono<{ Bindings: Env }>();
+
+// Security headers & strict origin-allowlist CORS middleware (no wildcard '*')
+app.use('*', async (c, next) => {
+  const allowedOrigins = parseAllowedOrigins(c.env.ALLOWED_ORIGINS);
+  const origin = c.req.header('Origin')?.replace(/\/+$/, '');
+  const isAllowed = Boolean(origin && allowedOrigins.has(origin));
+
+  if (c.req.method === 'OPTIONS') {
+    if (isAllowed && origin) {
+      c.header('Access-Control-Allow-Origin', origin);
+      c.header('Vary', 'Origin');
     }
+    c.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    c.header('Access-Control-Allow-Headers', 'Content-Type');
+    c.header('Access-Control-Max-Age', '600');
+    return c.body(null, 204);
   }
-  return best;
-}
 
-function deterministicAdvice({
-  shlokas,
-  category,
-  situation,
-  lang,
-  perspective,
-}: {
-  shlokas: any[];
-  category: string;
-  situation: string;
-  lang: string;
-  perspective: string;
-}) {
-  const pool =
-    shlokas.filter((s: any) => s.tags && s.tags.includes(category)).length > 0
-      ? shlokas.filter((s: any) => s.tags && s.tags.includes(category))
-      : shlokas;
-  let seed = 0;
-  for (let i = 0; i < situation.length; i++) seed = (seed * 31 + situation.charCodeAt(i)) | 0;
-  const shloka = pool[Math.abs(seed) % pool.length];
+  await next();
 
-  const egoPattern =
-    lang === 'bn'
-      ? 'অহংকার পরিস্থিতির নিচে লুকিয়ে আছে, এবং একটি ক্ষुद्र পছন্দের আশায় তোমাকে ধরে রাখে।'
-      : 'The ego is hiding beneath the situation, keeping you safe in a small choice.';
-  const hiddenFear =
-    lang === 'bn'
-      ? 'ভয় যে সিদ্ধান্তটি তোমার মূল্য définisce করবে।'
-      : 'Fear that this decision will define your worth.';
+  if (isAllowed && origin) {
+    c.header('Access-Control-Allow-Origin', origin);
+    c.header('Vary', 'Origin');
+  }
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('X-Frame-Options', 'DENY');
+  c.header('Referrer-Policy', 'no-referrer');
+  c.header('Cache-Control', c.req.method === 'GET' ? 'public, max-age=60' : 'no-store');
+});
 
-  const stepTemplates = [
-    lang === 'bn' ? 'প্রদত্ত পরিস্থিতির পরিষ্কার রূপ লিখো।' : 'Write the situation plainly, in one sentence.',
-    lang === 'bn' ? 'একটি ছোট পদক্ষেপ নাও যা আজই করা সম্ভব।' : 'Take one small step you can do today.',
-    lang === 'bn' ? 'যে ফলাফল তুমি চাও তারপরিবর্তন effort保持 করো।' : 'Keep effort on the action, not the outcome.',
-  ];
+app.onError((err, c) => {
+  console.error(
+    JSON.stringify({
+      level: 'error',
+      method: c.req.method,
+      path: c.req.path,
+      error: err instanceof Error ? err.name : 'UnknownError',
+    })
+  );
+  return c.json({ error: 'Service temporarily unavailable.' }, 500);
+});
 
-  const plan = stepTemplates.map((text, i) => ({
-    id: `step_${i + 1}`,
-    text,
-    done: false,
-  }));
+app.notFound((c) => {
+  return c.json({ error: 'Resource not found.' }, 404);
+});
 
-  const visualThemes: Record<string, { theme: string; caption_en: string; caption_bn: string }> = {
-    indecision: { theme: 'mountain-path', caption_en: 'See only the next step.', caption_bn: 'শুধু পরের ধাপ দেখো।' },
-    anger: { theme: 'storm-ocean', caption_en: 'The wave passes; the ocean remains.', caption_bn: 'তরঙ্গ যায়, সমুদ্র থাকে।' },
-    fear: { theme: 'lotus-pond', caption_en: 'Clarity in muddy water.', caption_bn: 'কাদায় স্পষ্টতা।' },
-    relationship: { theme: 'lotus-pond', caption_en: 'Gentleness makes room.', caption_bn: 'নম্রতা জায়গা করে।' },
-    focus: { theme: 'chariot-dawn', caption_en: 'Take the reins.', caption_bn: 'বলগা হাতে নাও।' },
-    career: { theme: 'kalpavriksha', caption_en: 'Water what you want to grow.', caption_bn: 'যাকে জল দাও, সে বাড়ে।' },
-  };
-  const visual = visualThemes[category] ?? visualThemes.indecision;
+async function hydrateVerses(
+  db: D1Database,
+  rows: VerseRow[],
+  langFilter: SupportedLanguage | null
+) {
+  if (rows.length === 0) return [];
+  const ids = rows.map((r) => r.id);
+  const placeholders = ids.map(() => '?').join(',');
 
-  return {
-    selected_shloka_id: shloka.id,
-    shloka,
-    innerMirror: { egoPattern, hiddenFear },
-    actionPlan: plan,
-    warning: {
-      title: lang === 'bn' ? 'সতর্কতা' : 'Caution',
-      body:
-        lang === 'bn'
-          ? 'অতিরিক্ত চিন্তা পক্ষাঘাত নন—একটি ছোট পদক্ষেপ নাও।'
-          : 'Overthinking is not paralysis—take one small step.',
-    },
-    visual: {
-      theme: visual.theme,
-      caption: { en: visual.caption_en, bn: visual.caption_bn },
-    },
-  };
-}
+  const [trRes, intRes, tagRes] = await Promise.all([
+    db
+      .prepare(
+        `SELECT verse_id, language, text, translator, license
+         FROM translations
+         WHERE review_status = 'PUBLISHED' AND verse_id IN (${placeholders})`
+      )
+      .bind(...ids)
+      .all<TranslationRow>(),
+    db
+      .prepare(
+        `SELECT verse_id, lens, language, content
+         FROM interpretations
+         WHERE review_status = 'PUBLISHED' AND verse_id IN (${placeholders})`
+      )
+      .bind(...ids)
+      .all<InterpretationRow>(),
+    db
+      .prepare(
+        `SELECT verse_id, topic_id
+         FROM verse_tags
+         WHERE verse_id IN (${placeholders})`
+      )
+      .bind(...ids)
+      .all<TagRow>(),
+  ]);
 
-/* ---------- app ---------- */
+  const trMap = new Map<string, { bn: string; en: string; hi: string }>();
+  for (const t of trRes.results ?? []) {
+    const entry = trMap.get(t.verse_id) ?? { bn: '', en: '', hi: '' };
+    entry[t.language] = t.text;
+    trMap.set(t.verse_id, entry);
+  }
 
-export default new Hono<{ Bindings: Bindings }>()
-  .basePath('/api')
-  .use('*', cors())
-  .use('*', secureHeaders())
-
-  /* health */
-  .get('/health', async (c) => {
-    let dbOk = false;
-    try {
-      const r = await c.env.DB.prepare('SELECT 1 AS ok').first();
-      dbOk = !!r;
-    } catch {
-      dbOk = false;
+  const intMap = new Map<
+    string,
+    {
+      modern: { bn: string; en: string; hi: string };
+      advaita: { bn: string; en: string; hi: string };
+      bhakti: { bn: string; en: string; hi: string };
     }
-    return c.json(
-      {
-        ok: true,
-        service: 'gitaclarity-worker',
-        version: '2.0.0',
-        engines: { worker: true, d1: dbOk },
-        gemini: !!c.env.GEMINI_API_KEY,
+  >();
+  for (const item of intRes.results ?? []) {
+    const entry = intMap.get(item.verse_id) ?? {
+      modern: { bn: '', en: '', hi: '' },
+      advaita: { bn: '', en: '', hi: '' },
+      bhakti: { bn: '', en: '', hi: '' },
+    };
+    entry[item.lens][item.language] = item.content;
+    intMap.set(item.verse_id, entry);
+  }
+
+  const tagMap = new Map<string, string[]>();
+  for (const tag of tagRes.results ?? []) {
+    const list = tagMap.get(tag.verse_id) ?? [];
+    list.push(tag.topic_id);
+    tagMap.set(tag.verse_id, list);
+  }
+
+  return rows.map((row) => {
+    const translation = trMap.get(row.id) ?? { bn: '', en: '', hi: '' };
+    const interpretations = intMap.get(row.id) ?? {
+      modern: { bn: '', en: '', hi: '' },
+      advaita: { bn: '', en: '', hi: '' },
+      bhakti: { bn: '', en: '', hi: '' },
+    };
+
+    const base = {
+      id: row.id,
+      chapter: row.chapter,
+      verse: row.verse,
+      editionId: row.edition_id,
+      status: 'PUBLISHED' as const,
+      version: row.version,
+      sanskrit: row.sanskrit,
+      transliteration: row.transliteration,
+      translation,
+      context: { bn: row.context_bn, en: row.context_en, hi: row.context_hi },
+      whyThisVerse: { bn: row.why_bn, en: row.why_en, hi: row.why_hi },
+      whatItDoesNotMean: { bn: row.not_mean_bn, en: row.not_mean_en, hi: row.not_mean_hi },
+      interpretations,
+      topics: tagMap.get(row.id) ?? [],
+      keywords: safeJsonParseStringArray(row.keywords_json),
+      sourceAttribution: row.source_attribution,
+      checksum: row.checksum,
+      updatedAt: row.updated_at,
+    };
+
+    if (!langFilter) return base;
+    return {
+      ...base,
+      activeLanguage: langFilter,
+      activeTranslation: translation[langFilter],
+      activeContext: base.context[langFilter],
+      activeWhyThisVerse: base.whyThisVerse[langFilter],
+      activeWhatItDoesNotMean: base.whatItDoesNotMean[langFilter],
+      activeInterpretations: {
+        modern: interpretations.modern[langFilter],
+        advaita: interpretations.advaita[langFilter],
+        bhakti: interpretations.bhakti[langFilter],
       },
-      200,
-    );
-  })
-
-  /* get a single shloka by id (e.g. 2.47) */
-  .get('/shlokas/:id', async (c) => {
-    const id = c.req.param('id');
-    const row = await c.env.DB.prepare('SELECT * FROM shlokas WHERE id = ?').bind(id).first();
-    if (!row) return c.json({ ok: false, error: 'shloka not found' }, 404);
-    return c.json({ ok: true, shloka: row });
-  })
-
-  /* list nodes (memory graph) */
-  .get('/nodes', async (c) => {
-    const rows = await c.env.DB.prepare('SELECT * FROM memory_nodes ORDER BY created_at DESC LIMIT 200').all();
-    return c.json({
-      ok: true,
-      nodes: (rows.results ?? []).map((r: any) => ({
-        id: r.id,
-        label: { en: r.label_en, bn: r.label_bn },
-        kind: r.kind,
-        x: r.x,
-        y: r.y,
-        linksTo: [],
-        shlokaId: r.shloka_id,
-        hasAdvice: !!r.advice_id,
-      })),
-    });
-  })
-
-  /* today's daily dilemma */
-  .get('/dilemma/today', async (c) => {
-    const today = new Date().toISOString().slice(0, 10);
-    const row = await c.env.DB
-      .prepare('SELECT * FROM daily_dilemmas WHERE date_key = ?')
-      .bind(today)
-      .first();
-    if (!row) {
-      return c.json({ ok: true, dilemma: null, note: 'No dilemma seeded for today' });
-    }
-    return c.json({ ok: true, dilemma: row });
-  })
-
-  /* analyze — core endpoint with zero-hallucination enforcement */
-  .post('/analyze', async (c) => {
-    const body = c.req.json();
-    const parsed = AnalyzeSchema.safeParse(body);
-    if (!parsed.success) {
-      return c.json({ ok: false, error: 'invalid request', detail: parsed.error.flatten() }, 400);
-    }
-    const { category, situation, lang, perspective, chainedCategory } = parsed.data;
-
-    // Fetch candidate shlokas for this category (the "context" for zero-hallucination)
-    let rows: any[] = [];
-    try {
-      const res = await c.env.DB
-        .prepare(
-          'SELECT id, chapter, verse, sanskrit, transliteration, meaning_en, meaning_bn, perspective_modern_en, perspective_advaita_en, perspective_bhakti_en, perspective_bn, tags FROM shlokas WHERE tags LIKE ? LIMIT 50',
-        )
-        .bind(`%${category}%`)
-        .all();
-      rows = res.results ?? [];
-    } catch {
-      rows = [];
-    }
-
-    // Build zero-hallucination context
-    const contextRows = rows.map((r) => ({
-      id: r.id,
-      chapter: r.chapter,
-      verse: r.verse,
-      sanskrit: r.sanskrit,
-      tags: typeof r.tags === 'string' ? r.tags.split(',') : (r.tags ?? []),
-    }));
-    const systemPrompt = buildZeroHallucinationPrompt(contextRows);
-
-    let selected: any = null;
-    let usedGemini = false;
-
-    if (c.env.GEMINI_API_KEY) {
-      try {
-        // Compose user prompt
-        const userPrompt = `
-TASK: Analyze the situation and return ONE verified Gita verse.
-
-Category: ${category}
-Situation: ${situation}
-Lang: ${lang}
-Perspective: ${perspective}
-${chainedCategory ? 'Chained from category: ' + chainedCategory : ''}
-
-Return JSON with fields:
-selected_shloka_id (must be one of context verse ids),
-innerMirror { egoPattern, hiddenFear } (localized to ${lang}),
-actionPlan [{ id, text, done }] (3 items),
-warning { title, body } (localized to ${lang}),
-visual { theme, caption }.
-
-System rules: ${systemPrompt}
-`;
-        const geminiRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${c.env.GEMINI_API_KEY}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: userPrompt }] }],
-              generationConfig: { responseMimeType: 'application/json', temperature: 0.3 },
-            }),
-          },
-        );
-        if (geminiRes.ok) {
-          const geminiJson = await geminiRes.json();
-          const text = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text ?? '{}';
-          const parsedGemini = JSON.parse(text);
-          if (parsedGemini.selected_shloka_id && contextRows.some((r) => r.id === parsedGemini.selected_shloka_id)) {
-            usedGemini = true;
-            selected = parsedGemini;
-          }
-        }
-      } catch {
-        // fall back to deterministic
-      }
-    }
-
-    if (!selected) {
-      // Deterministic local fallback — always valid, always from context
-      const chosenShloka = rows.find((r) => r.id === contextRows[Math.abs(hashCode(situation)) % contextRows.length]?.id) ?? contextRows[0];
-      selected = deterministicAdvice({
-        shlokas: rows,
-        category,
-        situation,
-        lang,
-        perspective,
-      });
-      // override id with a valid context id
-      selected.selected_shloka_id = chosenShloka.id;
-      selected.shloka = chosenShloka;
-    }
-
-    // FINAL ZERO-HALLUCINATION VALIDATION: selected_shloka_id must be in context rows
-    const validIds = new Set(contextRows.map((r) => r.id));
-    if (!validIds.has(selected.selected_shloka_id)) {
-      // force a safe default from context
-      selected.selected_shloka_id = contextRows[0]?.id ?? rows[0]?.id;
-      selected.shloka = rows.find((r) => r.id === selected.selected_shloka_id) ?? rows[0];
-    }
-
-    const result = {
-      id: `adv_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-      createdAt: new Date().toISOString(),
-      lang,
-      perspective,
-      category,
-      situation,
-      selected_shloka_id: selected.selected_shloka_id,
-      shloka: selected.shloka,
-      innerMirror: selected.innerMirror,
-      actionPlan: selected.actionPlan,
-      warning: selected.warning,
-      visual: selected.visual,
-      sources: usedGemini ? 'worker' : 'worker-local',
     };
-
-    return c.json({ ok: true, result, worker: c.env.GEMINI_API_KEY ? 'worker+gemini' : 'worker-local' });
-  })
-
-  /* visualize — map shloka + category to a visual theme */
-  .post('/visualize', async (c) => {
-    const body = c.req.json();
-    const parsed = VisualizeSchema.safeParse(body);
-    if (!parsed.success) {
-      return c.json({ ok: false, error: 'invalid request', detail: parsed.error.flatten() }, 400);
-    }
-    const { shlokaId, category } = parsed.data;
-
-    const row = await c.env.DB.prepare('SELECT id, tags FROM shlokas WHERE id = ?').bind(shlokaId).first();
-    if (!row) return c.json({ ok: false, error: 'shloka not found' }, 404);
-
-    const themes: Record<string, { theme: string; caption_en: string; caption_bn: string }> = {
-      indecision: { theme: 'mountain-path', caption_en: 'See only the next step.', caption_bn: 'শুধু পরের ধাপ দেখো।' },
-      anger: { theme: 'storm-ocean', caption_en: 'The wave passes; the ocean remains.', caption_bn: 'তরঙ্গ যায়, সমুদ্র থাকে।' },
-      fear: { theme: 'lotus-pond', caption_en: 'Clarity in muddy water.', caption_bn: 'কাদায় স্পষ্টতা।' },
-      relationship: { theme: 'lotus-pond', caption_en: 'Gentleness makes room.', caption_bn: 'নম্রতা জায়গা করে।' },
-      focus: { theme: 'chariot-dawn', caption_en: 'Take the reins.', caption_bn: 'বলগা হাতে নাও।' },
-      career: { theme: 'kalpavriksha', caption_en: 'Water what you want to grow.', caption_bn: 'যাকে জল দাও, সে বাড়ে।' },
-    };
-    const v = themes[category] ?? themes.indecision;
-
-    return c.json({
-      ok: true,
-      theme: v.theme as any,
-      caption: { en: v.caption_en, bn: v.caption_bn },
-      shlokaId,
-    });
   });
-
-/* tiny deterministic hash for worker-side selection */
-function hashCode(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) {
-    h = (h * 31 + s.charCodeAt(i)) | 0;
-  }
-  return h;
 }
+
+async function checkAndIncrementRateLimit(
+  db: D1Database,
+  clientHash: string,
+  maxRequests: number,
+  windowSeconds: number
+): Promise<boolean> {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const windowStart = Math.floor(nowSec / windowSeconds) * windowSeconds;
+  const bucketKey = `reports:${clientHash}:${windowStart}`;
+
+  const existing = await db
+    .prepare('SELECT request_count FROM rate_limits WHERE bucket_key = ?')
+    .bind(bucketKey)
+    .first<{ request_count: number }>();
+
+  if (existing && existing.request_count >= maxRequests) {
+    return false;
+  }
+
+  await db
+    .prepare(
+      `INSERT INTO rate_limits (bucket_key, window_start, request_count)
+       VALUES (?, ?, 1)
+       ON CONFLICT(bucket_key) DO UPDATE SET request_count = request_count + 1`
+    )
+    .bind(bucketKey, windowStart)
+    .run();
+
+  // Opportunistic cleanup of expired buckets (> 2 windows old)
+  const expiryCutoff = windowStart - windowSeconds * 2;
+  await db
+    .prepare('DELETE FROM rate_limits WHERE window_start < ?')
+    .bind(expiryCutoff)
+    .run();
+
+  return true;
+}
+
+// 1. Health Check
+app.get('/api/v1/health', async (c) => {
+  const row = await c.env.DB.prepare(
+    "SELECT COUNT(*) AS published_count FROM verses WHERE status = 'PUBLISHED' AND withdrawn_at IS NULL"
+  ).first<{ published_count: number }>();
+
+  return c.json({
+    ok: true,
+    service: 'gitaclarity-knowledge',
+    publishedCount: row?.published_count ?? 0,
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// 2. Corpus Version & Integrity Metadata
+app.get('/api/v1/corpus/version', async (c) => {
+  const versionRow = await c.env.DB.prepare(
+    `SELECT version, edition_id, published_count, corpus_checksum, release_notes, published_at
+     FROM corpus_versions
+     ORDER BY published_at DESC
+     LIMIT 1`
+  ).first<CorpusVersionRow>();
+
+  if (!versionRow) {
+    return c.json({ error: 'Corpus metadata unavailable.' }, 404);
+  }
+
+  const latestSeq = await c.env.DB.prepare(
+    'SELECT COALESCE(MAX(seq), 0) AS cursor FROM sync_events'
+  ).first<{ cursor: number }>();
+
+  return c.json({
+    version: versionRow.version,
+    editionId: versionRow.edition_id,
+    publishedCount: versionRow.published_count,
+    corpusChecksum: versionRow.corpus_checksum,
+    releaseNotes: versionRow.release_notes,
+    publishedAt: versionRow.published_at,
+    cursor: latestSeq?.cursor ?? 0,
+  });
+});
+
+// 3. Verified Verses Query (?chapter=&topic=&lang=)
+app.get('/api/v1/verses', async (c) => {
+  const chapter = parseChapterQuery(c.req.query('chapter'));
+  if (chapter === -1) {
+    return c.json({ error: 'Invalid chapter number. Expected 1 through 18.' }, 400);
+  }
+
+  const rawLang = c.req.query('lang');
+  const lang = parseLanguageQuery(rawLang);
+  if (rawLang && !lang) {
+    return c.json({ error: 'Unsupported language code. Expected bn, en, or hi.' }, 400);
+  }
+
+  const topic = parseTopicQuery(c.req.query('topic'));
+  if (topic === '__INVALID__') {
+    return c.json({ error: 'Unknown topic identifier.' }, 400);
+  }
+
+  const whereParts: string[] = ["v.status = 'PUBLISHED'", 'v.withdrawn_at IS NULL'];
+  const params: Array<string | number> = [];
+
+  if (chapter !== null) {
+    whereParts.push('v.chapter = ?');
+    params.push(chapter);
+  }
+
+  let joinClause = '';
+  if (topic !== null) {
+    joinClause = 'INNER JOIN verse_tags vt ON vt.verse_id = v.id';
+    whereParts.push('vt.topic_id = ?');
+    params.push(topic);
+  }
+
+  const sql = `
+    SELECT v.*
+    FROM verses v
+    ${joinClause}
+    WHERE ${whereParts.join(' AND ')}
+    ORDER BY v.chapter ASC, v.verse ASC
+  `;
+
+  const result = await c.env.DB.prepare(sql).bind(...params).all<VerseRow>();
+  const verses = await hydrateVerses(c.env.DB, result.results ?? [], lang);
+
+  return c.json({
+    count: verses.length,
+    verses,
+  });
+});
+
+// 4. Single Verified Verse Lookup (Strict Canonical Allowlist Validation)
+app.get('/api/v1/verses/:id', async (c) => {
+  const canonicalId = normalizeCanonicalVerseId(c.req.param('id'));
+  if (!canonicalId) {
+    return c.json({ error: 'Invalid Bhagavad Gita verse reference.' }, 400);
+  }
+
+  const rawLang = c.req.query('lang');
+  const lang = parseLanguageQuery(rawLang);
+  if (rawLang && !lang) {
+    return c.json({ error: 'Unsupported language code. Expected bn, en, or hi.' }, 400);
+  }
+
+  const row = await c.env.DB.prepare(
+    `SELECT * FROM verses
+     WHERE id = ? AND status = 'PUBLISHED' AND withdrawn_at IS NULL
+     LIMIT 1`
+  )
+    .bind(canonicalId)
+    .first<VerseRow>();
+
+  if (!row) {
+    return c.json({ error: 'Verified verse not yet published for this reference.' }, 404);
+  }
+
+  const [verse] = await hydrateVerses(c.env.DB, [row], lang);
+  return c.json({ verse });
+});
+
+// 5. Delta Sync Endpoint (INSERT / UPDATE / WITHDRAW)
+app.get('/api/v1/sync', async (c) => {
+  const since = parseSinceCursor(c.req.query('since'));
+  if (!since) {
+    return c.json({ error: 'Invalid sync cursor or timestamp.' }, 400);
+  }
+
+  const versionRow = await c.env.DB.prepare(
+    `SELECT version, corpus_checksum FROM corpus_versions ORDER BY published_at DESC LIMIT 1`
+  ).first<{ version: string; corpus_checksum: string }>();
+
+  let eventsRes;
+  if (since.iso) {
+    eventsRes = await c.env.DB.prepare(
+      `SELECT seq, event_type, verse_id, version, checksum, created_at
+       FROM sync_events
+       WHERE created_at > ?
+       ORDER BY seq ASC
+       LIMIT 200`
+    )
+      .bind(since.iso)
+      .all<SyncEventRow>();
+  } else {
+    eventsRes = await c.env.DB.prepare(
+      `SELECT seq, event_type, verse_id, version, checksum, created_at
+       FROM sync_events
+       WHERE seq > ?
+       ORDER BY seq ASC
+       LIMIT 200`
+    )
+      .bind(since.seq)
+      .all<SyncEventRow>();
+  }
+
+  const events = eventsRes.results ?? [];
+  const activeIds = Array.from(
+    new Set(
+      events
+        .filter((e) => e.event_type === 'INSERT' || e.event_type === 'UPDATE')
+        .map((e) => e.verse_id)
+    )
+  );
+
+  const hydratedMap = new Map<string, ReturnType<typeof hydrateVerses> extends Promise<Array<infer U>> ? U : never>();
+  if (activeIds.length > 0) {
+    const placeholders = activeIds.map(() => '?').join(',');
+    const verseRows = await c.env.DB.prepare(
+      `SELECT * FROM verses
+       WHERE id IN (${placeholders}) AND status = 'PUBLISHED' AND withdrawn_at IS NULL`
+    )
+      .bind(...activeIds)
+      .all<VerseRow>();
+    const hydrated = await hydrateVerses(c.env.DB, verseRows.results ?? [], null);
+    for (const v of hydrated) {
+      hydratedMap.set(v.id, v);
+    }
+  }
+
+  const nextCursor = events.length > 0 ? events[events.length - 1].seq : since.seq;
+
+  return c.json({
+    corpusVersion: versionRow?.version ?? '',
+    corpusChecksum: versionRow?.corpus_checksum ?? '',
+    cursor: nextCursor,
+    events: events.map((e) => ({
+      seq: e.seq,
+      type: e.event_type,
+      verseId: e.verse_id,
+      version: e.version,
+      checksum: e.checksum,
+      createdAt: e.created_at,
+      ...(e.event_type === 'WITHDRAW' ? {} : { verse: hydratedMap.get(e.verse_id) ?? null }),
+    })),
+  });
+});
+
+// 6. Anonymous Content Report Submission (strictly NO user journals or personal situations)
+app.post('/api/v1/reports', async (c) => {
+  const rawMax = Number(c.env.RATE_LIMIT_MAX_REPORTS ?? '10');
+  const rawWindow = Number(c.env.RATE_LIMIT_WINDOW_SECONDS ?? '600');
+  const maxReports = Number.isFinite(rawMax) && rawMax > 0 ? Math.min(rawMax, 100) : 10;
+  const windowSeconds = Number.isFinite(rawWindow) && rawWindow >= 60 ? rawWindow : 600;
+
+  const ip = c.req.header('CF-Connecting-IP') ?? c.req.header('X-Forwarded-For') ?? 'local';
+  const clientHash = (await sha256Hex(`gitaclarity-report:${ip.split(',')[0].trim()}`)).slice(0, 24);
+
+  const allowed = await checkAndIncrementRateLimit(c.env.DB, clientHash, maxReports, windowSeconds);
+  if (!allowed) {
+    return c.json({ error: 'Too many submissions. Please try again later.' }, 429);
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    const parsed: unknown = await c.req.json();
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return c.json({ error: 'Invalid request format.' }, 400);
+    }
+    body = parsed as Record<string, unknown>;
+  } catch {
+    return c.json({ error: 'Invalid request format.' }, 400);
+  }
+
+  // Strictly allowlist fields — never store private situations or journal content
+  const canonicalId = normalizeCanonicalVerseId(String(body.verseId ?? ''));
+  if (!canonicalId) {
+    return c.json({ error: 'Invalid Bhagavad Gita verse reference.' }, 400);
+  }
+
+  const reason = sanitizeReportReason(body.reason, 400);
+  if (reason.length < 5) {
+    return c.json({ error: 'Please share a brief note (at least 5 characters).' }, 400);
+  }
+
+  const language = parseLanguageQuery(typeof body.language === 'string' ? body.language : 'en') ?? 'en';
+  const reportId = `rep-${crypto.randomUUID()}`;
+  const createdAt = new Date().toISOString();
+
+  await c.env.DB.prepare(
+    `INSERT INTO content_reports (id, verse_id, reason, language, client_hash, status, created_at)
+     VALUES (?, ?, ?, ?, ?, 'OPEN', ?)`
+  )
+    .bind(reportId, canonicalId, reason, language, clientHash, createdAt)
+    .run();
+
+  return c.json(
+    {
+      ok: true,
+      id: reportId,
+      verseId: canonicalId,
+      createdAt,
+    },
+    201
+  );
+});
+
+export default app;

@@ -1,0 +1,28 @@
+name = "gitaclarity-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-17"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+[vars]
+# Comma-separated strict CORS origin allowlist (no wildcard '*')
+ALLOWED_ORIGINS = "https://gitaclarity-frontend.pages.dev,https://gitaclarity-ai.pages.dev,http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173"
+RATE_LIMIT_MAX_REPORTS = "10"
+RATE_LIMIT_WINDOW_SECONDS = "600"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gitaclarity-prod"
+# Replace with the database_id returned by: wrangler d1 create gitaclarity-prod
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Optional R2 bucket binding for pre-recorded human shloka audio files.
+# Uncomment after running: wrangler r2 bucket create gitaclarity-assets
+# [[r2_buckets]]
+# binding = "AUDIO_BUCKET"
+# bucket_name = "gitaclarity-assets"

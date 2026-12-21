@@ -1,0 +1,6 @@
+{
+  "name": "GitaClarity AI",
+  "description": "Scripture-based decision support, verified Bhagavad Gita reading library, daily contemplative verses, and personal clarity companion in Bangla, English, and Hindi.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
