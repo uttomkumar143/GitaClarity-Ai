@@ -4,7 +4,7 @@ import { CHAPTERS, CORPUS_VERSION, EDITION_ID } from '../../src/data/chapters';
 import { TOPIC_HUBS } from '../../src/data/starters';
 import { VERIFIED_VERSES, computeVerseChecksum } from '../../src/data/verses';
 
-const PUBLISHED_AT = '2026-12-21T00:00:00Z';
+const PUBLISHED_AT = '2026-12-21T16:45:00Z';
 
 function sqlStr(value: string): string {
   return `'${value.replace(/'/g, "''")}'`;
