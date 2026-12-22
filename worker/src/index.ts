@@ -283,16 +283,46 @@ async function checkAndIncrementRateLimit(
   return true;
 }
 
+// 0. Root API Summary
+app.get('/', async (c) => {
+  const [countRow, versionRow] = await Promise.all([
+    c.env.DB.prepare(
+      "SELECT COUNT(*) AS published_count FROM verses WHERE status = 'PUBLISHED' AND withdrawn_at IS NULL"
+    ).first<{ published_count: number }>(),
+    c.env.DB.prepare(
+      'SELECT version FROM corpus_versions ORDER BY published_at DESC LIMIT 1'
+    ).first<{ version: string }>(),
+  ]);
+
+  return c.json({
+    status: 'ok',
+    service: 'gitaclarity-api',
+    version: versionRow?.version ?? '2026.12.v9',
+    publishedVerses: countRow?.published_count ?? 0,
+    endpoints: [
+      '/api/v1/health',
+      '/api/v1/corpus/version',
+      '/api/v1/verses?chapter=2&lang=bn',
+      '/api/v1/verses/BG-2.47?lang=bn',
+      '/api/v1/sync?since=0',
+    ],
+  });
+});
+
 // 1. Health Check
 app.get('/api/v1/health', async (c) => {
   const row = await c.env.DB.prepare(
     "SELECT COUNT(*) AS published_count FROM verses WHERE status = 'PUBLISHED' AND withdrawn_at IS NULL"
   ).first<{ published_count: number }>();
 
+  const publishedCount = row?.published_count ?? 0;
+
   return c.json({
     ok: true,
-    service: 'gitaclarity-knowledge',
-    publishedCount: row?.published_count ?? 0,
+    status: 'ok',
+    service: 'gitaclarity-api',
+    publishedVerses: publishedCount,
+    publishedCount,
     timestamp: new Date().toISOString(),
   });
 });
