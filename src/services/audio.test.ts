@@ -228,6 +228,8 @@ test('worker parseAudioObjectParams strictly validates language and canonical ch
     key: 'audio/bn/2-47.mp3',
   });
   assert.deepEqual(parseAudioObjectParams('sa', '18-66.mp3')?.key, 'audio/sa/18-66.mp3');
+  assert.deepEqual(parseAudioObjectParams('bn', 'BG-2.47.mp3')?.key, 'audio/bn/2-47.mp3');
+  assert.equal(parseAudioObjectParams('bn', 'BG-19.1.mp3'), null);
   assert.equal(parseAudioObjectParams('fr', '2-47.mp3'), null);
   assert.equal(parseAudioObjectParams('en', '19-1.mp3'), null);
   assert.equal(parseAudioObjectParams('hi', '2-99.mp3'), null);

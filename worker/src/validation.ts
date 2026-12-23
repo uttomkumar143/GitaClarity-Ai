@@ -178,7 +178,12 @@ export function parseAudioObjectParams(
   const lang = langRaw.trim().toLowerCase() as AudioLanguage;
   if (!VALID_AUDIO_LANGS.has(lang)) return null;
 
-  const match = /^([1-9][0-9]?)-([1-9][0-9]{0,2})\.mp3$/.exec(filenameRaw.trim());
+  const trimmedFile = filenameRaw.trim();
+  const dashMatch = /^([1-9][0-9]?)-([1-9][0-9]{0,2})\.mp3$/i.exec(trimmedFile);
+  const bgMatch = !dashMatch
+    ? /^BG-([1-9][0-9]?)\.([1-9][0-9]{0,2})\.mp3$/i.exec(trimmedFile)
+    : null;
+  const match = dashMatch ?? bgMatch;
   if (!match) return null;
 
   const chapter = Number(match[1]);
