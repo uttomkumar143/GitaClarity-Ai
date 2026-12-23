@@ -1,4 +1,6 @@
 import { gitaAmbienceController } from './ambience';
+import { resolveApiBaseUrl } from './knowledgeSync';
+import { GENERATED_STUDIO_AUDIO, type StudioAudioEntry } from '../data/studioAudioManifest';
 
 export type AudioLang = 'sa' | 'bn' | 'en' | 'hi';
 export type RecitationMode = 'sa-then-lang' | AudioLang;
@@ -42,14 +44,22 @@ export interface VoiceLike {
   default?: boolean;
 }
 
+export interface StudioAudioTrackMeta {
+  saEndRatio: number;
+  hasCombinedShloka: boolean;
+  durationMs: number;
+}
+
 /** Pause between Sanskrit shloka recitation and meaning reflection (ms) */
 export const SHLOKA_TO_MEANING_PAUSE_MS = 700;
 
 /**
- * Registry of verified human studio recordings under /public/audio/{lang}/{chapter}-{verse}.mp3.
- * Keeping an explicit allowlist prevents browser 404 console errors until real recordings are added.
+ * Registry of verified studio-mastered voice recordings.
+ * Explicit allowlist prevents 404 requests for unrecorded verses while streaming
+ * mastered elder-sage audio from Cloudflare R2 when VITE_API_BASE_URL is configured.
  */
 export const STUDIO_AUDIO_MANIFEST: Record<string, string> = {};
+export const STUDIO_AUDIO_META: Record<string, StudioAudioTrackMeta> = {};
 
 export function makeStudioAudioKey(verseId: string, lang: AudioLang): string {
   return `${lang}:${verseId}`;
@@ -60,12 +70,45 @@ export function buildExpectedStudioPath(chapter: number, verse: number, lang: Au
 }
 
 export function registerStudioAudio(verseId: string, lang: AudioLang, url: string): void {
-  STUDIO_AUDIO_MANIFEST[makeStudioAudioKey(verseId, lang)] = url;
+  const key = makeStudioAudioKey(verseId, lang);
+  STUDIO_AUDIO_MANIFEST[key] = url;
+  delete STUDIO_AUDIO_META[key];
 }
 
-export function getStudioAudioUrl(verseId: string | undefined, lang: AudioLang): string | null {
+export function registerStudioAudioEntry(entry: StudioAudioEntry): void {
+  STUDIO_AUDIO_MANIFEST[entry.key] = entry.path;
+  STUDIO_AUDIO_META[entry.key] = {
+    saEndRatio: entry.saEndRatio,
+    hasCombinedShloka: entry.hasCombinedShloka,
+    durationMs: entry.durationMs,
+  };
+}
+
+export function initStudioAudioManifest(entries: readonly StudioAudioEntry[]): void {
+  for (const entry of entries) {
+    registerStudioAudioEntry(entry);
+  }
+}
+
+initStudioAudioManifest(GENERATED_STUDIO_AUDIO);
+
+export function getStudioAudioUrl(
+  verseId: string | undefined,
+  lang: AudioLang,
+  overrideBaseUrl?: string | null,
+): string | null {
   if (!verseId) return null;
-  return STUDIO_AUDIO_MANIFEST[makeStudioAudioKey(verseId, lang)] || null;
+  const key = makeStudioAudioKey(verseId, lang);
+  const path = STUDIO_AUDIO_MANIFEST[key];
+  if (!path) return null;
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path;
+  }
+  if (STUDIO_AUDIO_META[key]) {
+    const baseUrl = overrideBaseUrl !== undefined ? overrideBaseUrl : resolveApiBaseUrl();
+    return baseUrl ? `${baseUrl}/api/v1${path}` : null;
+  }
+  return path;
 }
 
 const PREFERRED_LOCALES: Record<AudioLang, string[]> = {
@@ -769,10 +812,22 @@ class GitaAudioController {
     gitaAmbienceController.unlock();
     gitaAmbienceController.setDucked(true);
 
+    if (req.meaningText && req.meaningLang) {
+      const unifiedUrl = getStudioAudioUrl(req.verseId, req.meaningLang);
+      const unifiedMeta = req.verseId
+        ? STUDIO_AUDIO_META[makeStudioAudioKey(req.verseId, req.meaningLang)]
+        : undefined;
+      if (unifiedUrl && unifiedMeta?.hasCombinedShloka && typeof Audio !== 'undefined') {
+        this.playStudioAudio(unifiedUrl, token, 'sanskrit', false, unifiedMeta);
+        return;
+      }
+    }
+
     const studioUrl = getStudioAudioUrl(req.verseId, req.lang);
     if (studioUrl && typeof Audio !== 'undefined') {
       const firstPhase: ActivePhase = req.lang === 'sa' ? 'sanskrit' : 'meaning';
-      this.playStudioAudio(studioUrl, token, firstPhase, Boolean(req.meaningText && req.meaningLang));
+      const meta = req.verseId ? STUDIO_AUDIO_META[makeStudioAudioKey(req.verseId, req.lang)] : undefined;
+      this.playStudioAudio(studioUrl, token, firstPhase, Boolean(req.meaningText && req.meaningLang), meta);
       return;
     }
 
@@ -788,6 +843,7 @@ class GitaAudioController {
     token: number,
     phase: ActivePhase,
     continueToMeaningAfter: boolean,
+    trackMeta?: StudioAudioTrackMeta,
   ): void {
     const req = this.activeRequest;
     if (!req || token !== this.sessionId) return;
@@ -798,23 +854,72 @@ class GitaAudioController {
     audio.volume = 0;
     this.activeAudioEl = audio;
 
-    const phaseWords =
-      phase === 'sanskrit'
-        ? splitSpokenWords(req.text).length
-        : splitSpokenWords(req.meaningText || req.text).length;
-    const offset = phase === 'meaning' && req.meaningText ? splitSpokenWords(req.text).length : 0;
+    const saWords = splitSpokenWords(req.text).length;
+    const mnWords = splitSpokenWords(req.meaningText || req.text).length;
+    const phaseWords = phase === 'sanskrit' ? saWords : mnWords;
+    const offset = phase === 'meaning' && req.meaningText ? saWords : 0;
+    const isCombinedTrack = Boolean(trackMeta?.hasCombinedShloka);
+    const isUnifiedDualMode = isCombinedTrack && Boolean(req.meaningText && req.meaningLang);
+    let currentTrackPhase: ActivePhase = phase;
 
     req.onPhaseChange?.(phase);
 
     audio.addEventListener('timeupdate', () => {
       if (token !== this.sessionId || !req) return;
-      if (audio.duration && Number.isFinite(audio.duration)) {
-        const localPct = Math.min(1, Math.max(0, audio.currentTime / audio.duration));
-        const localIdx = Math.min(Math.max(0, phaseWords - 1), Math.floor(localPct * phaseWords));
-        req.onWordChange?.(localIdx, phase);
-        if (this.totalCombinedWords > 0) {
-          req.onProgressChange?.(Math.min(1, (offset + localIdx + 1) / this.totalCombinedWords));
+      if (!audio.duration || !Number.isFinite(audio.duration)) return;
+
+      const pct = Math.min(1, Math.max(0, audio.currentTime / audio.duration));
+
+      if (isCombinedTrack && trackMeta) {
+        const totalMs = Math.max(2000, trackMeta.durationMs || audio.duration * 1000);
+        const splitRatio = Math.min(0.85, Math.max(0.15, trackMeta.saEndRatio));
+        const gapRatio = Math.min(0.14, 1500 / totalMs);
+        const tailRatio = Math.min(0.14, 1500 / totalMs);
+        const meaningStart = Math.min(0.9, splitRatio + gapRatio);
+        const meaningEnd = Math.max(meaningStart + 0.05, 1 - tailRatio);
+
+        if (isUnifiedDualMode) {
+          if (pct <= splitRatio) {
+            if (currentTrackPhase !== 'sanskrit') {
+              currentTrackPhase = 'sanskrit';
+              req.onPhaseChange?.('sanskrit');
+            }
+            const localPct = Math.min(1, pct / Math.max(0.05, splitRatio));
+            const localIdx = Math.min(Math.max(0, saWords - 1), Math.floor(localPct * saWords));
+            req.onWordChange?.(localIdx, 'sanskrit');
+          } else {
+            if (currentTrackPhase !== 'meaning') {
+              currentTrackPhase = 'meaning';
+              req.onPhaseChange?.('meaning');
+            }
+            if (pct < meaningStart) {
+              req.onWordChange?.(-1, 'meaning');
+            } else {
+              const localPct = Math.min(1, Math.max(0, (pct - meaningStart) / (meaningEnd - meaningStart)));
+              const localIdx = Math.min(Math.max(0, mnWords - 1), Math.floor(localPct * mnWords));
+              req.onWordChange?.(localIdx, 'meaning');
+            }
+          }
+          req.onProgressChange?.(pct);
+          return;
         }
+
+        // Single-language mode playing combined track: sync displayed meaning words to second half
+        if (pct < meaningStart) {
+          req.onWordChange?.(-1, 'meaning');
+        } else {
+          const localPct = Math.min(1, Math.max(0, (pct - meaningStart) / (meaningEnd - meaningStart)));
+          const localIdx = Math.min(Math.max(0, phaseWords - 1), Math.floor(localPct * phaseWords));
+          req.onWordChange?.(localIdx, 'meaning');
+        }
+        req.onProgressChange?.(pct);
+        return;
+      }
+
+      const localIdx = Math.min(Math.max(0, phaseWords - 1), Math.floor(pct * phaseWords));
+      req.onWordChange?.(localIdx, phase);
+      if (this.totalCombinedWords > 0) {
+        req.onProgressChange?.(Math.min(1, (offset + localIdx + 1) / this.totalCombinedWords));
       }
     });
 

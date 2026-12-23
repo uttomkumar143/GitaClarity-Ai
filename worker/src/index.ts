@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import {
   normalizeCanonicalVerseId,
   parseAllowedOrigins,
+  parseAudioObjectParams,
   parseChapterQuery,
   parseLanguageQuery,
   parseSinceCursor,
@@ -98,7 +99,8 @@ app.use('*', async (c, next) => {
       c.header('Vary', 'Origin');
     }
     c.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    c.header('Access-Control-Allow-Headers', 'Content-Type');
+    c.header('Access-Control-Allow-Headers', 'Content-Type, Range');
+    c.header('Access-Control-Expose-Headers', 'Accept-Ranges, Content-Length, Content-Range, ETag');
     c.header('Access-Control-Max-Age', '600');
     return c.body(null, 204);
   }
@@ -109,10 +111,13 @@ app.use('*', async (c, next) => {
     c.header('Access-Control-Allow-Origin', origin);
     c.header('Vary', 'Origin');
   }
+  c.header('Access-Control-Expose-Headers', 'Accept-Ranges, Content-Length, Content-Range, ETag');
   c.header('X-Content-Type-Options', 'nosniff');
   c.header('X-Frame-Options', 'DENY');
   c.header('Referrer-Policy', 'no-referrer');
-  c.header('Cache-Control', c.req.method === 'GET' ? 'public, max-age=60' : 'no-store');
+  if (!c.res.headers.has('Cache-Control')) {
+    c.header('Cache-Control', c.req.method === 'GET' ? 'public, max-age=60' : 'no-store');
+  }
 });
 
 app.onError((err, c) => {
@@ -304,6 +309,7 @@ app.get('/', async (c) => {
       '/api/v1/corpus/version',
       '/api/v1/verses?chapter=2&lang=bn',
       '/api/v1/verses/BG-2.47?lang=bn',
+      '/api/v1/audio/bn/2-47.mp3',
       '/api/v1/sync?since=0',
     ],
   });
@@ -567,6 +573,49 @@ app.post('/api/v1/reports', async (c) => {
     },
     201
   );
+});
+
+// 7. Studio-Mastered Elder-Sage Audio Streaming from R2 (with byte-range support)
+app.get('/api/v1/audio/:lang/:filename', async (c) => {
+  const parsed = parseAudioObjectParams(c.req.param('lang'), c.req.param('filename'));
+  if (!parsed) {
+    return c.json({ error: 'Invalid audio resource identifier.' }, 400);
+  }
+
+  if (!c.env.AUDIO_BUCKET) {
+    return c.json({ error: 'Studio audio storage is not configured.' }, 503);
+  }
+
+  const rangeHeader = c.req.header('Range');
+  const object = rangeHeader
+    ? await c.env.AUDIO_BUCKET.get(parsed.key, { range: c.req.raw.headers })
+    : await c.env.AUDIO_BUCKET.get(parsed.key);
+
+  if (!object || !('body' in object) || !object.body) {
+    return c.json({ error: 'Audio track not found.' }, 404);
+  }
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'audio/mpeg',
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'public, max-age=31536000, immutable',
+    ETag: object.httpEtag,
+  };
+
+  if (rangeHeader && object.range) {
+    const offset = 'offset' in object.range && typeof object.range.offset === 'number' ? object.range.offset : 0;
+    const length =
+      'length' in object.range && typeof object.range.length === 'number'
+        ? object.range.length
+        : Math.max(0, object.size - offset);
+    const end = Math.max(offset, offset + length - 1);
+    headers['Content-Range'] = `bytes ${offset}-${end}/${object.size}`;
+    headers['Content-Length'] = String(length);
+    return c.body(object.body, 206, headers);
+  }
+
+  headers['Content-Length'] = String(object.size);
+  return c.body(object.body, 200, headers);
 });
 
 export default app;

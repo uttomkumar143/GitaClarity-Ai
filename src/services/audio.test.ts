@@ -13,15 +13,20 @@ import {
 import {
   SHLOKA_TO_MEANING_PAUSE_MS,
   STUDIO_AUDIO_MANIFEST,
+  STUDIO_AUDIO_META,
   buildExpectedStudioPath,
   buildProsodySegments,
   buildVedicQueue,
   getProsodyVoiceParams,
   getStudioAudioUrl,
+  initStudioAudioManifest,
   registerStudioAudio,
+  registerStudioAudioEntry,
   selectBestVoice,
   splitSpokenWords,
 } from './audio';
+import { GENERATED_STUDIO_AUDIO } from '../data/studioAudioManifest';
+import { parseAudioObjectParams } from '../../worker/src/validation';
 
 test('buildProsodySegments splits Sanskrit shlokas in calm chhanda meter pauses (450ms / 850ms)', () => {
   const shloka = 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥';
@@ -188,4 +193,44 @@ test('ambience engine keeps safe soft default volume and auto-ducks smoothly und
   registerAmbienceAudio('tanpura', '/audio/ambience/tanpura.mp3');
   assert.equal(getAmbienceAudioUrl('tanpura'), '/audio/ambience/tanpura.mp3');
   delete AMBIENCE_AUDIO_MANIFEST.tanpura;
+});
+
+test('studio audio manifest entries resolve R2 API URLs when configured and null when offline', () => {
+  registerStudioAudioEntry({
+    key: 'bn:BG-2.47',
+    verseId: 'BG-2.47',
+    lang: 'bn',
+    path: '/audio/bn/2-47.mp3',
+    durationMs: 12400,
+    saEndRatio: 0.42,
+    hasCombinedShloka: true,
+  });
+
+  assert.equal(getStudioAudioUrl('BG-2.47', 'bn', null), null);
+  assert.equal(
+    getStudioAudioUrl('BG-2.47', 'bn', 'https://gitaclarity-api.uttombarmon45.workers.dev'),
+    'https://gitaclarity-api.uttombarmon45.workers.dev/api/v1/audio/bn/2-47.mp3',
+  );
+  assert.equal(STUDIO_AUDIO_META['bn:BG-2.47'].hasCombinedShloka, true);
+
+  delete STUDIO_AUDIO_MANIFEST['bn:BG-2.47'];
+  delete STUDIO_AUDIO_META['bn:BG-2.47'];
+  initStudioAudioManifest(GENERATED_STUDIO_AUDIO);
+  assert.equal(GENERATED_STUDIO_AUDIO.length, 120);
+});
+
+test('worker parseAudioObjectParams strictly validates language and canonical chapter/verse bounds', () => {
+  assert.deepEqual(parseAudioObjectParams('bn', '2-47.mp3'), {
+    lang: 'bn',
+    chapter: 2,
+    verse: 47,
+    filename: '2-47.mp3',
+    key: 'audio/bn/2-47.mp3',
+  });
+  assert.deepEqual(parseAudioObjectParams('sa', '18-66.mp3')?.key, 'audio/sa/18-66.mp3');
+  assert.equal(parseAudioObjectParams('fr', '2-47.mp3'), null);
+  assert.equal(parseAudioObjectParams('en', '19-1.mp3'), null);
+  assert.equal(parseAudioObjectParams('hi', '2-99.mp3'), null);
+  assert.equal(parseAudioObjectParams('bn', '../2-47.mp3'), null);
+  assert.equal(parseAudioObjectParams('bn', '2-47.wav'), null);
 });

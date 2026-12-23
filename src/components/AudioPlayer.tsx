@@ -321,7 +321,9 @@ export function AudioPlayer({
 
   const primaryAudioLang: AudioLang = mode === 'sa-then-lang' ? 'sa' : mode;
   const hasAudioPlayback =
-    isSpeechSupported() || Boolean(getStudioAudioUrl(verse.id, primaryAudioLang));
+    isSpeechSupported() ||
+    Boolean(getStudioAudioUrl(verse.id, primaryAudioLang)) ||
+    (mode === 'sa-then-lang' && Boolean(getStudioAudioUrl(verse.id, language)));
 
   const handlePrimaryToggle = () => {
     gitaAmbienceController.unlock();

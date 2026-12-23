@@ -154,3 +154,47 @@ export function safeJsonParseStringArray(raw: string): string[] {
     return [];
   }
 }
+
+export type AudioLanguage = 'sa' | 'bn' | 'hi' | 'en';
+const VALID_AUDIO_LANGS = new Set<AudioLanguage>(['sa', 'bn', 'hi', 'en']);
+
+export interface ParsedAudioObject {
+  lang: AudioLanguage;
+  chapter: number;
+  verse: number;
+  filename: string;
+  key: string;
+}
+
+/**
+ * Strictly validates `/api/v1/audio/:lang/:filename` params against allowed
+ * languages and canonical 700-verse Bhagavad Gita boundaries.
+ */
+export function parseAudioObjectParams(
+  langRaw: string | undefined,
+  filenameRaw: string | undefined
+): ParsedAudioObject | null {
+  if (!langRaw || !filenameRaw) return null;
+  const lang = langRaw.trim().toLowerCase() as AudioLanguage;
+  if (!VALID_AUDIO_LANGS.has(lang)) return null;
+
+  const match = /^([1-9][0-9]?)-([1-9][0-9]{0,2})\.mp3$/.exec(filenameRaw.trim());
+  if (!match) return null;
+
+  const chapter = Number(match[1]);
+  const verse = Number(match[2]);
+  const maxVerse = CHAPTER_VERSE_COUNTS[chapter];
+  if (!maxVerse || verse < 1 || verse > maxVerse) {
+    return null;
+  }
+
+  const filename = `${chapter}-${verse}.mp3`;
+  return {
+    lang,
+    chapter,
+    verse,
+    filename,
+    key: `audio/${lang}/${filename}`,
+  };
+}
+
