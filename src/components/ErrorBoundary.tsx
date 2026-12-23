@@ -32,6 +32,25 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   render() {
     if (this.state.hasError) {
+      const htmlLang = typeof document !== 'undefined' ? document.documentElement.lang : 'en';
+      const copy =
+        htmlLang === 'bn'
+          ? {
+              title: 'কিছু একটা সাময়িকভাবে থেমে গেছে',
+              body: 'আপনার সংরক্ষিত অগ্রগতি ও ভাবনা এই ডিভাইসেই নিরাপদ আছে। শান্তভাবে চালিয়ে যেতে অনুগ্রহ করে পৃষ্ঠাটি রিফ্রেশ করুন।',
+              btn: 'পৃষ্ঠা রিফ্রেশ করুন',
+            }
+          : htmlLang === 'hi'
+            ? {
+                title: 'कुछ अस्थायी रूप से रुक गया है',
+                body: 'आपकी सहेजी गई प्रगति और चिंतन इसी डिवाइस पर सुरक्षित हैं। शांतिपूर्वक जारी रखने के लिए कृपया पृष्ठ रीफ़्रेश करें।',
+                btn: 'पृष्ठ रीफ़्रेश करें',
+              }
+            : {
+                title: 'Something paused unexpectedly',
+                body: 'Your saved progress and reflections remain safe on this device. Please refresh to continue calmly.',
+                btn: 'Refresh page',
+              };
       return (
         <div
           role="alert"
@@ -43,10 +62,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             </div>
             <div className="space-y-2">
               <h1 className="font-serif-display text-2xl font-semibold text-white">
-                Something paused unexpectedly
+                {copy.title}
               </h1>
               <p className="text-sm leading-relaxed text-slate-300">
-                Your saved progress and reflections remain safe on this device. Please refresh to continue calmly.
+                {copy.body}
               </p>
             </div>
             <button
@@ -55,7 +74,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-[#F5C563] text-[#1A1304] text-sm font-semibold hover:bg-[#F9D985] cursor-pointer transition-colors"
             >
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
-              Refresh page
+              {copy.btn}
             </button>
           </div>
         </div>

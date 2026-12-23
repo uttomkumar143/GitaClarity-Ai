@@ -82,6 +82,8 @@ export function clearAllPersistedState(): AppPersistedState {
   if (typeof window !== 'undefined') {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem('gitaclarity_ambience_v1');
+      window.localStorage.removeItem('gitaclarity_knowledge_overlay_v1');
     } catch {
       // Ignore storage error
     }
@@ -89,6 +91,8 @@ export function clearAllPersistedState(): AppPersistedState {
   const fresh = createInitialState();
   fresh.readVerseIds = [];
   fresh.savedVerseIds = [];
+  fresh.daysActive = [];
+  fresh.lastReadVerseId = 'BG-2.47';
   fresh.actionTasks = [];
   fresh.decisions = [];
   fresh.journalEntries = [];

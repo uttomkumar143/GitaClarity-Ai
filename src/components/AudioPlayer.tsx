@@ -234,13 +234,25 @@ export function AudioPlayer({
   const [progress, setProgress] = useState<number>(0);
   const [ambience, setAmbience] = useState<AmbienceState>(() => gitaAmbienceController.getState());
 
-  // Sync standalone mode cleanly when switching UI language
+  // Sync standalone mode cleanly when switching UI language without leaving mismatched highlight timings
   useEffect(() => {
     setMode((prev) => {
-      if (prev === 'sa-then-lang' || prev === 'sa') return prev;
+      if (prev === 'sa-then-lang' || prev === 'sa') {
+        if (prev === 'sa-then-lang') {
+          gitaAudioController.stop(playerScope);
+          setActiveWordIndex(-1);
+          setProgress(0);
+        }
+        return prev;
+      }
+      if (prev !== language) {
+        gitaAudioController.stop(playerScope);
+        setActiveWordIndex(-1);
+        setProgress(0);
+      }
       return language;
     });
-  }, [language]);
+  }, [language, playerScope]);
 
   // Subscribe to global ambience state so AudioPlayer & MeditateJournal stay synchronized
   useEffect(() => {
@@ -262,6 +274,7 @@ export function AudioPlayer({
   useEffect(() => {
     gitaAudioController.stop(playerScope);
     setPlaybackState('idle');
+    setActivePhase(mode === 'sa-then-lang' || mode === 'sa' ? 'sanskrit' : 'meaning');
     setActiveWordIndex(-1);
     setProgress(0);
     return () => {

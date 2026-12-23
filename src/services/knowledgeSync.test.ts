@@ -91,3 +91,60 @@ test('worker validation strictly rejects out-of-range verse IDs and wildcard COR
   assert.equal(parseAllowedOrigins('*,https://app.example.com').has('*'), false);
   assert.equal(parseAllowedOrigins('*,https://app.example.com').has('https://app.example.com'), true);
 });
+
+test('syncVerifiedKnowledge paginates across 200-event pages and resets overlay on corpusVersion bump', async () => {
+  const sample = VERIFIED_VERSES[0];
+  const calls: string[] = [];
+  const fakeFetch: typeof fetch = async (input) => {
+    const url = String(input);
+    calls.push(url);
+    if (url.endsWith('since=0')) {
+      const page1 = Array.from({ length: 200 }, (_, idx) => ({
+        seq: idx + 1,
+        type: 'INSERT' as const,
+        verseId: sample.id,
+        version: 1,
+        checksum: sample.checksum,
+        createdAt: '2026-12-22T00:00:00Z',
+        verse: sample,
+      }));
+      return new Response(JSON.stringify({ corpusVersion: '2026.12.v9', cursor: 200, events: page1 }), {
+        status: 200,
+      });
+    }
+    return new Response(
+      JSON.stringify({
+        corpusVersion: '2026.12.v9',
+        cursor: 205,
+        events: [
+          {
+            seq: 205,
+            type: 'INSERT' as const,
+            verseId: VERIFIED_VERSES[1].id,
+            version: 1,
+            checksum: VERIFIED_VERSES[1].checksum,
+            createdAt: '2026-12-22T00:01:00Z',
+            verse: VERIFIED_VERSES[1],
+          },
+        ],
+      }),
+      { status: 200 }
+    );
+  };
+
+  const res = await syncVerifiedKnowledge({
+    baseUrl: 'https://gitaclarity-api.example.workers.dev',
+    fetchImpl: fakeFetch,
+  });
+  assert.equal(res.status, 'synced');
+  assert.equal(calls.length, 2);
+  assert.equal(res.overlay.cursor, 205);
+
+  const nextOverlay = reduceSyncEvents(res.overlay, {
+    corpusVersion: '2026.12.v10',
+    cursor: 1,
+    events: [],
+  });
+  assert.equal(nextOverlay.corpusVersion, '2026.12.v10');
+  assert.equal(Object.keys(nextOverlay.upsertedVerses).length, 0);
+});

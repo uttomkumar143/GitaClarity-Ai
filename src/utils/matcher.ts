@@ -1,3 +1,4 @@
+import { CORPUS_VERSION } from '../data/chapters';
 import { VERIFIED_VERSES, VERIFIED_VERSE_MAP, computeVerseChecksum, getVerifiedVerseById } from '../data/verses';
 import { FEELING_STARTERS } from '../data/starters';
 import type { AppPersistedState, DecisionOption, Language, VerseRecord } from '../types/gita';
@@ -49,11 +50,17 @@ export function matchVerifiedVerses(params: {
   starterId?: string;
   situationText: string;
   forcedVerseId?: string;
+  verses?: VerseRecord[];
 }): { verseIds: string[]; noMatch: boolean } {
-  const { starterId, situationText, forcedVerseId } = params;
+  const { starterId, situationText, forcedVerseId, verses } = params;
+  const sourceVerses = verses ?? VERIFIED_VERSES;
+  const lookup = verses
+    ? new Map(verses.filter((v) => v.status === 'PUBLISHED').map((v) => [v.id, v]))
+    : null;
+  const hasVerse = (id: string) => (lookup ? lookup.has(id) : Boolean(getVerifiedVerseById(id)));
 
   // Explicit "Ask About This Verse" entry point
-  if (forcedVerseId && getVerifiedVerseById(forcedVerseId)) {
+  if (forcedVerseId && hasVerse(forcedVerseId)) {
     return { verseIds: [forcedVerseId], noMatch: false };
   }
 
@@ -61,7 +68,7 @@ export function matchVerifiedVerses(params: {
   if (starterId && starterId !== 'other') {
     const starter = FEELING_STARTERS.find((s) => s.id === starterId);
     if (starter && starter.verseIds.length > 0) {
-      const validIds = starter.verseIds.filter((id) => Boolean(getVerifiedVerseById(id)));
+      const validIds = starter.verseIds.filter((id) => hasVerse(id));
       if (validIds.length > 0) {
         return { verseIds: validIds.slice(0, 2), noMatch: false };
       }
@@ -94,7 +101,7 @@ export function matchVerifiedVerses(params: {
   }
 
   const scored: Array<{ id: string; score: number }> = [];
-  for (const v of VERIFIED_VERSES) {
+  for (const v of sourceVerses) {
     if (v.status !== 'PUBLISHED') continue;
     let score = 0;
 
@@ -129,9 +136,9 @@ export function matchVerifiedVerses(params: {
  * Deterministic Daily 5 curated verses based on calendar date (YYYY-MM-DD).
  * Always returns 5 unique PUBLISHED verses without randomness flicker on reload.
  */
-export function getDailyFiveVerses(dateKey?: string): VerseRecord[] {
+export function getDailyFiveVerses(dateKey?: string, verses?: VerseRecord[]): VerseRecord[] {
   const key = dateKey || new Date().toISOString().slice(0, 10);
-  const published = VERIFIED_VERSES.filter((v) => v.status === 'PUBLISHED');
+  const published = (verses ?? VERIFIED_VERSES).filter((v) => v.status === 'PUBLISHED');
   if (published.length <= 5) return published;
 
   let seed = 0;
@@ -272,6 +279,6 @@ export function validateImportedBackup(raw: unknown): AppPersistedState | null {
           ? settingsRaw.defaultLens
           : 'modern',
     },
-    corpusVersion: typeof obj.corpusVersion === 'string' ? obj.corpusVersion : '2026.12.v5',
+    corpusVersion: typeof obj.corpusVersion === 'string' ? obj.corpusVersion : CORPUS_VERSION,
   };
 }

@@ -19,8 +19,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -36,7 +36,7 @@ export default defineConfig(() => {
             'gitaclarity-frontend.zip',
             'gitaclarity-worker.zip',
           ]);
-          const exportsDir = path.resolve(__dirname, 'exports');
+          const exportsDir = path.resolve(import.meta.dirname, 'exports');
           server.middlewares.use('/downloads', (req, res, next) => {
             const rawName = (req.url ?? '').split('?')[0].replace(/^\/+/, '');
             if (!allowed.has(rawName)) {
@@ -66,7 +66,7 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {

@@ -221,44 +221,52 @@ export function CosmicLotusCanvas({ className = '' }: { className?: string }) {
     };
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
+    let rafId = 0;
+    let timeoutId = 0;
+    let disposed = false;
+
     const handleResize = () => {
-      if (!container) return;
+      if (!container || disposed) return;
       const w = container.clientWidth || 1280;
       const h = container.clientHeight || 640;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      if (prefersReduced) {
+        renderer.render(scene, camera);
+      }
     };
     window.addEventListener('resize', handleResize);
 
     // Frame loop with software-WebGL afterDraw pacing
-    let frameId = 0;
-    let disposed = false;
     const startTime = performance.now();
     let lastTime = startTime;
 
     const afterDraw = (cb: () => void) => {
       const gl = renderer.getContext() as WebGL2RenderingContext;
-      if (!gl || typeof gl.fenceSync !== 'function') {
-        frameId = window.setTimeout(cb, 100);
+      if (!gl || (typeof gl.isContextLost === 'function' && gl.isContextLost())) {
+        return;
+      }
+      if (typeof gl.fenceSync !== 'function') {
+        timeoutId = window.setTimeout(cb, 100);
         return;
       }
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       const poll = () => {
-        if (disposed) {
+        if (disposed || (typeof gl.isContextLost === 'function' && gl.isContextLost())) {
           if (sync) gl.deleteSync(sync);
           return;
         }
         const st = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
         if (st === gl.UNSIGNALED) {
-          frameId = window.setTimeout(poll, 8);
+          timeoutId = window.setTimeout(poll, 8);
         } else {
           if (sync) gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 90);
+          timeoutId = window.setTimeout(cb, 90);
         }
       };
-      frameId = window.setTimeout(poll, 8);
+      timeoutId = window.setTimeout(poll, 8);
     };
 
     const tick = () => {
@@ -288,15 +296,15 @@ export function CosmicLotusCanvas({ className = '' }: { className?: string }) {
 
       if (prefersReduced) return;
       if (isSoftwareGl) afterDraw(tick);
-      else frameId = window.requestAnimationFrame(tick);
+      else rafId = window.requestAnimationFrame(tick);
     };
 
     tick();
 
     return () => {
       disposed = true;
-      window.cancelAnimationFrame(frameId);
-      window.clearTimeout(frameId);
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timeoutId);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('resize', handleResize);
       pGeo.dispose();
@@ -313,6 +321,7 @@ export function CosmicLotusCanvas({ className = '' }: { className?: string }) {
       coreGeo.dispose();
       coreMat.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       if (renderer.domElement.parentElement === container) {
         container.removeChild(renderer.domElement);
       }

@@ -106,6 +106,7 @@ export function parseAllowedOrigins(raw: string | undefined): Set<string> {
   const defaults = [
     'https://gitaclarity-frontend.pages.dev',
     'https://gitaclarity-ai.pages.dev',
+    'https://gitaclarity-ai.uttombarmon45.workers.dev',
     'http://localhost:3000',
     'http://127.0.0.1:3000',
     'http://localhost:5173',

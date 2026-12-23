@@ -1,7 +1,9 @@
+import { CHAPTERS, CORPUS_VERSION } from '../data/chapters';
 import { computeVerseChecksum } from '../data/verses';
 import type { Language, TopicId, VerseRecord } from '../types/gita';
 
 const SYNC_CACHE_KEY = 'gitaclarity_knowledge_overlay_v1';
+const CHAPTER_MAX_VERSES = new Map<number, number>(CHAPTERS.map((c) => [c.number, c.verseCount]));
 const VALID_TOPIC_IDS = new Set<TopicId>([
   'anxiety',
   'duty',
@@ -38,10 +40,10 @@ export interface SyncResponsePayload {
   events?: SyncEventPayload[];
 }
 
-export function createEmptyOverlay(): SyncedVerseOverlay {
+export function createEmptyOverlay(corpusVersion = CORPUS_VERSION): SyncedVerseOverlay {
   return {
     cursor: 0,
-    corpusVersion: '',
+    corpusVersion,
     updatedAt: '',
     upsertedVerses: {},
     withdrawnIds: [],
@@ -81,8 +83,16 @@ export function isValidSyncedVerseRecord(candidate: unknown): candidate is Verse
     v.status !== 'PUBLISHED' ||
     typeof v.sanskrit !== 'string' ||
     typeof v.transliteration !== 'string' ||
-    typeof v.checksum !== 'string'
+    typeof v.checksum !== 'string' ||
+    typeof v.sourceAttribution !== 'string' ||
+    !Array.isArray(v.keywords) ||
+    !v.keywords.every((k) => typeof k === 'string')
   ) {
+    return false;
+  }
+
+  const maxVerse = CHAPTER_MAX_VERSES.get(v.chapter);
+  if (!maxVerse || v.verse < 1 || v.verse > maxVerse || v.id !== `BG-${v.chapter}.${v.verse}`) {
     return false;
   }
 
@@ -132,9 +142,16 @@ export function reduceSyncEvents(
   current: SyncedVerseOverlay,
   payload: SyncResponsePayload
 ): SyncedVerseOverlay {
-  const upsertedVerses: Record<string, VerseRecord> = { ...current.upsertedVerses };
-  const withdrawnSet = new Set<string>(current.withdrawnIds);
-  let cursor = current.cursor;
+  const versionChanged =
+    typeof payload.corpusVersion === 'string' &&
+    payload.corpusVersion.length > 0 &&
+    current.corpusVersion.length > 0 &&
+    payload.corpusVersion !== current.corpusVersion;
+
+  const base = versionChanged ? createEmptyOverlay(payload.corpusVersion) : current;
+  const upsertedVerses: Record<string, VerseRecord> = { ...base.upsertedVerses };
+  const withdrawnSet = new Set<string>(base.withdrawnIds);
+  let cursor = base.cursor;
 
   for (const event of payload.events ?? []) {
     if (typeof event.seq === 'number' && event.seq > cursor) {
@@ -160,7 +177,7 @@ export function reduceSyncEvents(
     corpusVersion:
       typeof payload.corpusVersion === 'string' && payload.corpusVersion
         ? payload.corpusVersion
-        : current.corpusVersion,
+        : base.corpusVersion,
     updatedAt: new Date().toISOString(),
     upsertedVerses,
     withdrawnIds: Array.from(withdrawnSet),
@@ -202,6 +219,11 @@ export function loadSyncedOverlay(): SyncedVerseOverlay {
       return createEmptyOverlay();
     }
     const rec = parsed as Partial<SyncedVerseOverlay>;
+    // Reset stale overlay when bundled CORPUS_VERSION advances
+    if (rec.corpusVersion && rec.corpusVersion !== CORPUS_VERSION) {
+      window.localStorage.removeItem(SYNC_CACHE_KEY);
+      return createEmptyOverlay(CORPUS_VERSION);
+    }
     const validUpserts: Record<string, VerseRecord> = {};
     if (rec.upsertedVerses && typeof rec.upsertedVerses === 'object') {
       for (const [id, val] of Object.entries(rec.upsertedVerses)) {
@@ -212,7 +234,7 @@ export function loadSyncedOverlay(): SyncedVerseOverlay {
     }
     return {
       cursor: typeof rec.cursor === 'number' && Number.isFinite(rec.cursor) ? rec.cursor : 0,
-      corpusVersion: typeof rec.corpusVersion === 'string' ? rec.corpusVersion : '',
+      corpusVersion: typeof rec.corpusVersion === 'string' && rec.corpusVersion ? rec.corpusVersion : CORPUS_VERSION,
       updatedAt: typeof rec.updatedAt === 'string' ? rec.updatedAt : '',
       upsertedVerses: validUpserts,
       withdrawnIds: Array.isArray(rec.withdrawnIds)
@@ -233,9 +255,18 @@ export function saveSyncedOverlay(overlay: SyncedVerseOverlay): void {
   }
 }
 
+export function clearSyncedOverlay(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(SYNC_CACHE_KEY);
+  } catch {
+    // Ignore storage error
+  }
+}
+
 /**
  * Silently checks for verified corpus updates & withdrawals in the background.
- * Never throws and produces zero console errors when offline or unconfigured.
+ * Paginates cleanly beyond the API page cap and produces zero console errors when offline.
  */
 export async function syncVerifiedKnowledge(options?: {
   baseUrl?: string | null;
@@ -253,27 +284,47 @@ export async function syncVerifiedKnowledge(options?: {
     return { status: 'offline', overlay: current };
   }
 
-  const controller = new AbortController();
-  const timer = globalThis.setTimeout(() => controller.abort(), options?.timeoutMs ?? 6000);
+  let workingOverlay = current;
+  let pagesFetched = 0;
+  const maxPages = 20;
 
   try {
-    const url = `${baseUrl}/api/v1/sync?since=${encodeURIComponent(String(current.cursor))}`;
-    const res = await fetchFn(url, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      return { status: 'offline', overlay: current };
+    while (pagesFetched < maxPages) {
+      pagesFetched += 1;
+      const controller = new AbortController();
+      const timer = globalThis.setTimeout(() => controller.abort(), options?.timeoutMs ?? 6000);
+      let payload: SyncResponsePayload;
+      try {
+        const url = `${baseUrl}/api/v1/sync?since=${encodeURIComponent(String(workingOverlay.cursor))}`;
+        const res = await fetchFn(url, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          signal: controller.signal,
+        });
+        if (!res.ok) {
+          return pagesFetched > 1
+            ? { status: 'synced', overlay: workingOverlay }
+            : { status: 'offline', overlay: current };
+        }
+        payload = (await res.json()) as SyncResponsePayload;
+      } finally {
+        globalThis.clearTimeout(timer);
+      }
+
+      const prevCursor = workingOverlay.cursor;
+      workingOverlay = reduceSyncEvents(workingOverlay, payload);
+      const batchCount = Array.isArray(payload.events) ? payload.events.length : 0;
+      if (batchCount < 200 || workingOverlay.cursor <= prevCursor) {
+        break;
+      }
     }
-    const payload = (await res.json()) as SyncResponsePayload;
-    const nextOverlay = reduceSyncEvents(current, payload);
-    saveSyncedOverlay(nextOverlay);
-    return { status: 'synced', overlay: nextOverlay };
+
+    saveSyncedOverlay(workingOverlay);
+    return { status: 'synced', overlay: workingOverlay };
   } catch {
-    return { status: 'offline', overlay: current };
-  } finally {
-    globalThis.clearTimeout(timer);
+    return pagesFetched > 1
+      ? { status: 'synced', overlay: workingOverlay }
+      : { status: 'offline', overlay: current };
   }
 }
 

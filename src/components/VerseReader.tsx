@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   BookmarkCheck,
@@ -54,8 +54,8 @@ export function VerseReader({
   const availableVerses = syncedVerses && syncedVerses.length > 0 ? syncedVerses : VERIFIED_VERSES;
   const activeVerse =
     availableVerses.find((v) => v.id === selectedVerseId && v.status === 'PUBLISHED') ||
-    getVerifiedVerseById(selectedVerseId) ||
-    availableVerses[0];
+    availableVerses[0] ||
+    VERIFIED_VERSES[0];
   const [selectedChapter, setSelectedChapter] = useState(activeVerse.chapter);
   const [lockedNoticeVerse, setLockedNoticeVerse] = useState<number | null>(null);
   const [lens, setLens] = useState<InterpretationLens>(defaultLens);
@@ -64,20 +64,39 @@ export function VerseReader({
   const [showReportForm, setShowReportForm] = useState(false);
   const [reportReason, setReportReason] = useState('');
   const [reportStatus, setReportStatus] = useState<'idle' | 'local_only' | 'synced'>('idle');
+  const reportTimerRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
 
   const [chapterModule, setChapterModule] = useState<ChapterModuleData | null>(null);
 
   useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (reportTimerRef.current !== null) {
+        window.clearTimeout(reportTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     setSelectedChapter(activeVerse.chapter);
     setLockedNoticeVerse(null);
-  }, [activeVerse.id]);
+    setShowReportForm(false);
+    setReportReason('');
+    setReportStatus('idle');
+  }, [activeVerse.id, activeVerse.chapter]);
 
   // Lazy-load selected chapter module on demand and cache in memory
   useEffect(() => {
     let active = true;
-    void loadChapterModule(selectedChapter).then((mod) => {
-      if (active) setChapterModule(mod);
-    });
+    void loadChapterModule(selectedChapter)
+      .then((mod) => {
+        if (active) setChapterModule(mod);
+      })
+      .catch(() => {
+        if (active) setChapterModule(null);
+      });
     return () => {
       active = false;
     };
@@ -112,13 +131,23 @@ export function VerseReader({
     setReportReason('');
     setReportStatus('local_only');
     if (maybePromise && typeof (maybePromise as Promise<'synced' | 'local_only'>).then === 'function') {
-      void (maybePromise as Promise<'synced' | 'local_only'>).then((delivery) => {
-        setReportStatus(delivery);
-      });
+      void (maybePromise as Promise<'synced' | 'local_only'>)
+        .then((delivery) => {
+          if (mountedRef.current) setReportStatus(delivery);
+        })
+        .catch(() => {
+          if (mountedRef.current) setReportStatus('local_only');
+        });
     }
-    window.setTimeout(() => {
-      setShowReportForm(false);
-      setReportStatus('idle');
+    if (reportTimerRef.current !== null) {
+      window.clearTimeout(reportTimerRef.current);
+    }
+    reportTimerRef.current = window.setTimeout(() => {
+      if (mountedRef.current) {
+        setShowReportForm(false);
+        setReportStatus('idle');
+      }
+      reportTimerRef.current = null;
     }, 1800);
   };
 

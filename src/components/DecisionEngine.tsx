@@ -109,6 +109,17 @@ export function DecisionEngine({
   const recRef = useRef<SpeechRecLike | null>(null);
 
   useEffect(() => {
+    return () => {
+      try {
+        recRef.current?.stop();
+      } catch {
+        // Ignore stop errors on unmount
+      }
+      recRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
     setOptions(buildDefaultOptions(language));
     setDraftActions(buildDraftActions(language));
   }, [language]);
@@ -117,17 +128,18 @@ export function DecisionEngine({
     if (initialVerseId) {
       setForcedVerseId(initialVerseId);
       const v = getVerifiedVerseById(initialVerseId);
-      if (v && !situation) {
-        setSituation(
-          language === 'bn'
+      if (v) {
+        setSituation((prev) =>
+          prev ||
+          (language === 'bn'
             ? `ভগবদ্গীতা ${v.chapter}.${v.verse} নিয়ে ভাবছি: `
             : language === 'hi'
               ? `भगवद्गीता ${v.chapter}.${v.verse} पर चिंतन: `
-              : `Reflecting on Bhagavad Gita ${v.chapter}.${v.verse}: `
+              : `Reflecting on Bhagavad Gita ${v.chapter}.${v.verse}: `)
         );
       }
     }
-  }, [initialVerseId]);
+  }, [initialVerseId, language]);
 
   useEffect(() => {
     if (initialStarterId) {
@@ -202,7 +214,7 @@ export function DecisionEngine({
 
   const handleProceedToReflect = () => {
     if (runSafetyCheck(situation)) return;
-    if (!situation.trim() && !starterId && !forcedVerseId) return;
+    if ((!starterId || starterId === 'other') && !situation.trim() && !forcedVerseId) return;
     setStep(2);
   };
 
@@ -219,6 +231,8 @@ export function DecisionEngine({
 
     setMatchedVerses(resolved);
     setNoMatch(match.noMatch || resolved.length === 0);
+    setActionsAdded(false);
+    setDecisionSaved(false);
     setStep(3);
   };
 
@@ -262,6 +276,14 @@ export function DecisionEngine({
   };
 
   const handleReset = () => {
+    try {
+      recRef.current?.stop();
+    } catch {
+      // Ignore stop error on reset
+    }
+    recRef.current = null;
+    setIsListening(false);
+    setVoiceNote(null);
     setStep(1);
     setStarterId('');
     setForcedVerseId(undefined);
@@ -269,6 +291,8 @@ export function DecisionEngine({
     setFactsVsAssumptions('');
     setWithinControl('');
     setDutyAndImpact('');
+    setSelectedOption('A');
+    setDraftActions(buildDraftActions(language));
     setMatchedVerses([]);
     setNoMatch(false);
     setActionsAdded(false);
@@ -375,7 +399,7 @@ export function DecisionEngine({
           <div className="flex items-center justify-end">
             <button
               type="button"
-              disabled={!situation.trim() && !starterId && !forcedVerseId}
+              disabled={(!starterId || starterId === 'other') && !situation.trim() && !forcedVerseId}
               onClick={handleProceedToReflect}
               className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] text-sm font-medium hover:bg-[var(--accent-hover)] disabled:opacity-45 cursor-pointer transition-colors"
             >

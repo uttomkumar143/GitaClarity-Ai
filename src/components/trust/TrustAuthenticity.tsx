@@ -5,11 +5,12 @@ import type { Language } from '../../types/gita';
 
 interface TrustAuthenticityProps {
   language: Language;
+  publishedCount?: number;
   onOpenSources: () => void;
 }
 
-export function TrustAuthenticity({ language, onOpenSources }: TrustAuthenticityProps) {
-  const publishedCount = VERIFIED_VERSES.length;
+export function TrustAuthenticity({ language, publishedCount: propCount, onOpenSources }: TrustAuthenticityProps) {
+  const publishedCount = propCount ?? VERIFIED_VERSES.length;
 
   const copy = {
     en: {
@@ -32,12 +33,12 @@ export function TrustAuthenticity({ language, onOpenSources }: TrustAuthenticity
         `যাচাইকৃত প্রকাশিত শ্লোক (${publishedCount}/700 লাইভ)`,
         'কোনো মনগড়া বিষয়বস্তু নেই',
         'স্বচ্ছ উৎস ও সংস্করণ তথ্য',
-        'বহুভাষিক (বাংলা / EN / हिन्दी)',
+        'বহুভাষিক (বাংলা / ইংরেজি / হিন্দি)',
         'গোপনীয়তা সর্বোচ্চ অগ্রাধিকার',
       ],
-      sealTop: 'VERIFIED',
-      sealMid: 'GITA',
-      sealBot: 'WISDOM',
+      sealTop: 'যাচাইকৃত',
+      sealMid: 'গীতা',
+      sealBot: 'প্রজ্ঞা',
       sourcesLink: 'উৎস ও যাচাই তথ্য দেখুন',
     },
     hi: {
@@ -46,12 +47,12 @@ export function TrustAuthenticity({ language, onOpenSources }: TrustAuthenticity
         `प्रमाणित प्रकाशित श्लोक (${publishedCount}/700 लाइव)`,
         'कोई मनगढ़ंत सामग्री नहीं',
         'पारदर्शी स्रोत व संस्करण विवरण',
-        'बहुभाषी (BN / EN / हिन्दी)',
+        'बहुभाषी (बांग्ला / अंग्रेज़ी / हिन्दी)',
         'गोपनीयता सर्वोपरि',
       ],
-      sealTop: 'VERIFIED',
-      sealMid: 'GITA',
-      sealBot: 'WISDOM',
+      sealTop: 'प्रमाणित',
+      sealMid: 'गीता',
+      sealBot: 'ज्ञान',
       sourcesLink: 'स्रोत व प्रमाणन विवरण देखें',
     },
   }[language];

@@ -2192,8 +2192,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.1',
     chapter: 2,
     verse: 1,
-    sanskrit: 'सञ्जय उवाच । तं तथा कृपयाविष्टमश्रुपूर्णाकुलेक्षणम् । विषीदन्तमिदं वाक्यमुवाच मधुसूदनः',
-    transliteration: 'sañjaya uvāca । taṃ tathā kṛpayāviṣṭamaśrupūrṇākulekṣaṇam । viṣīdantamidaṃ vākyamuvāca madhusūdanaḥ',
+    sanskrit: 'सञ्जय उवाच । तं तथा कृपयाविष्टमश्रुपूर्णाकुलेक्षणम् । विषीदन्तमिदं वाक्यमुवाच मधुसूदनः ॥',
+    transliteration: 'sañjaya uvāca | taṃ tathā kṛpayāviṣṭamaśrupūrṇākulekṣaṇam | viṣīdantamidaṃ vākyamuvāca madhusūdanaḥ ||',
     translation: {
       en: 'Sanjaya said: To him who was thus overwhelmed with pity, whose eyes were filled with tears and agitated, and who was sorrowing, Madhusudana (Krishna) spoke these words:',
       bn: 'সঞ্জয় বললেন: এইভাবে করুণায় অভিভূত, অশ্রুপূর্ণ ও ব্যাকুল চক্ষুযুক্ত এবং বিষাদগ্রস্ত সেই অর্জুনকে মধুসূদন (শ্রীকৃষ্ণ) এই বাক্য বললেন।',
@@ -2238,8 +2238,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.2',
     chapter: 2,
     verse: 2,
-    sanskrit: 'श्रीभगवानुवाच । कुतस्त्वा कश्मलमिदं विषमे समुपस्थितम् । अनार्यजुष्टमस्वर्ग्यमकीर्तिकरमर्जुन',
-    transliteration: 'śrībhagavānuvāca । kutastvā kaśmalamidaṃ viṣame samupasthitam । anāryajuṣṭamasvargyamakīrtikaramarjuna',
+    sanskrit: 'श्रीभगवानुवाच । कुतस्त्वा कश्मलमिदं विषमे समुपस्थितम् । अनार्यजुष्टमस्वर्ग्यमकीर्तिकरमर्जुन ॥',
+    transliteration: 'śrībhagavānuvāca | kutastvā kaśmalamidaṃ viṣame samupasthitam | anāryajuṣṭamasvargyamakīrtikaramarjuna ||',
     translation: {
       en: 'The Blessed Lord said: O Arjuna, in this perilous hour, whence has this impurity of mind come upon you? It is unworthy of noble souls, does not lead to heaven, and brings dishonor.',
       bn: 'শ্রীভগবান বললেন: হে অর্জুন, এই বিষম সংকটকালে তোমার মধ্যে এই মলিনতা (মোহ) কোথা থেকে এলো? এটি আর্যজনোচিত নয়, স্বর্গপ্রদ নয় এবং অকীর্তিকর।',
@@ -2284,8 +2284,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.3',
     chapter: 2,
     verse: 3,
-    sanskrit: 'क्लैब्यं मा स्म गमः पार्थ नैतत्त्वय्युपपद्यते । क्षुद्रं हृदयदौर्बल्यं त्यक्त्वोत्तिष्ठ परन्तप',
-    transliteration: 'klaibyaṃ mā sma gamaḥ pārtha naitattvayyupapadyate । kṣudraṃ hṛdayadaurbalyaṃ tyaktvottiṣṭha parantapa',
+    sanskrit: 'क्लैब्यं मा स्म गमः पार्थ नैतत्त्वय्युपपद्यते । क्षुद्रं हृदयदौर्बल्यं त्यक्त्वोत्तिष्ठ परन्तप ॥',
+    transliteration: 'klaibyaṃ mā sma gamaḥ pārtha naitattvayyupapadyate | kṣudraṃ hṛdayadaurbalyaṃ tyaktvottiṣṭha parantapa ||',
     translation: {
       en: 'O Partha, do not yield to feebleness of spirit; it does not befit you. Cast off this petty weakness of the heart and arise, O scorcher of foes.',
       bn: 'হে পার্থ, কাপুরুষতায় (অবলতাপূর্ণ দুর্বলতায়) অবসন্ন হয়ো না; এটি তোমাকে শোভা পায় না। হে পরন্তপ, হৃদয়ের এই ক্ষুদ্র দুর্বলতা ত্যাগ করে উঠে দাঁড়াও।',
@@ -2330,8 +2330,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.4',
     chapter: 2,
     verse: 4,
-    sanskrit: 'अर्जुन उवाच । कथं भीष्ममहं सङ्ख्ये द्रोणं च मधुसूदन । इषुभिः प्रतियोत्स्यामि पूजार्हावरिसूदन',
-    transliteration: 'arjuna uvāca । kathaṃ bhīṣmamahaṃ saṅkhye droṇaṃ ca madhusūdana । iṣubhiḥ pratiyotsyāmi pūjārhāvarisūdana',
+    sanskrit: 'अर्जुन उवाच । कथं भीष्ममहं सङ्ख्ये द्रोणं च मधुसूदन । इषुभिः प्रतियोत्स्यामि पूजार्हावरिसूदन ॥',
+    transliteration: 'arjuna uvāca | kathaṃ bhīṣmamahaṃ saṅkhye droṇaṃ ca madhusūdana | iṣubhiḥ pratiyotsyāmi pūjārhāvarisūdana ||',
     translation: {
       en: 'Arjuna said: O Madhusudana, O destroyer of enemies, how can I fight with arrows in battle against Bhishma and Drona, who are worthy of reverence?',
       bn: 'অর্জুন বললেন: হে মধুসূদন, হে অরিসূদন, আমি কীভাবে রণক্ষেত্রে পূজনীয় ভীষ্ম ও দ্রোণের বিরুদ্ধে বাণ নিক্ষেপ করে যুদ্ধ করব?',
@@ -2376,8 +2376,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.5',
     chapter: 2,
     verse: 5,
-    sanskrit: 'गुरूनहत्वा हि महानुभावान् श्रेयो भोक्तुं भैक्ष्यमपीह लोके । हत्वार्थकामांस्तु गुरूनिहैव भुञ्जीय भोगान् रुधिरप्रदिग्धान्',
-    transliteration: 'gurūnahatvā hi mahānubhāvān śreyo bhoktuṃ bhaikṣyamapīha loke । hatvārthakāmāṃstu gurūnihaiva bhuñjīya bhogān rudhirapradigdhān',
+    sanskrit: 'गुरूनहत्वा हि महानुभावान् श्रेयो भोक्तुं भैक्ष्यमपीह लोके । हत्वार्थकामांस्तु गुरूनिहैव भुञ्जीय भोगान् रुधिरप्रदिग्धान् ॥',
+    transliteration: 'gurūnahatvā hi mahānubhāvān śreyo bhoktuṃ bhaikṣyamapīha loke | hatvārthakāmāṃstu gurūnihaiva bhuñjīya bhogān rudhirapradigdhān ||',
     translation: {
       en: 'It is better indeed in this world to live on alms without slaying these noble elders; for by killing elders who are greedy for wealth, I would only enjoy pleasures stained with blood here.',
       bn: 'এই মহানুভব গুরুজনদের না মেরে বরং এই লোকে ভিক্ষান্ন গ্রহণ করাও শ্রেয়; কারণ অর্থকামী গুরুজনদের হত্যা করলে এই জগতে আমি কেবল রক্তরঞ্জিত ভোগই ভোগ করব।',
@@ -2422,8 +2422,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.6',
     chapter: 2,
     verse: 6,
-    sanskrit: 'न चैतद्विद्मः कतरन्नो गरीयो यद्वा जयेम यदि वा नो जयेयुः । यानेव हत्वा न जिजीविषामस्- तेऽवस्थिताः प्रमुखे धार्तराष्ट्राः',
-    transliteration: 'na caitadvidmaḥ kataranno garīyo yadvā jayema yadi vā no jayeyuḥ । yāneva hatvā na jijīviṣāmas- te\'vasthitāḥ pramukhe dhārtarāṣṭrāḥ',
+    sanskrit: 'न चैतद्विद्मः कतरन्नो गरीयो यद्वा जयेम यदि वा नो जयेयुः । यानेव हत्वा न जिजीविषामस्तेऽवस्थिताः प्रमुखे धार्तराष्ट्राः ॥',
+    transliteration: 'na caitadvidmaḥ kataranno garīyo yadvā jayema yadi vā no jayeyuḥ | yāneva hatvā na jijīviṣāmaste\'vasthitāḥ pramukhe dhārtarāṣṭrāḥ ||',
     translation: {
       en: 'We do not even know which is better for us—whether we should conquer them or they should conquer us. The very sons of Dhritarashtra, after killing whom we would not wish to live, stand facing us.',
       bn: 'আমরা এটাও জানি না যে আমাদের জন্য কোনটি অধিক শ্রেয়—আমরা তাদের জয় করব, নাকি তারা আমাদের জয় করবে। যাদের হত্যা করে আমরা বেঁচে থাকতেও চাই না, সেই ধৃতরাষ্ট্রের পুত্ররাই আমাদের সামনে দাঁড়িয়ে আছে।',
@@ -2514,8 +2514,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.8',
     chapter: 2,
     verse: 8,
-    sanskrit: 'न हि प्रपश्यामि ममापनुद्याद् यच्छोकमुच्छोषणमिन्द्रियाणाम् । अवाप्य भूमावसपत्नमृद्धं राज्यं सुराणामपि चाधिपत्यम्',
-    transliteration: 'na hi prapaśyāmi mamāpanudyād yacchokamucchoṣaṇamindriyāṇām । avāpya bhūmāvasapatnamṛddhaṃ rājyaṃ surāṇāmapi cādhipatyam',
+    sanskrit: 'न हि प्रपश्यामि ममापनुद्याद् यच्छोकमुच्छोषणमिन्द्रियाणाम् । अवाप्य भूमावसपत्नमृद्धं राज्यं सुराणामपि चाधिपत्यम् ॥',
+    transliteration: 'na hi prapaśyāmi mamāpanudyād yacchokamucchoṣaṇamindriyāṇām | avāpya bhūmāvasapatnamṛddhaṃ rājyaṃ surāṇāmapi cādhipatyam ||',
     translation: {
       en: 'For I do not see what could drive away this sorrow that is parching my senses, even if I should attain a prosperous, unrivaled kingdom on earth or even lordship over the gods.',
       bn: 'কারণ পৃথিবীতে শত্রুহীন সমৃদ্ধ রাজ্য কিংবা দেবতাদের আধিপত্য লাভ করলেও আমার ইন্দ্রিয়গুলোকে শুকিয়ে দেওয়া এই শোক দূর করার কোনো উপায় আমি দেখছি না।',
@@ -2560,8 +2560,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.9',
     chapter: 2,
     verse: 9,
-    sanskrit: 'सञ्जय उवाच । एवमुक्त्वा हृषीकेशं गुडाकेशः परन्तप । न योत्स्य इति गोविन्दमुक्त्वा तूष्णीं बभूव ह',
-    transliteration: 'sañjaya uvāca । evamuktvā hṛṣīkeśaṃ guḍākeśaḥ parantapa । na yotsya iti govindamuktvā tūṣṇīṃ babhūva ha',
+    sanskrit: 'सञ्जय उवाच । एवमुक्त्वा हृषीकेशं गुडाकेशः परन्तप । न योत्स्य इति गोविन्दमुक्त्वा तूष्णीं बभूव ह ॥',
+    transliteration: 'sañjaya uvāca | evamuktvā hṛṣīkeśaṃ guḍākeśaḥ parantapa | na yotsya iti govindamuktvā tūṣṇīṃ babhūva ha ||',
     translation: {
       en: 'Sanjaya said: Having spoken thus to Hrishikesha (the Lord of the senses), Gudakesha (Arjuna, the conqueror of sleep), the scorcher of foes, said to Govinda, \'I will not fight,\' and fell silent.',
       bn: 'সঞ্জয় বললেন: হে পরন্তপ (ধৃতরাষ্ট্র), নিদ্রাজয়ী গুড়াকেশ (অর্জুন) ইন্দ্রিয়ের অধীশ্বর হৃষীকেশকে এই কথা বলে, গোবিন্দকে \'আমি যুদ্ধ করব না\' জানিয়ে নীরব হলেন।',
@@ -2606,8 +2606,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.10',
     chapter: 2,
     verse: 10,
-    sanskrit: 'तमुवाच हृषीकेशः प्रहसन्निव भारत । सेनयोरुभयोर्मध्ये विषीदन्तमिदं वचः',
-    transliteration: 'tamuvāca hṛṣīkeśaḥ prahasanniva bhārata । senayorubhayormadhye viṣīdantamidaṃ vacaḥ',
+    sanskrit: 'तमुवाच हृषीकेशः प्रहसन्निव भारत । सेनयोरुभयोर्मध्ये विषीदन्तमिदं वचः ॥',
+    transliteration: 'tamuvāca hṛṣīkeśaḥ prahasanniva bhārata | senayorubhayormadhye viṣīdantamidaṃ vacaḥ ||',
     translation: {
       en: 'To him who was sorrowing between the two armies, O descendant of Bharata, Hrishikesha spoke these words, smiling as it were:',
       bn: 'হে ভারত (ধৃতরাষ্ট্র), দুই সেনাবাহিনীর মাঝখানে শোকগ্রস্ত সেই অর্জুনকে হৃষীকেশ যেন মৃদু হাসতে হাসতে এই বাক্য বললেন।',
@@ -2836,8 +2836,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.15',
     chapter: 2,
     verse: 15,
-    sanskrit: 'यं हि न व्यथयन्त्येते पुरुषं पुरुषर्षभ । समदुःखसुखं धीरं सोऽमृतत्वाय कल्पते',
-    transliteration: 'yaṃ hi na vyathayantyete puruṣaṃ puruṣarṣabha । samaduḥkhasukhaṃ dhīraṃ so\'mṛtatvāya kalpate',
+    sanskrit: 'यं हि न व्यथयन्त्येते पुरुषं पुरुषर्षभ । समदुःखसुखं धीरं सोऽमृतत्वाय कल्पते ॥',
+    transliteration: 'yaṃ hi na vyathayantyete puruṣaṃ puruṣarṣabha | samaduḥkhasukhaṃ dhīraṃ so\'mṛtatvāya kalpate ||',
     translation: {
       en: 'O foremost among men, the steady person whom these (contacts of the senses) do not afflict, who remains equal in pain and pleasure, is fit for immortality.',
       bn: 'হে পুরুষশ্রেষ্ঠ, সুখ ও দুঃখে সমভাবাপন্ন যে ধীর ব্যক্তিকে এই ইন্দ্রিয়স্পর্শসমূহ ব্যথিত করে না, তিনিই অমরত্ব (মোক্ষ) লাভের যোগ্য হন।',
@@ -2882,8 +2882,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.16',
     chapter: 2,
     verse: 16,
-    sanskrit: 'नासतो विद्यते भावो नाभावो विद्यते सतः । उभयोरपि दृष्टोऽन्तस्त्वनयोस्तत्त्वदर्शिभिः',
-    transliteration: 'nāsato vidyate bhāvo nābhāvo vidyate sataḥ । ubhayorapi dṛṣṭo\'ntastvanayostattvadarśibhiḥ',
+    sanskrit: 'नासतो विद्यते भावो नाभावो विद्यते सतः । उभयोरपि दृष्टोऽन्तस्त्वनयोस्तत्त्वदर्शिभिः ॥',
+    transliteration: 'nāsato vidyate bhāvo nābhāvo vidyate sataḥ | ubhayorapi dṛṣṭo\'ntastvanayostattvadarśibhiḥ ||',
     translation: {
       en: 'The unreal has no true being, and the real never ceases to be; the truth about both has been seen by the seers of reality.',
       bn: 'অসৎ বস্তুর কোনো সত্যিকারের অস্তিত্ব নেই, এবং সৎ বস্তুর কখনোই অভাব (বিনাশ) নেই; তত্ত্বদর্শীরা এই উভয়েরই অন্তিম সত্য দর্শন করেছেন।',
@@ -2928,8 +2928,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.17',
     chapter: 2,
     verse: 17,
-    sanskrit: 'अविनाशि तु तद्विद्धि येन सर्वमिदं ततम् । विनाशमव्ययस्यास्य न कश्चित्कर्तुमर्हति',
-    transliteration: 'avināśi tu tadviddhi yena sarvamidaṃ tatam । vināśamavyayasyāsya na kaścitkartumarhati',
+    sanskrit: 'अविनाशि तु तद्विद्धि येन सर्वमिदं ततम् । विनाशमव्ययस्यास्य न कश्चित्कर्तुमर्हति ॥',
+    transliteration: 'avināśi tu tadviddhi yena sarvamidaṃ tatam | vināśamavyayasyāsya na kaścitkartumarhati ||',
     translation: {
       en: 'Know that to be indestructible by which all this is pervaded; none can bring about the destruction of this Immutable Reality.',
       bn: 'যার দ্বারা এই সমগ্র জগৎ ব্যাপ্ত, তাকেই তুমি অবিনাশী বলে জানো। এই অব্যয় তত্ত্বের বিনাশ করতে কেউই সমর্থ নয়।',
@@ -2974,8 +2974,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.18',
     chapter: 2,
     verse: 18,
-    sanskrit: 'अन्तवन्त इमे देहा नित्यस्योक्ताः शरीरिणः । अनाशिनोऽप्रमेयस्य तस्माद्युध्यस्व भारत',
-    transliteration: 'antavanta ime dehā nityasyoktāḥ śarīriṇaḥ । anāśino\'prameyasya tasmādyudhyasva bhārata',
+    sanskrit: 'अन्तवन्त इमे देहा नित्यस्योक्ताः शरीरिणः । अनाशिनोऽप्रमेयस्य तस्माद्युध्यस्व भारत ॥',
+    transliteration: 'antavanta ime dehā nityasyoktāḥ śarīriṇaḥ | anāśino\'prameyasya tasmādyudhyasva bhārata ||',
     translation: {
       en: 'These bodies of the eternal, indestructible, immeasurable embodied Self are said to have an end. Therefore, O descendant of Bharata, fight!',
       bn: 'নিত্য, অবিনাশী ও অপ্রমেয় এই দেহী আত্মার দেহগুলোই কেবল অন্তবান (নাশশীল) বলে কথিত হয়। অতএব হে ভারত, তুমি যুদ্ধ করো।',
@@ -3020,8 +3020,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.19',
     chapter: 2,
     verse: 19,
-    sanskrit: 'य एनं वेत्ति हन्तारं यश्चैनं मन्यते हतम् । उभौ तौ न विजानीतो नायं हन्ति न हन्यते',
-    transliteration: 'ya enaṃ vetti hantāraṃ yaścainaṃ manyate hatam । ubhau tau na vijānīto nāyaṃ hanti na hanyate',
+    sanskrit: 'य एनं वेत्ति हन्तारं यश्चैनं मन्यते हतम् । उभौ तौ न विजानीतो नायं हन्ति न हन्यते ॥',
+    transliteration: 'ya enaṃ vetti hantāraṃ yaścainaṃ manyate hatam | ubhau tau na vijānīto nāyaṃ hanti na hanyate ||',
     translation: {
       en: 'He who thinks this Self to be the slayer, and he who thinks It is slain—both of them do not know. This Self neither slays nor is slain.',
       bn: 'যিনি এই আত্মাকে হত্যাকারী মনে করেন এবং যিনি একে নিহত মনে করেন—তাঁরা উভয়েই অজ্ঞ; কারণ এই আত্মা কাউকে হত্যা করে না এবং কারও দ্বারা নিহতও হয় না।',
@@ -3112,8 +3112,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.21',
     chapter: 2,
     verse: 21,
-    sanskrit: 'वेदाविनाशिनं नित्यं य एनमजमव्ययम् । कथं स पुरुषः पार्थ कं घातयति हन्ति कम्',
-    transliteration: 'vedāvināśinaṃ nityaṃ ya enamajamavyayam । kathaṃ sa puruṣaḥ pārtha kaṃ ghātayati hanti kam',
+    sanskrit: 'वेदाविनाशिनं नित्यं य एनमजमव्ययम् । कथं स पुरुषः पार्थ कं घातयति हन्ति कम् ॥',
+    transliteration: 'vedāvināśinaṃ nityaṃ ya enamajamavyayam | kathaṃ sa puruṣaḥ pārtha kaṃ ghātayati hanti kam ||',
     translation: {
       en: 'O Partha, he who knows this Self as indestructible, eternal, unborn, and undecaying—how and whom can that person slay, or cause to be slain?',
       bn: 'হে পার্থ, যিনি এই আত্মাকে অবিনাশী, নিত্য, অজ (জন্মরহিত) ও অব্যয় বলে জানেন, সেই ব্যক্তি কীভাবে কাকে মারবেন বা কাকেই বা মারাবেন?',
@@ -3204,8 +3204,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.23',
     chapter: 2,
     verse: 23,
-    sanskrit: 'नैनं छिन्दन्ति शस्त्राणि नैनं दहति पावकः । न चैनं क्लेदयन्त्यापो न शोषयति मारुतः',
-    transliteration: 'nainaṃ chindanti śastrāṇi nainaṃ dahati pāvakaḥ । na cainaṃ kledayantyāpo na śoṣayati mārutaḥ',
+    sanskrit: 'नैनं छिन्दन्ति शस्त्राणि नैनं दहति पावकः । न चैनं क्लेदयन्त्यापो न शोषयति मारुतः ॥',
+    transliteration: 'nainaṃ chindanti śastrāṇi nainaṃ dahati pāvakaḥ | na cainaṃ kledayantyāpo na śoṣayati mārutaḥ ||',
     translation: {
       en: 'Weapons do not cut It, fire does not burn It, water does not moisten It, and wind does not dry It.',
       bn: 'শস্ত্র একে ছেদন করতে পারে না, অগ্নি একে দহন করতে পারে না, জল একে সিক্ত করতে পারে না এবং বায়ু একে শুষ্ক করতে পারে না।',
@@ -3250,8 +3250,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.24',
     chapter: 2,
     verse: 24,
-    sanskrit: 'अच्छेद्योऽयमदाह्योऽयमक्लेद्योऽशोष्य एव च । नित्यः सर्वगतः स्थाणुरचलोऽयं सनातनः',
-    transliteration: 'acchedyo\'yamadāhyo\'yamakledyo\'śoṣya eva ca । nityaḥ sarvagataḥ sthāṇuracalo\'yaṃ sanātanaḥ',
+    sanskrit: 'अच्छेद्योऽयमदाह्योऽयमक्लेद्योऽशोष्य एव च । नित्यः सर्वगतः स्थाणुरचलोऽयं सनातनः ॥',
+    transliteration: 'acchedyo\'yamadāhyo\'yamakledyo\'śoṣya eva ca | nityaḥ sarvagataḥ sthāṇuracalo\'yaṃ sanātanaḥ ||',
     translation: {
       en: 'It cannot be cut, It cannot be burnt, It cannot be moistened, and surely It cannot be dried. It is eternal, all-pervading, stable, immovable, and ancient.',
       bn: 'এই আত্মা অচ্ছেদ্য, অদাহ্য, অক্লেদ্য ও অশোষ্য; এটি নিত্য, সর্বগত, স্থাণু (স্থির), অচল এবং সনাতন।',
@@ -3296,8 +3296,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.25',
     chapter: 2,
     verse: 25,
-    sanskrit: 'अव्यक्तोऽयमचिन्त्योऽयमविकार्योऽयमुच्यते । तस्मादेवं विदित्वैनं नानुशोचितुमर्हसि',
-    transliteration: 'avyakto\'yamacintyo\'yamavikāryo\'yamucyate । tasmādevaṃ viditvainaṃ nānuśocitumarhasi',
+    sanskrit: 'अव्यक्तोऽयमचिन्त्योऽयमविकार्योऽयमुच्यते । तस्मादेवं विदित्वैनं नानुशोचितुमर्हसि ॥',
+    transliteration: 'avyakto\'yamacintyo\'yamavikāryo\'yamucyate | tasmādevaṃ viditvainaṃ nānuśocitumarhasi ||',
     translation: {
       en: 'It is said that this Self is unmanifest, unthinkable, and unchangeable. Therefore, knowing It to be such, you ought not to grieve.',
       bn: 'এই আত্মাকে অব্যক্ত, অচিন্ত্য ও অবিকারী বলা হয়। অতএব একে এইভাবে জেনে তোমার শোক করা উচিত নয়।',
@@ -3342,8 +3342,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.26',
     chapter: 2,
     verse: 26,
-    sanskrit: 'अथ चैनं नित्यजातं नित्यं वा मन्यसे मृतम् । तथापि त्वं महाबाहो नैवं शोचितुमर्हसि',
-    transliteration: 'atha cainaṃ nityajātaṃ nityaṃ vā manyase mṛtam । tathāpi tvaṃ mahābāho naivaṃ śocitumarhasi',
+    sanskrit: 'अथ चैनं नित्यजातं नित्यं वा मन्यसे मृतम् । तथापि त्वं महाबाहो नैवं शोचितुमर्हसि ॥',
+    transliteration: 'atha cainaṃ nityajātaṃ nityaṃ vā manyase mṛtam | tathāpi tvaṃ mahābāho naivaṃ śocitumarhasi ||',
     translation: {
       en: 'Even if you think of It as constantly being born and constantly dying, still, O mighty-armed one, you ought not to grieve in this way.',
       bn: 'আর যদি তুমি একে (আত্মাকে) নিত্যজাত ও নিত্যমৃত বলেও মনে করো, তবুও হে মহাবাহু, তোমার এইভাবে শোক করা উচিত নয়।',
@@ -3434,8 +3434,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.28',
     chapter: 2,
     verse: 28,
-    sanskrit: 'अव्यक्तादीनि भूतानि व्यक्तमध्यानि भारत । अव्यक्तनिधनान्येव तत्र का परिदेवना',
-    transliteration: 'avyaktādīni bhūtāni vyaktamadhyāni bhārata । avyaktanidhanānyeva tatra kā paridevanā',
+    sanskrit: 'अव्यक्तादीनि भूतानि व्यक्तमध्यानि भारत । अव्यक्तनिधनान्येव तत्र का परिदेवना ॥',
+    transliteration: 'avyaktādīni bhūtāni vyaktamadhyāni bhārata | avyaktanidhanānyeva tatra kā paridevanā ||',
     translation: {
       en: 'O descendant of Bharata, beings are unmanifest in their beginning, manifest in their middle state, and unmanifest again at their end. What cause is there for lamentation?',
       bn: 'হে ভারত, সমস্ত প্রাণী আদিতে অব্যক্ত, মধ্যে (বর্তমান কালে) ব্যক্ত এবং অন্তে (মৃত্যুর পর) পুনরায় অব্যক্ত। তাহলে তাতে শোকের কী আছে?',
@@ -3480,8 +3480,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.29',
     chapter: 2,
     verse: 29,
-    sanskrit: 'आश्चर्यवत्पश्यति कश्चिदेन- माश्चर्यवद्वदति तथैव चान्यः । आश्चर्यवच्चैनमन्यः शृणोति श्रुत्वाप्येनं वेद न चैव कश्चित्',
-    transliteration: 'āścaryavatpaśyati kaścidena- māścaryavadvadati tathaiva cānyaḥ । āścaryavaccainamanyaḥ śṛṇoti śrutvāpyenaṃ veda na caiva kaścit',
+    sanskrit: 'आश्चर्यवत्पश्यति कश्चिदेनमाश्चर्यवद्वदति तथैव चान्यः । आश्चर्यवच्चैनमन्यः शृणोति श्रुत्वाप्येनं वेद न चैव कश्चित् ॥',
+    transliteration: 'āścaryavatpaśyati kaścidenamāścaryavadvadati tathaiva cānyaḥ | āścaryavaccainamanyaḥ śṛṇoti śrutvāpyenaṃ veda na caiva kaścit ||',
     translation: {
       en: 'One sees this Self as a wonder; another speaks of It as a wonder; another hears of It as a wonder; yet even after hearing of It, no one truly knows It.',
       bn: 'কেউ এই আত্মাকে আশ্চর্যবৎ দর্শন করেন, অন্য কেউ আশ্চর্যবৎ এর বর্ণনা করেন, অপর কেউ আশ্চর্যবৎ শ্রবণ করেন; আবার শুনেও কেউ একে যথার্থ জানতে পারেন না।',
@@ -3526,8 +3526,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.30',
     chapter: 2,
     verse: 30,
-    sanskrit: 'देही नित्यमवध्योऽयं देहे सर्वस्य भारत । तस्मात्सर्वाणि भूतानि न त्वं शोचितुमर्हसि',
-    transliteration: 'dehī nityamavadhyo\'yaṃ dehe sarvasya bhārata । tasmātsarvāṇi bhūtāni na tvaṃ śocitumarhasi',
+    sanskrit: 'देही नित्यमवध्योऽयं देहे सर्वस्य भारत । तस्मात्सर्वाणि भूतानि न त्वं शोचितुमर्हसि ॥',
+    transliteration: 'dehī nityamavadhyo\'yaṃ dehe sarvasya bhārata | tasmātsarvāṇi bhūtāni na tvaṃ śocitumarhasi ||',
     translation: {
       en: 'O descendant of Bharata, this indwelling Self in the body of every being is ever indestructible. Therefore, you ought not to grieve for any creature.',
       bn: 'হে ভারত, সকলের দেহে অবস্থিত এই দেহী (আত্মা) নিত্যই অবধ্য। অতএব কোনো প্রাণীর জন্যই তোমার শোক করা উচিত নয়।',
@@ -3572,8 +3572,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.31',
     chapter: 2,
     verse: 31,
-    sanskrit: 'स्वधर्ममपि चावेक्ष्य न विकम्पितुमर्हसि । धर्म्याद्धि युद्धाच्छ्रेयोऽन्यत्क्षत्रियस्य न विद्यते',
-    transliteration: 'svadharmamapi cāvekṣya na vikampitumarhasi । dharmyāddhi yuddhācchreyo\'nyatkṣatriyasya na vidyate',
+    sanskrit: 'स्वधर्ममपि चावेक्ष्य न विकम्पितुमर्हसि । धर्म्याद्धि युद्धाच्छ्रेयोऽन्यत्क्षत्रियस्य न विद्यते ॥',
+    transliteration: 'svadharmamapi cāvekṣya na vikampitumarhasi | dharmyāddhi yuddhācchreyo\'nyatkṣatriyasya na vidyate ||',
     translation: {
       en: 'Further, looking even to your own duty (svadharma), you should not waver; for there is nothing higher for a Kshatriya than a righteous battle.',
       bn: 'অধিকন্তু নিজের স্বধর্মের দিকে তাকিয়েও তোমার বিচলিত হওয়া উচিত নয়; কারণ ক্ষত্রিয়ের জন্য ধর্মযুদ্ধ অপেক্ষা শ্রেয়স্কর আর কিছুই নেই।',
@@ -3618,8 +3618,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.32',
     chapter: 2,
     verse: 32,
-    sanskrit: 'यदृच्छया चोपपन्नं स्वर्गद्वारमपावृतम् । सुखिनः क्षत्रियाः पार्थ लभन्ते युद्धमीदृशम्',
-    transliteration: 'yadṛcchayā copapannaṃ svargadvāramapāvṛtam । sukhinaḥ kṣatriyāḥ pārtha labhante yuddhamīdṛśam',
+    sanskrit: 'यदृच्छया चोपपन्नं स्वर्गद्वारमपावृतम् । सुखिनः क्षत्रियाः पार्थ लभन्ते युद्धमीदृशम् ॥',
+    transliteration: 'yadṛcchayā copapannaṃ svargadvāramapāvṛtam | sukhinaḥ kṣatriyāḥ pārtha labhante yuddhamīdṛśam ||',
     translation: {
       en: 'O Partha, fortunate are the Kshatriyas who come upon such a battle, arriving unsought like an open doorway to heaven.',
       bn: 'হে পার্থ, যে ক্ষত্রিয়রা স্বতঃপ্রবৃত্ত হয়ে না চাইতেই প্রাপ্ত এবং স্বর্গের উন্মুক্ত দ্বারস্বরূপ এইরূপ যুদ্ধ লাভ করেন, তাঁরা ভাগ্যবান।',
@@ -3664,8 +3664,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.33',
     chapter: 2,
     verse: 33,
-    sanskrit: 'अथ चेत्त्वमिमं धर्म्यं संग्रामं न करिष्यसि । ततः स्वधर्मं कीर्तिं च हित्वा पापमवाप्स्यसि',
-    transliteration: 'atha cettvamimaṃ dharmyaṃ saṃgrāmaṃ na kariṣyasi । tataḥ svadharmaṃ kīrtiṃ ca hitvā pāpamavāpsyasi',
+    sanskrit: 'अथ चेत्त्वमिमं धर्म्यं संग्रामं न करिष्यसि । ततः स्वधर्मं कीर्तिं च हित्वा पापमवाप्स्यसि ॥',
+    transliteration: 'atha cettvamimaṃ dharmyaṃ saṃgrāmaṃ na kariṣyasi | tataḥ svadharmaṃ kīrtiṃ ca hitvā pāpamavāpsyasi ||',
     translation: {
       en: 'But if you will not fight this righteous battle, then forsaking your own duty and honor, you will incur sin.',
       bn: 'আর যদি তুমি এই ধর্মযুদ্ধ না করো, তবে নিজের স্বধর্ম ও কীর্তি ত্যাগ করে পাপের ভাগী হবে।',
@@ -3710,8 +3710,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.34',
     chapter: 2,
     verse: 34,
-    sanskrit: 'अकीर्तिं चापि भूतानि कथयिष्यन्ति तेऽव्ययाम् । सम्भावितस्य चाकीर्तिर्मरणादतिरिच्यते',
-    transliteration: 'akīrtiṃ cāpi bhūtāni kathayiṣyanti te\'vyayām । sambhāvitasya cākīrtirmaraṇādatiricyate',
+    sanskrit: 'अकीर्तिं चापि भूतानि कथयिष्यन्ति तेऽव्ययाम् । सम्भावितस्य चाकीर्तिर्मरणादतिरिच्यते ॥',
+    transliteration: 'akīrtiṃ cāpi bhūtāni kathayiṣyanti te\'vyayām | sambhāvitasya cākīrtirmaraṇādatiricyate ||',
     translation: {
       en: 'People too will speak of your unending infamy; and to one who has been honored, dishonor is worse than death.',
       bn: 'লোকজনও চিরকাল তোমার অপকীর্তির কথা বলবে; এবং সম্মানিত ব্যক্তির কাছে অপকীর্তি মৃত্যুর চেয়েও অধিক কষ্টকর।',
@@ -3756,8 +3756,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.35',
     chapter: 2,
     verse: 35,
-    sanskrit: 'भयाद्रणादुपरतं मंस्यन्ते त्वां महारथाः । येषां च त्वं बहुमतो भूत्वा यास्यसि लाघवम्',
-    transliteration: 'bhayādraṇāduparataṃ maṃsyante tvāṃ mahārathāḥ । yeṣāṃ ca tvaṃ bahumato bhūtvā yāsyasi lāghavam',
+    sanskrit: 'भयाद्रणादुपरतं मंस्यन्ते त्वां महारथाः । येषां च त्वं बहुमतो भूत्वा यास्यसि लाघवम् ॥',
+    transliteration: 'bhayādraṇāduparataṃ maṃsyante tvāṃ mahārathāḥ | yeṣāṃ ca tvaṃ bahumato bhūtvā yāsyasi lāghavam ||',
     translation: {
       en: 'The great chariot-warriors will think that you withdrew from the battle out of fear; and you will fall into disgrace in the eyes of those who held you in high esteem.',
       bn: 'মহারথীরা মনে করবেন যে তুমি ভয়েই রণক্ষেত্র থেকে বিরত হয়েছ; আর যাঁদের কাছে তুমি অত্যন্ত সম্মাননীয় ছিলে, তাঁদের দৃষ্টিতে তুমি লঘু (তুচ্ছ) হয়ে যাবে।',
@@ -3802,8 +3802,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.36',
     chapter: 2,
     verse: 36,
-    sanskrit: 'अवाच्यवादांश्च बहून्वदिष्यन्ति तवाहिताः । निन्दन्तस्तव सामर्थ्यं ततो दुःखतरं नु किम्',
-    transliteration: 'avācyavādāṃśca bahūnvadiṣyanti tavāhitāḥ । nindantastava sāmarthyaṃ tato duḥkhataraṃ nu kim',
+    sanskrit: 'अवाच्यवादांश्च बहून्वदिष्यन्ति तवाहिताः । निन्दन्तस्तव सामर्थ्यं ततो दुःखतरं नु किम् ॥',
+    transliteration: 'avācyavādāṃśca bahūnvadiṣyanti tavāhitāḥ | nindantastava sāmarthyaṃ tato duḥkhataraṃ nu kim ||',
     translation: {
       en: 'Your enemies will also speak many unseemly words, belittling your strength. What could be more painful than that?',
       bn: 'তোমার শত্রুরা তোমার সামর্থ্যের নিন্দা করে অনেক অকথ্য বাক্যও বলবে। এর চেয়ে অধিক দুঃখজনক আর কী হতে পারে?',
@@ -3848,8 +3848,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.37',
     chapter: 2,
     verse: 37,
-    sanskrit: 'हतो वा प्राप्स्यसि स्वर्गं जित्वा वा भोक्ष्यसे महीम् । तस्मादुत्तिष्ठ कौन्तेय युद्धाय कृतनिश्चयः',
-    transliteration: 'hato vā prāpsyasi svargaṃ jitvā vā bhokṣyase mahīm । tasmāduttiṣṭha kaunteya yuddhāya kṛtaniścayaḥ',
+    sanskrit: 'हतो वा प्राप्स्यसि स्वर्गं जित्वा वा भोक्ष्यसे महीम् । तस्मादुत्तिष्ठ कौन्तेय युद्धाय कृतनिश्चयः ॥',
+    transliteration: 'hato vā prāpsyasi svargaṃ jitvā vā bhokṣyase mahīm | tasmāduttiṣṭha kaunteya yuddhāya kṛtaniścayaḥ ||',
     translation: {
       en: 'If slain, you will attain heaven; if victorious, you will enjoy the earth. Therefore, arise, O son of Kunti, resolved to fight!',
       bn: 'যুদ্ধে নিহত হলে তুমি স্বর্গ লাভ করবে, আর জয়ী হলে পৃথিবী ভোগ করবে। অতএব হে কৌন্তেয়, যুদ্ধের জন্য দৃঢ়সংকল্প হয়ে উঠে দাঁড়াও।',
@@ -3940,8 +3940,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.39',
     chapter: 2,
     verse: 39,
-    sanskrit: 'एषा तेऽभिहिता साङ्ख्ये बुद्धिर्योगे त्विमां शृणु । बुद्ध्या युक्तो यया पार्थ कर्मबन्धं प्रहास्यसि',
-    transliteration: 'eṣā te\'bhihitā sāṅkhye buddhiryoge tvimāṃ śṛṇu । buddhyā yukto yayā pārtha karmabandhaṃ prahāsyasi',
+    sanskrit: 'एषा तेऽभिहिता साङ्ख्ये बुद्धिर्योगे त्विमां शृणु । बुद्ध्या युक्तो यया पार्थ कर्मबन्धं प्रहास्यसि ॥',
+    transliteration: 'eṣā te\'bhihitā sāṅkhye buddhiryoge tvimāṃ śṛṇu | buddhyā yukto yayā pārtha karmabandhaṃ prahāsyasi ||',
     translation: {
       en: 'O Partha, this wisdom has been imparted to you from the standpoint of Sankhya (knowledge of the Self). Now hear it from the standpoint of Yoga (karma yoga); endowed with this wisdom, you will cast off the bondage of action.',
       bn: 'হে পার্থ, এই জ্ঞান তোমাকে সাংখ্য (আত্মজ্ঞান) দৃষ্টিভঙ্গিতে বলা হলো; এখন কর্মযোগের বিষয়ে তা শ্রবণ করো, যে বুদ্ধিযুক্ত হলে তুমি কর্মবন্ধন ত্যাগ করতে পারবে।',
@@ -4032,8 +4032,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.41',
     chapter: 2,
     verse: 41,
-    sanskrit: 'व्यवसायात्मिका बुद्धिरेकेह कुरुनन्दन । बहुशाखा ह्यनन्ताश्च बुद्धयोऽव्यवसायिनाम्',
-    transliteration: 'vyavasāyātmikā buddhirekeha kurunandana । bahuśākhā hyanantāśca buddhayo\'vyavasāyinām',
+    sanskrit: 'व्यवसायात्मिका बुद्धिरेकेह कुरुनन्दन । बहुशाखा ह्यनन्ताश्च बुद्धयोऽव्यवसायिनाम् ॥',
+    transliteration: 'vyavasāyātmikā buddhirekeha kurunandana | bahuśākhā hyanantāśca buddhayo\'vyavasāyinām ||',
     translation: {
       en: 'Here, O joy of the Kurus, the resolute intellect is single and one-pointed; many-branched and endless are the thoughts of the irresolute.',
       bn: 'হে কুরুনন্দন, এই (কর্মযোগ) পথে নিশ্চয়াত্মিকা বুদ্ধি এক ও একনিষ্ঠ; কিন্তু অব্যবসায়ী (অস্থিরচেতা) ব্যক্তিদের বুদ্ধি বহুশাখাযুক্ত ও অনন্ত।',
@@ -4078,8 +4078,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.42',
     chapter: 2,
     verse: 42,
-    sanskrit: 'यामिमां पुष्पितां वाचं प्रवदन्त्यविपश्चितः । वेदवादरताः पार्थ नान्यदस्तीति वादिनः',
-    transliteration: 'yāmimāṃ puṣpitāṃ vācaṃ pravadantyavipaścitaḥ । vedavādaratāḥ pārtha nānyadastīti vādinaḥ',
+    sanskrit: 'यामिमां पुष्पितां वाचं प्रवदन्त्यविपश्चितः । वेदवादरताः पार्थ नान्यदस्तीति वादिनः ॥',
+    transliteration: 'yāmimāṃ puṣpitāṃ vācaṃ pravadantyavipaścitaḥ | vedavādaratāḥ pārtha nānyadastīti vādinaḥ ||',
     translation: {
       en: 'O Partha, undiscerning people who delight in the literal eulogies of the Vedas utter flowery speech, declaring, \'There is nothing else besides this!\'',
       bn: 'হে পার্থ, অবিবেকী ব্যক্তিরা বেদের সকাম বাক্যে আসক্ত হয়ে এই পুষ্পিত (বাহ্যিকভাবে আকর্ষণীয়) বাক্য বলে এবং দাবি করে যে \'এর চেয়ে বড় আর কিছুই নেই\'।',
@@ -4124,8 +4124,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.43',
     chapter: 2,
     verse: 43,
-    sanskrit: 'कामात्मानः स्वर्गपरा जन्मकर्मफलप्रदाम् । क्रियाविशेषबहुलां भोगैश्वर्यगतिं प्रति',
-    transliteration: 'kāmātmānaḥ svargaparā janmakarmaphalapradām । kriyāviśeṣabahulāṃ bhogaiśvaryagatiṃ prati',
+    sanskrit: 'कामात्मानः स्वर्गपरा जन्मकर्मफलप्रदाम् । क्रियाविशेषबहुलां भोगैश्वर्यगतिं प्रति ॥',
+    transliteration: 'kāmātmānaḥ svargaparā janmakarmaphalapradām | kriyāviśeṣabahulāṃ bhogaiśvaryagatiṃ prati ||',
     translation: {
       en: 'Full of desires and holding heaven as their supreme goal, they utter speech promising new birth as the fruit of action, prescribing numerous special rites aimed at enjoyment and power.',
       bn: 'তারা কামনাপরায়ণ ও স্বর্গকেই পরম লক্ষ্য মনে করে এবং ভোগ ও ঐশ্বর্য লাভের উদ্দেশ্যে নানা বিশেষ ক্রিয়াকলাপের বর্ণনা দেয়, যা কেবল জন্মরূপ কর্মফলই প্রদান করে।',
@@ -4170,8 +4170,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.44',
     chapter: 2,
     verse: 44,
-    sanskrit: 'भोगैश्वर्यप्रसक्तानां तयापहृतचेतसाम् । व्यवसायात्मिका बुद्धिः समाधौ न विधीयते',
-    transliteration: 'bhogaiśvaryaprasaktānāṃ tayāpahṛtacetasām । vyavasāyātmikā buddhiḥ samādhau na vidhīyate',
+    sanskrit: 'भोगैश्वर्यप्रसक्तानां तयापहृतचेतसाम् । व्यवसायात्मिका बुद्धिः समाधौ न विधीयते ॥',
+    transliteration: 'bhogaiśvaryaprasaktānāṃ tayāpahṛtacetasām | vyavasāyātmikā buddhiḥ samādhau na vidhīyate ||',
     translation: {
       en: 'In those who are attached to enjoyment and power, and whose minds are carried away by such speech, one-pointed, resolute intellect does not take hold in steady contemplation.',
       bn: 'সেই পুষ্পিত বাক্যে যাদের চিত্ত অপহৃত হয়েছে এবং যারা ভোগ ও ঐশ্বর্যে আসক্ত, তাদের সমাধিতে (স্থির মনোযোগে) নিশ্চয়াত্মিকা বুদ্ধি প্রতিষ্ঠিত হয় না।',
@@ -4216,8 +4216,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.45',
     chapter: 2,
     verse: 45,
-    sanskrit: 'त्रैगुण्यविषया वेदा निस्त्रैगुण्यो भवार्जुन । निर्द्वन्द्वो नित्यसत्त्वस्थो निर्योगक्षेम आत्मवान्',
-    transliteration: 'traiguṇyaviṣayā vedā nistraiguṇyo bhavārjuna । nirdvandvo nityasattvastho niryogakṣema ātmavān',
+    sanskrit: 'त्रैगुण्यविषया वेदा निस्त्रैगुण्यो भवार्जुन । निर्द्वन्द्वो नित्यसत्त्वस्थो निर्योगक्षेम आत्मवान् ॥',
+    transliteration: 'traiguṇyaviṣayā vedā nistraiguṇyo bhavārjuna | nirdvandvo nityasattvastho niryogakṣema ātmavān ||',
     translation: {
       en: 'The Vedas deal with the three gunas (qualities of nature); O Arjuna, rise above these three gunas. Become free from the pairs of opposites, ever poised in pure goodness (sattva), free from anxiety over gaining and keeping, and centered in the Self.',
       bn: 'বেদসমূহ (কর্মকাণ্ড) ত্রিগুণের বিষয়বস্তু নিয়ে আলোচিত; হে অর্জুন, তুমি ত্রিগুণাতীত হও। দ্বন্দ্বমুক্ত হও, নিত্য সত্ত্বগুণে স্থিত হও, যোগক্ষেম (অর্জন ও রক্ষার চিন্তা) রহিত হও এবং আত্মবান হও।',
@@ -4262,8 +4262,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.46',
     chapter: 2,
     verse: 46,
-    sanskrit: 'यावानर्थ उदपाने सर्वतः सम्प्लुतोदके । तावान्सर्वेषु वेदेषु ब्राह्मणस्य विजानतः',
-    transliteration: 'yāvānartha udapāne sarvataḥ samplutodake । tāvānsarveṣu vedeṣu brāhmaṇasya vijānataḥ',
+    sanskrit: 'यावानर्थ उदपाने सर्वतः सम्प्लुतोदके । तावान्सर्वेषु वेदेषु ब्राह्मणस्य विजानतः ॥',
+    transliteration: 'yāvānartha udapāne sarvataḥ samplutodake | tāvānsarveṣu vedeṣu brāhmaṇasya vijānataḥ ||',
     translation: {
       en: 'As much use as there is in a small well when there is a vast flood of water all around, so much use is there in all the Vedas for a knower of Brahman who truly understands.',
       bn: 'চারদিকে সর্বত্র পরিপূর্ণ জলরাশি বিদ্যমান থাকলে একটি ছোট জলাশয়ে যতটুকু প্রয়োজন থাকে, ব্রহ্মতত্ত্বজ্ঞ ব্রাহ্মণের কাছে সমস্ত বেদেরও ততটুকুই প্রয়োজন থাকে।',
@@ -4400,8 +4400,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.49',
     chapter: 2,
     verse: 49,
-    sanskrit: 'दूरेण ह्यवरं कर्म बुद्धियोगाद्धनञ्जय । बुद्धौ शरणमन्विच्छ कृपणाः फलहेतवः',
-    transliteration: 'dūreṇa hyavaraṃ karma buddhiyogāddhanañjaya । buddhau śaraṇamanviccha kṛpaṇāḥ phalahetavaḥ',
+    sanskrit: 'दूरेण ह्यवरं कर्म बुद्धियोगाद्धनञ्जय । बुद्धौ शरणमन्विच्छ कृपणाः फलहेतवः ॥',
+    transliteration: 'dūreṇa hyavaraṃ karma buddhiyogāddhanañjaya | buddhau śaraṇamanviccha kṛpaṇāḥ phalahetavaḥ ||',
     translation: {
       en: 'O Dhananjaya, desire-driven action is indeed far inferior to the Yoga of balanced wisdom (Buddhi Yoga). Take refuge in wisdom; pitiable are those whose motive is the fruit.',
       bn: 'হে ধনঞ্জয়, বুদ্ধিযোগ (সমত্ববুদ্ধি) অপেক্ষা সকাম কর্ম বহুগুণ নিকৃষ্ট। অতএব তুমি বুদ্ধির (সমত্বের) শরণ নাও; যারা ফলের আকাঙ্ক্ষায় কর্ম করে, তারা কৃপণ (দীন)।',
@@ -4492,8 +4492,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.51',
     chapter: 2,
     verse: 51,
-    sanskrit: 'कर्मजं बुद्धियुक्ता हि फलं त्यक्त्वा मनीषिणः । जन्मबन्धविनिर्मुक्ताः पदं गच्छन्त्यनामयम्',
-    transliteration: 'karmajaṃ buddhiyuktā hi phalaṃ tyaktvā manīṣiṇaḥ । janmabandhavinirmuktāḥ padaṃ gacchantyanāmayam',
+    sanskrit: 'कर्मजं बुद्धियुक्ता हि फलं त्यक्त्वा मनीषिणः । जन्मबन्धविनिर्मुक्ताः पदं गच्छन्त्यनामयम् ॥',
+    transliteration: 'karmajaṃ buddhiyuktā hi phalaṃ tyaktvā manīṣiṇaḥ | janmabandhavinirmuktāḥ padaṃ gacchantyanāmayam ||',
     translation: {
       en: 'The wise, endowed with evenness of intellect, renounce the fruits born of action; freed from the bondage of birth, they attain the state beyond all sorrow.',
       bn: 'বুদ্ধিযোগযুক্ত মনীষীরা কর্মজনিত ফল ত্যাগ করে জন্মবন্ধন থেকে সম্পূর্ণ মুক্ত হন এবং অনাময় (সকল দুঃখ ও দোষরহিত পরম) পদ লাভ করেন।',
@@ -4538,8 +4538,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.52',
     chapter: 2,
     verse: 52,
-    sanskrit: 'यदा ते मोहकलिलं बुद्धिर्व्यतितरिष्यति । तदा गन्तासि निर्वेदं श्रोतव्यस्य श्रुतस्य च',
-    transliteration: 'yadā te mohakalilaṃ buddhirvyatitariṣyati । tadā gantāsi nirvedaṃ śrotavyasya śrutasya ca',
+    sanskrit: 'यदा ते मोहकलिलं बुद्धिर्व्यतितरिष्यति । तदा गन्तासि निर्वेदं श्रोतव्यस्य श्रुतस्य च ॥',
+    transliteration: 'yadā te mohakalilaṃ buddhirvyatitariṣyati | tadā gantāsi nirvedaṃ śrotavyasya śrutasya ca ||',
     translation: {
       en: 'When your intellect crosses beyond the dense mire of delusion, then you will attain dispassion toward all that has been heard and all that is yet to be heard.',
       bn: 'যখন তোমার বুদ্ধি মোহরূপ ঘন পঙ্ক (কালিল) অতিক্রম করে যাবে, তখন যা শোনা হয়েছে এবং যা শোনার বাকি আছে—সেই সবকিছুর প্রতিই তুমি নির্বেদ (বৈরাগ্য) লাভ করবে।',
@@ -4584,8 +4584,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.53',
     chapter: 2,
     verse: 53,
-    sanskrit: 'श्रुतिविप्रतिपन्ना ते यदा स्थास्यति निश्चला । समाधावचला बुद्धिस्तदा योगमवाप्स्यसि',
-    transliteration: 'śrutivipratipannā te yadā sthāsyati niścalā । samādhāvacalā buddhistadā yogamavāpsyasi',
+    sanskrit: 'श्रुतिविप्रतिपन्ना ते यदा स्थास्यति निश्चला । समाधावचला बुद्धिस्तदा योगमवाप्स्यसि ॥',
+    transliteration: 'śrutivipratipannā te yadā sthāsyati niścalā | samādhāvacalā buddhistadā yogamavāpsyasi ||',
     translation: {
       en: 'When your intellect, once bewildered by conflicting teachings, stands unshakable and steady in absorption within the Self, then you will attain Yoga.',
       bn: 'নানা শাস্ত্রবাক্যের বিরোধিতায় বিভ্রান্ত তোমার বুদ্ধি যখন সমাধিতে (আত্মস্বরূপে) নিশ্চল ও অচল হয়ে স্থিত হবে, তখনই তুমি যোগ লাভ করবে।',
@@ -4630,8 +4630,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.54',
     chapter: 2,
     verse: 54,
-    sanskrit: 'अर्जुन उवाच । स्थितप्रज्ञस्य का भाषा समाधिस्थस्य केशव । स्थितधीः किं प्रभाषेत किमासीत व्रजेत किम्',
-    transliteration: 'arjuna uvāca । sthitaprajñasya kā bhāṣā samādhisthasya keśava । sthitadhīḥ kiṃ prabhāṣeta kimāsīta vrajeta kim',
+    sanskrit: 'अर्जुन उवाच । स्थितप्रज्ञस्य का भाषा समाधिस्थस्य केशव । स्थितधीः किं प्रभाषेत किमासीत व्रजेत किम् ॥',
+    transliteration: 'arjuna uvāca | sthitaprajñasya kā bhāṣā samādhisthasya keśava | sthitadhīḥ kiṃ prabhāṣeta kimāsīta vrajeta kim ||',
     translation: {
       en: 'Arjuna said: O Keshava, what is the description of one of steady wisdom (sthitaprajna) absorbed in the Self? How does such a person speak, how does he sit, and how does he walk?',
       bn: 'অর্জুন বললেন: হে কেশব, সমাধিস্থ স্থিতপ্রজ্ঞ ব্যক্তির লক্ষণ কী? সেই স্থিরবুদ্ধি মানুষ কীভাবে কথা বলেন, কীভাবে বসেন এবং কীভাবে চলাফেরা করেন?',
@@ -4676,8 +4676,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.55',
     chapter: 2,
     verse: 55,
-    sanskrit: 'श्रीभगवानुवाच । प्रजहाति यदा कामान्सर्वान्पार्थ मनोगतान् । आत्मन्येवात्मना तुष्टः स्थितप्रज्ञस्तदोच्यते',
-    transliteration: 'śrībhagavānuvāca । prajahāti yadā kāmānsarvānpārtha manogatān । ātmanyevātmanā tuṣṭaḥ sthitaprajñastadocyate',
+    sanskrit: 'श्रीभगवानुवाच । प्रजहाति यदा कामान्सर्वान्पार्थ मनोगतान् । आत्मन्येवात्मना तुष्टः स्थितप्रज्ञस्तदोच्यते ॥',
+    transliteration: 'śrībhagavānuvāca | prajahāti yadā kāmānsarvānpārtha manogatān | ātmanyevātmanā tuṣṭaḥ sthitaprajñastadocyate ||',
     translation: {
       en: 'The Blessed Lord said: O Partha, when a person completely casts off all desires arising in the mind and is satisfied in the Self alone by the Self, then he is called one of steady wisdom.',
       bn: 'শ্রীভগবান বললেন: হে পার্থ, যখন মানুষ মনোগত সমস্ত কামনা সম্পূর্ণভাবে ত্যাগ করেন এবং আত্মার দ্বারাই আত্মাতেই তৃপ্ত থাকেন, তখন তাঁকে স্থিতপ্রজ্ঞ বলা হয়।',
@@ -4768,8 +4768,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.57',
     chapter: 2,
     verse: 57,
-    sanskrit: 'यः सर्वत्रानभिस्नेहस्तत्तत्प्राप्य शुभाशुभम् । नाभिनन्दति न द्वेष्टि तस्य प्रज्ञा प्रतिष्ठिता',
-    transliteration: 'yaḥ sarvatrānabhisnehastattatprāpya śubhāśubham । nābhinandati na dveṣṭi tasya prajñā pratiṣṭhitā',
+    sanskrit: 'यः सर्वत्रानभिस्नेहस्तत्तत्प्राप्य शुभाशुभम् । नाभिनन्दति न द्वेष्टि तस्य प्रज्ञा प्रतिष्ठिता ॥',
+    transliteration: 'yaḥ sarvatrānabhisnehastattatprāpya śubhāśubham | nābhinandati na dveṣṭi tasya prajñā pratiṣṭhitā ||',
     translation: {
       en: 'One who is everywhere without clinging attachment, and on meeting whatever is good or bad neither rejoices nor hates—that person\'s wisdom is firmly established.',
       bn: 'যিনি সর্বত্র আসক্তিবিহীন এবং যেকোনো শুভ বা অশুভ প্রাপ্ত হলে না অতি আনন্দিত হন, না দ্বেষ করেন—তাঁর প্রজ্ঞাই সুপ্রতিষ্ঠিত।',
@@ -4814,8 +4814,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.58',
     chapter: 2,
     verse: 58,
-    sanskrit: 'यदा संहरते चायं कूर्मोऽङ्गानीव सर्वशः । इन्द्रियाणीन्द्रियार्थेभ्यस्तस्य प्रज्ञा प्रतिष्ठिता',
-    transliteration: 'yadā saṃharate cāyaṃ kūrmo\'ṅgānīva sarvaśaḥ । indriyāṇīndriyārthebhyastasya prajñā pratiṣṭhitā',
+    sanskrit: 'यदा संहरते चायं कूर्मोऽङ्गानीव सर्वशः । इन्द्रियाणीन्द्रियार्थेभ्यस्तस्य प्रज्ञा प्रतिष्ठिता ॥',
+    transliteration: 'yadā saṃharate cāyaṃ kūrmo\'ṅgānīva sarvaśaḥ | indriyāṇīndriyārthebhyastasya prajñā pratiṣṭhitā ||',
     translation: {
       en: 'And when, like a tortoise drawing its limbs inside its shell, this yogi withdraws the senses from sense-objects on all sides, his wisdom becomes firmly established.',
       bn: 'আর কচ্ছপ যেমন চারদিক থেকে নিজের অঙ্গগুলোকে গুটিয়ে নেয়, তেমনি যখন এই সাধক ইন্দ্রিয়গুলোকে ইন্দ্রিয়বিষয় থেকে সর্বতোভাবে সংযত করেন, তখন তাঁর প্রজ্ঞা সুপ্রতিষ্ঠিত হয়।',
@@ -4860,8 +4860,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.59',
     chapter: 2,
     verse: 59,
-    sanskrit: 'विषया विनिवर्तन्ते निराहारस्य देहिनः । रसवर्जं रसोऽप्यस्य परं दृष्ट्वा निवर्तते',
-    transliteration: 'viṣayā vinivartante nirāhārasya dehinaḥ । rasavarjaṃ raso\'pyasya paraṃ dṛṣṭvā nivartate',
+    sanskrit: 'विषया विनिवर्तन्ते निराहारस्य देहिनः । रसवर्जं रसोऽप्यस्य परं दृष्ट्वा निवर्तते ॥',
+    transliteration: 'viṣayā vinivartante nirāhārasya dehinaḥ | rasavarjaṃ raso\'pyasya paraṃ dṛṣṭvā nivartate ||',
     translation: {
       en: 'Sense-objects turn away from the abstinent person, leaving behind the lingering taste (longing) for them; yet even that longing falls away upon seeing the Supreme.',
       bn: 'নিরাহারী (ইন্দ্রিয়সংযমী) দেহীর কাছ থেকে বিষয়সমূহ নিবৃত্ত হলেও তাদের প্রতি রস (আসক্তি) থেকে যায়; কিন্তু পরম তত্ত্ব দর্শন করলে তাঁর সেই রসও নিবৃত্ত হয়ে যায়।',
@@ -4906,8 +4906,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.60',
     chapter: 2,
     verse: 60,
-    sanskrit: 'यततो ह्यपि कौन्तेय पुरुषस्य विपश्चितः । इन्द्रियाणि प्रमाथीनि हरन्ति प्रसभं मनः',
-    transliteration: 'yatato hyapi kaunteya puruṣasya vipaścitaḥ । indriyāṇi pramāthīni haranti prasabhaṃ manaḥ',
+    sanskrit: 'यततो ह्यपि कौन्तेय पुरुषस्य विपश्चितः । इन्द्रियाणि प्रमाथीनि हरन्ति प्रसभं मनः ॥',
+    transliteration: 'yatato hyapi kaunteya puruṣasya vipaścitaḥ | indriyāṇi pramāthīni haranti prasabhaṃ manaḥ ||',
     translation: {
       en: 'For, O son of Kunti, the turbulent senses forcibly carry away the mind even of a wise person who is striving diligently.',
       bn: 'হে কৌন্তেয়, যত্নশীল বিদ্বান (বিপশ্চিত) ব্যক্তির মনকেও এই প্রমথনশীল (উদ্দাম) ইন্দ্রিয়সমূহ বলপূর্বক হরণ করে নেয়।',
@@ -4952,8 +4952,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.61',
     chapter: 2,
     verse: 61,
-    sanskrit: 'तानि सर्वाणि संयम्य युक्त आसीत मत्परः । वशे हि यस्येन्द्रियाणि तस्य प्रज्ञा प्रतिष्ठिता',
-    transliteration: 'tāni sarvāṇi saṃyamya yukta āsīta matparaḥ । vaśe hi yasyendriyāṇi tasya prajñā pratiṣṭhitā',
+    sanskrit: 'तानि सर्वाणि संयम्य युक्त आसीत मत्परः । वशे हि यस्येन्द्रियाणि तस्य प्रज्ञा प्रतिष्ठिता ॥',
+    transliteration: 'tāni sarvāṇi saṃyamya yukta āsīta matparaḥ | vaśe hi yasyendriyāṇi tasya prajñā pratiṣṭhitā ||',
     translation: {
       en: 'Restraining all of them (the senses), one should sit steadfast, intently devoted to Me as the Supreme; for the wisdom of one whose senses are under control becomes firmly established.',
       bn: 'সেই সমস্ত ইন্দ্রিয়কে সংযত করে যুক্তচিত্তে মৎপরায়ণ (আমাতেই নিষ্ঠাবান) হয়ে বসো; কারণ যাঁর ইন্দ্রিয়সমূহ বশে থাকে, তাঁরই প্রজ্ঞা সুপ্রতিষ্ঠিত হয়।',
@@ -5228,8 +5228,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.67',
     chapter: 2,
     verse: 67,
-    sanskrit: 'इन्द्रियाणां हि चरतां यन्मनोऽनुविधीयते । तदस्य हरति प्रज्ञां वायुर्नावमिवाम्भसि',
-    transliteration: 'indriyāṇāṃ hi caratāṃ yanmano\'nuvidhīyate । tadasya harati prajñāṃ vāyurnāvamivāmbhasi',
+    sanskrit: 'इन्द्रियाणां हि चरतां यन्मनोऽनुविधीयते । तदस्य हरति प्रज्ञां वायुर्नावमिवाम्भसि ॥',
+    transliteration: 'indriyāṇāṃ hi caratāṃ yanmano\'nuvidhīyate | tadasya harati prajñāṃ vāyurnāvamivāmbhasi ||',
     translation: {
       en: 'For the mind that follows in the wake of the wandering senses carries away one\'s wisdom, just as the wind sweeps away a boat upon the waters.',
       bn: 'কারণ বিষয়ে বিচরণশীল ইন্দ্রিয়গুলোর মধ্যে যে ইন্দ্রিয়টিকে মন অনুসরণ করে, সেটিই জলের ওপর নৌকাকে বায়ুর মতো মানুষের প্রজ্ঞাকে হরণ করে নিয়ে যায়।',
@@ -5274,8 +5274,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.68',
     chapter: 2,
     verse: 68,
-    sanskrit: 'तस्माद्यस्य महाबाहो निगृहीतानि सर्वशः । इन्द्रियाणीन्द्रियार्थेभ्यस्तस्य प्रज्ञा प्रतिष्ठिता',
-    transliteration: 'tasmādyasya mahābāho nigṛhītāni sarvaśaḥ । indriyāṇīndriyārthebhyastasya prajñā pratiṣṭhitā',
+    sanskrit: 'तस्माद्यस्य महाबाहो निगृहीतानि सर्वशः । इन्द्रियाणीन्द्रियार्थेभ्यस्तस्य प्रज्ञा प्रतिष्ठिता ॥',
+    transliteration: 'tasmādyasya mahābāho nigṛhītāni sarvaśaḥ | indriyāṇīndriyārthebhyastasya prajñā pratiṣṭhitā ||',
     translation: {
       en: 'Therefore, O mighty-armed one, the wisdom of him whose senses are completely restrained from sense-objects is firmly established.',
       bn: 'অতএব হে মহাবাহু, যাঁর ইন্দ্রিয়সমূহ ইন্দ্রিয়বিষয়সমূহ থেকে সর্বতোভাবে নিগৃহীত (সংযত), তাঁরই প্রজ্ঞা সুপ্রতিষ্ঠিত।',
@@ -5320,8 +5320,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.69',
     chapter: 2,
     verse: 69,
-    sanskrit: 'या निशा सर्वभूतानां तस्यां जागर्ति संयमी । यस्यां जाग्रति भूतानि सा निशा पश्यतो मुनेः',
-    transliteration: 'yā niśā sarvabhūtānāṃ tasyāṃ jāgarti saṃyamī । yasyāṃ jāgrati bhūtāni sā niśā paśyato muneḥ',
+    sanskrit: 'या निशा सर्वभूतानां तस्यां जागर्ति संयमी । यस्यां जाग्रति भूतानि सा निशा पश्यतो मुनेः ॥',
+    transliteration: 'yā niśā sarvabhūtānāṃ tasyāṃ jāgarti saṃyamī | yasyāṃ jāgrati bhūtāni sā niśā paśyato muneḥ ||',
     translation: {
       en: 'What is night to all beings, therein the self-restrained sage keeps awake; and where all beings are awake, that is night to the seeing sage.',
       bn: 'সমস্ত প্রাণীর কাছে যা রাত্রি, সংযমী ব্যক্তি তাতে জাগ্রত থাকেন; আর যেখানে সমস্ত প্রাণী জাগ্রত থাকে, তত্ত্বদর্শী মুনির কাছে তা-ই রাত্রি।',
@@ -5458,8 +5458,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-2.72',
     chapter: 2,
     verse: 72,
-    sanskrit: 'एषा ब्राह्मी स्थितिः पार्थ नैनां प्राप्य विमुह्यति । स्थित्वास्यामन्तकालेऽपि ब्रह्मनिर्वाणमृच्छति',
-    transliteration: 'eṣā brāhmī sthitiḥ pārtha naināṃ prāpya vimuhyati । sthitvāsyāmantakāle\'pi brahmanirvāṇamṛcchati',
+    sanskrit: 'एषा ब्राह्मी स्थितिः पार्थ नैनां प्राप्य विमुह्यति । स्थित्वास्यामन्तकालेऽपि ब्रह्मनिर्वाणमृच्छति ॥',
+    transliteration: 'eṣā brāhmī sthitiḥ pārtha naināṃ prāpya vimuhyati | sthitvāsyāmantakāle\'pi brahmanirvāṇamṛcchati ||',
     translation: {
       en: 'O Partha, this is the state of being established in Brahman (Brahmi sthiti). Having attained this, one is never deluded. Being established in it even at the final hour of life, one attains peace in Brahman (Brahma-nirvana).',
       bn: 'হে পার্থ, এটিই ব্রাহ্মী স্থিতি। একে লাভ করে কেউ আর মোহগ্রস্ত হন না। অন্তিম কালেও এই স্থিতিতে অবস্থান করলে মানুষ ব্রহ্মনির্বাণ (ব্রহ্মে পরম শান্তি) লাভ করেন।',
@@ -5505,7 +5505,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 1,
     sanskrit: 'अर्जुन उवाच । ज्यायसी चेत्कर्मणस्ते मता बुद्धिर्जनार्दन । तत्किं कर्मणि घोरे मां नियोजयसि केशव ॥',
-    transliteration: 'arjuna uvāca । jyāyasī cetkarmaṇaste matā buddhirjanārdana । tatkiṃ karmaṇi ghore māṃ niyojayasi keśava ॥',
+    transliteration: 'arjuna uvāca | jyāyasī cetkarmaṇaste matā buddhirjanārdana | tatkiṃ karmaṇi ghore māṃ niyojayasi keśava ||',
     translation: {
       en: 'Arjuna said: O Janardana, if in Your view wisdom is superior to action, then why, O Kesava, do You engage me in this terrible action?',
       bn: 'অর্জুন বললেন: হে জনার্দন, যদি আপনার মতে কর্মের চেয়ে বুদ্ধি বা জ্ঞান শ্রেষ্ঠ হয়, তবে হে কেশব, কেন আমাকে এই ভয়ঙ্কর কর্মে নিযুক্ত করছেন?',
@@ -5551,7 +5551,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 2,
     sanskrit: 'व्यामिश्रेणेव वाक्येन बुद्धिं मोहयसीव मे । तदेकं वद निश्चित्य येन श्रेयोऽहमाप्नुयाम् ॥',
-    transliteration: 'vyāmiśreṇeva vākyena buddhiṃ mohayasīva me । tadekaṃ vada niścitya yena śreyo\'hamāpnuyām ॥',
+    transliteration: 'vyāmiśreṇeva vākyena buddhiṃ mohayasīva me | tadekaṃ vada niścitya yena śreyo\'hamāpnuyām ||',
     translation: {
       en: 'With seemingly mixed words You confuse my understanding, as it were. Tell me for certain that one path by which I may attain the highest good.',
       bn: 'মিশ্রিত বাক্যের দ্বারা আপনি যেন আমার বুদ্ধিকে মোহিত করছেন। তাই নিশ্চিতভাবে সেই একটি পথ বলুন, যার দ্বারা আমি পরম কল্যাণ লাভ করতে পারি।',
@@ -5597,7 +5597,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 3,
     sanskrit: 'श्रीभगवानुवाच । लोकेऽस्मिन् द्विविधा निष्ठा पुरा प्रोक्ता मयानघ । ज्ञानयोगेन साङ्ख्यानां कर्मयोगेन योगिनाम् ॥',
-    transliteration: 'śrībhagavānuvāca । loke\'smin dvividhā niṣṭhā purā proktā mayānagha । jñānayogena sāṅkhyānāṃ karmayogena yoginām ॥',
+    transliteration: 'śrībhagavānuvāca | loke\'smin dvividhā niṣṭhā purā proktā mayānagha | jñānayogena sāṅkhyānāṃ karmayogena yoginām ||',
     translation: {
       en: 'The Blessed Lord said: O sinless one, in this world a twofold steadfastness was taught by Me long ago—through the yoga of knowledge for the contemplative, and through the yoga of action for the yogis.',
       bn: 'শ্রীভগবান বললেন: হে নিষ্পাপ অর্জুন, এই লোকে পূর্বে আমার দ্বারা দুই প্রকার নিষ্ঠা বলা হয়েছে—সাংখ্যদের বা জ্ঞানীদের জন্য জ্ঞানযোগের দ্বারা এবং যোগীদের জন্য কর্মযোগের দ্বারা।',
@@ -5643,7 +5643,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 4,
     sanskrit: 'न कर्मणामनारम्भान्नैष्कर्म्यं पुरुषोऽश्नुते । न च संन्यसनादेव सिद्धिं समधिगच्छति ॥',
-    transliteration: 'na karmaṇāmanārambhānnaiṣkarmyaṃ puruṣo\'śnute । na ca saṃnyasanādeva siddhiṃ samadhigacchati ॥',
+    transliteration: 'na karmaṇāmanārambhānnaiṣkarmyaṃ puruṣo\'śnute | na ca saṃnyasanādeva siddhiṃ samadhigacchati ||',
     translation: {
       en: 'A person does not attain freedom from action merely by abstaining from work, nor does one reach perfection through renunciation alone.',
       bn: 'কর্ম আরম্ভ না করলেই মানুষ নৈষ্কর্ম্য বা কর্মমুক্তি লাভ করে না, এবং কেবল কর্ম ত্যাগ করলেই সিদ্ধি লাভ হয় না।',
@@ -5689,7 +5689,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 5,
     sanskrit: 'न हि कश्चित्क्षणमपि जातु तिष्ठत्यकर्मकृत् । कार्यते ह्यवशः कर्म सर्वः प्रकृतिजैर्गुणैः ॥',
-    transliteration: 'na hi kaścitkṣaṇamapi jātu tiṣṭhatyakarmakṛt । kāryate hyavaśaḥ karma sarvaḥ prakṛtijairguṇaiḥ ॥',
+    transliteration: 'na hi kaścitkṣaṇamapi jātu tiṣṭhatyakarmakṛt | kāryate hyavaśaḥ karma sarvaḥ prakṛtijairguṇaiḥ ||',
     translation: {
       en: 'Indeed, no one can remain even for a moment without performing action; everyone is helplessly driven to act by the qualities born of Nature.',
       bn: 'নিশ্চয়ই কেউ কোনো কালে এক মুহূর্তও কর্ম না করে থাকতে পারে না; কারণ প্রকৃতি থেকে উৎপন্ন গুণসমূহের দ্বারা সকলেই অবশভাবে কর্ম করতে বাধ্য হয়।',
@@ -5735,7 +5735,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 6,
     sanskrit: 'कर्मेन्द्रियाणि संयम्य य आस्ते मनसा स्मरन् । इन्द्रियार्थान्विमूढात्मा मिथ्याचारः स उच्यते ॥',
-    transliteration: 'karmendriyāṇi saṃyamya ya āste manasā smaran । indriyārthānvimūḍhātmā mithyācāraḥ sa ucyate ॥',
+    transliteration: 'karmendriyāṇi saṃyamya ya āste manasā smaran | indriyārthānvimūḍhātmā mithyācāraḥ sa ucyate ||',
     translation: {
       en: 'One who restrains the organs of action yet sits mentally dwelling upon sense objects—that deluded person is called a hypocrite.',
       bn: 'যে ব্যক্তি কর্মেন্দ্রিয়সমূহকে সংযত করে মনে মনে ইন্দ্রিয়ের বিষয়সমূহ স্মরণ করতে থাকে, সেই বিমূঢ়াত্মা মিথ্যাচারী বা কপট বলে পরিচিত হয়।',
@@ -5781,7 +5781,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 7,
     sanskrit: 'यस्त्विन्द्रियाणि मनसा नियम्यारभतेऽर्जुन । कर्मेन्द्रियैः कर्मयोगमसक्तः स विशिष्यते ॥',
-    transliteration: 'yastvindriyāṇi manasā niyamyārabhate\'rjuna । karmendriyaiḥ karmayogamasaktaḥ sa viśiṣyate ॥',
+    transliteration: 'yastvindriyāṇi manasā niyamyārabhate\'rjuna | karmendriyaiḥ karmayogamasaktaḥ sa viśiṣyate ||',
     translation: {
       en: 'But O Arjuna, one who controls the senses with the mind and, free from attachment, engages the organs of action in Karma Yoga—that person excels.',
       bn: 'কিন্তু হে অর্জুন, যিনি মনের দ্বারা ইন্দ্রিয়গুলোকে নিয়ন্ত্রণ করে অনাসক্ত হয়ে কর্মেন্দ্রিয়সমূহের দ্বারা কর্মযোগের আচরণ করেন, তিনিই শ্রেষ্ঠ।',
@@ -5827,7 +5827,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 8,
     sanskrit: 'नियतं कुरु कर्म त्वं कर्म ज्यायो ह्यकर्मणः । शरीरयात्रापि च ते न प्रसिद्ध्येदकर्मणः ॥',
-    transliteration: 'niyataṃ kuru karma tvaṃ karma jyāyo hyakarmaṇaḥ । śarīrayātrāpi ca te na prasiddhyedakarmaṇaḥ ॥',
+    transliteration: 'niyataṃ kuru karma tvaṃ karma jyāyo hyakarmaṇaḥ | śarīrayātrāpi ca te na prasiddhyedakarmaṇaḥ ||',
     translation: {
       en: 'Perform your obligatory duty, for action is superior to inaction; even the maintenance of your body cannot be accomplished through inaction.',
       bn: 'তুমি তোমার নিয়ত কর্তব্যকর্ম করো, কারণ অকর্মের চেয়ে কর্ম শ্রেষ্ঠ; আর অকর্মের দ্বারা তোমার শরীরযাত্রা বা দেহধারণও সিদ্ধ হবে না।',
@@ -5873,7 +5873,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 9,
     sanskrit: 'यज्ञार्थात्कर्मणोऽन्यत्र लोकोऽयं कर्मबन्धनः । तदर्थं कर्म कौन्तेय मुक्तसङ्गः समाचर ॥',
-    transliteration: 'yajñārthātkarmaṇo\'nyatra loko\'yaṃ karmabandhanaḥ । tadarthaṃ karma kaunteya muktasaṅgaḥ samācara ॥',
+    transliteration: 'yajñārthātkarmaṇo\'nyatra loko\'yaṃ karmabandhanaḥ | tadarthaṃ karma kaunteya muktasaṅgaḥ samācara ||',
     translation: {
       en: 'This world is bound by actions other than those performed as sacrifice. Therefore, O son of Kunti, perform action for that purpose, free from attachment.',
       bn: 'যজ্ঞার্থে কৃত কর্ম ব্যতীত অন্য কর্মের দ্বারা এই জগৎ আবদ্ধ হয়। অতএব হে কৌন্তেয়, আসক্তিমুক্ত হয়ে সেই যজ্ঞের উদ্দেশ্যেই সম্যক কর্ম করো।',
@@ -5919,7 +5919,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 10,
     sanskrit: 'सहयज्ञाः प्रजाः सृष्ट्वा पुरोवाच प्रजापतिः । अनेन प्रसविष्यध्वमेष वोऽस्त्विष्टकामधुक् ॥',
-    transliteration: 'sahayajñāḥ prajāḥ sṛṣṭvā purovāca prajāpatiḥ । anena prasaviṣyadhvameṣa vo\'stviṣṭakāmadhuk ॥',
+    transliteration: 'sahayajñāḥ prajāḥ sṛṣṭvā purovāca prajāpatiḥ | anena prasaviṣyadhvameṣa vo\'stviṣṭakāmadhuk ||',
     translation: {
       en: 'In the beginning, Prajapati created beings together with sacrifice and said: \'By this may you prosper; let this be the wish-fulfilling cow of your noble desires.\'',
       bn: 'সৃষ্টির আদিতে প্রজাপতি যজ্ঞসহ প্রজাদের সৃষ্টি করে বলেছিলেন: ‘এর দ্বারা তোমরা বৃদ্ধি লাভ করো; এটি তোমাদের অভীষ্ট কল্যাণকর কামনা পূরণকারী কামধেনু হোক।’',
@@ -5965,7 +5965,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 11,
     sanskrit: 'देवान्भावयतानेन ते देवा भावयन्तु वः । परस्परं भावयन्तः श्रेयः परमवाप्स्यथ ॥',
-    transliteration: 'devānbhāvayatānena te devā bhāvayantu vaḥ । parasparaṃ bhāvayantaḥ śreyaḥ paramavāpsyatha ॥',
+    transliteration: 'devānbhāvayatānena te devā bhāvayantu vaḥ | parasparaṃ bhāvayantaḥ śreyaḥ paramavāpsyatha ||',
     translation: {
       en: 'Nourish the devas through this sacrifice, and let those devas nourish you in return; nourishing one another, you shall attain the highest good.',
       bn: 'এই যজ্ঞের দ্বারা তোমরা দেবতাদের পোষণ করো, এবং সেই দেবতারাও তোমাদের পোষণ করুন। এইভাবে পরস্পরকে পোষণ করতে করতে তোমরা পরম কল্যাণ লাভ করবে।',
@@ -6011,7 +6011,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 12,
     sanskrit: 'इष्टान्भोगान्हि वो देवा दास्यन्ते यज्ञभाविताः । तैर्दत्तानप्रदायैभ्यो यो भुङ्क्ते स्तेन एव सः ॥',
-    transliteration: 'iṣṭānbhogānhi vo devā dāsyante yajñabhāvitāḥ । tairdattānapradāyaibhyo yo bhuṅkte stena eva saḥ ॥',
+    transliteration: 'iṣṭānbhogānhi vo devā dāsyante yajñabhāvitāḥ | tairdattānapradāyaibhyo yo bhuṅkte stena eva saḥ ||',
     translation: {
       en: 'Nourished by sacrifice, the devas will indeed grant you desired enjoyments. He who enjoys what is given by them without offering in return is certainly a thief.',
       bn: 'যজ্ঞের দ্বারা পুষ্ট হয়ে দেবতারা তোমাদের অভীষ্ট ভোগসমূহ প্রদান করবেন। কিন্তু তাঁদের দেওয়া ভোগ্যবস্তু যাঁরা তাঁদের নিবেদন না করেই নিজে ভোগ করে, সে নিশ্চয়ই চোর।',
@@ -6057,7 +6057,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 13,
     sanskrit: 'यज्ञशिष्टाशिनः सन्तो मुच्यन्ते सर्वकिल्बिषैः । भुञ्जते ते त्वघं पापा ये पचन्त्यात्मकारणात् ॥',
-    transliteration: 'yajñaśiṣṭāśinaḥ santo mucyante sarvakilbiṣaiḥ । bhuñjate te tvaghaṃ pāpā ye pacantyātmakāraṇāt ॥',
+    transliteration: 'yajñaśiṣṭāśinaḥ santo mucyante sarvakilbiṣaiḥ | bhuñjate te tvaghaṃ pāpā ye pacantyātmakāraṇāt ||',
     translation: {
       en: 'The righteous who eat the remnants of sacrifice are freed from all sins; but those sinful ones who cook only for themselves truly eat sin.',
       bn: 'যাঁরা যজ্ঞের অবশিষ্ট অন্ন ভোজন করেন, সেই সাধু ব্যক্তিরা সকল পাপ থেকে মুক্ত হন; কিন্তু যে পাপীরা কেবল নিজেদের জন্যই রান্না করে, তারা প্রকৃতপক্ষে পাপই ভোজন করে।',
@@ -6103,7 +6103,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 14,
     sanskrit: 'अन्नाद्भवन्ति भूतानि पर्जन्यादन्नसम्भवः । यज्ञाद्भवति पर्जन्यो यज्ञः कर्मसमुद्भवः ॥',
-    transliteration: 'annādbhavanti bhūtāni parjanyādannasambhavaḥ । yajñādbhavati parjanyo yajñaḥ karmasamudbhavaḥ ॥',
+    transliteration: 'annādbhavanti bhūtāni parjanyādannasambhavaḥ | yajñādbhavati parjanyo yajñaḥ karmasamudbhavaḥ ||',
     translation: {
       en: 'From food all beings come into existence; from rain food is produced; from sacrifice arises rain; and sacrifice is born of action.',
       bn: 'অন্ন থেকে সকল প্রাণী উৎপন্ন হয়; বৃষ্টি থেকে অন্নের উৎপত্তি হয়; যজ্ঞ থেকে বৃষ্টি উৎপন্ন হয়; এবং যজ্ঞ কর্ম থেকে উদ্ভূত হয়।',
@@ -6149,7 +6149,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 15,
     sanskrit: 'कर्म ब्रह्मोद्भवं विद्धि ब्रह्माक्षरसमुद्भवम् । तस्मात्सर्वगतं ब्रह्म नित्यं यज्ञे प्रतिष्ठितम् ॥',
-    transliteration: 'karma brahmodbhavaṃ viddhi brahmākṣarasamudbhavam । tasmātsarvagataṃ brahma nityaṃ yajñe pratiṣṭhitam ॥',
+    transliteration: 'karma brahmodbhavaṃ viddhi brahmākṣarasamudbhavam | tasmātsarvagataṃ brahma nityaṃ yajñe pratiṣṭhitam ||',
     translation: {
       en: 'Know that action arises from Brahma (the Veda), and the Veda arises from the Imperishable. Therefore, the all-pervading Brahman is ever established in sacrifice.',
       bn: 'জেনে রাখো যে কর্ম বেদ থেকে উদ্ভূত এবং বেদ অক্ষর পরব্রহ্ম থেকে সমুদ্ভূত। অতএব সর্বব্যাপী ব্রহ্ম নিত্যই যজ্ঞে প্রতিষ্ঠিত আছেন।',
@@ -6195,7 +6195,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 16,
     sanskrit: 'एवं प्रवर्तितं चक्रं नानुवर्तयतीह यः । अघायुरिन्द्रियारामो मोघं पार्थ स जीवति ॥',
-    transliteration: 'evaṃ pravartitaṃ cakraṃ nānuvartayatīha yaḥ । aghāyurindriyārāmo moghaṃ pārtha sa jīvati ॥',
+    transliteration: 'evaṃ pravartitaṃ cakraṃ nānuvartayatīha yaḥ | aghāyurindriyārāmo moghaṃ pārtha sa jīvati ||',
     translation: {
       en: 'He who does not keep turning the wheel thus set in motion here—living in sin and delighting only in the senses—lives in vain, O Partha.',
       bn: 'হে পার্থ, যে ব্যক্তি এইভাবে প্রবর্তিত এই চক্রের অনুবর্তন করে না, সেই পাপজীবনযাপনকারী ও ইন্দ্রিয়বিলাসী মানুষ বৃথাই জীবন ধারণ করে।',
@@ -6241,7 +6241,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 17,
     sanskrit: 'यस्त्वात्मरतिरेव स्यादात्मतृप्तश्च मानवः । आत्मन्येव च सन्तुष्टस्तस्य कार्यं न विद्यते ॥',
-    transliteration: 'yastvātmaratireva syādātmatṛptaśca mānavaḥ । ātmanyeva ca santuṣṭastasya kāryaṃ na vidyate ॥',
+    transliteration: 'yastvātmaratireva syādātmatṛptaśca mānavaḥ | ātmanyeva ca santuṣṭastasya kāryaṃ na vidyate ||',
     translation: {
       en: 'But for the person who delights only in the Self, is satisfied in the Self, and is content in the Self alone—there is no obligatory duty remaining.',
       bn: 'কিন্তু যে মানুষ আত্মাতেই রত, আত্মাতেই তৃপ্ত এবং আত্মাতেই সম্পূর্ণ সন্তুষ্ট, তাঁর জন্য কোনো কর্তব্যকর্ম অবশিষ্ট থাকে না।',
@@ -6287,7 +6287,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 18,
     sanskrit: 'नैव तस्य कृतेनार्थो नाकृतेनेह कश्चन । न चास्य सर्वभूतेषु कश्चिदर्थव्यपाश्रयः ॥',
-    transliteration: 'naiva tasya kṛtenārtho nākṛteneha kaścana । na cāsya sarvabhūteṣu kaścidarthavyapāśrayaḥ ॥',
+    transliteration: 'naiva tasya kṛtenārtho nākṛteneha kaścana | na cāsya sarvabhūteṣu kaścidarthavyapāśrayaḥ ||',
     translation: {
       en: 'For such a person there is no purpose whatever here in action done or left undone; nor does that person depend upon any being for any personal aim.',
       bn: 'এই জগতে কর্ম করায় তাঁর কোনো প্রয়োজন নেই, কর্ম না করাতেও কোনো প্রয়োজন নেই; এবং কোনো স্বার্থের জন্যই তিনি সকল প্রাণীর কারও ওপর নির্ভরশীল নন।',
@@ -6379,7 +6379,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 20,
     sanskrit: 'कर्मणैव हि संसिद्धिमास्थिता जनकादयः । लोकसंग्रहमेवापि सम्पश्यन्कर्तुमर्हसि ॥',
-    transliteration: 'karmaṇaiva hi saṃsiddhimāsthitā janakādayaḥ । lokasaṃgrahamevāpi sampaśyankartumarhasi ॥',
+    transliteration: 'karmaṇaiva hi saṃsiddhimāsthitā janakādayaḥ | lokasaṃgrahamevāpi sampaśyankartumarhasi ||',
     translation: {
       en: 'By action alone Janaka and others attained perfection. Looking also to the welfare and guidance of the world, you ought to perform action.',
       bn: 'জনকের মতো মহাপুরুষগণ কর্মের দ্বারাই সংসিদ্ধি লাভ করেছিলেন। অতএব লোকসংগ্রহ বা জগতের কল্যাণের দিকে তাকিয়েও তোমার কর্ম করা উচিত।',
@@ -6471,7 +6471,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 22,
     sanskrit: 'न मे पार्थास्ति कर्तव्यं त्रिषु लोकेषु किञ्चन । नानवाप्तमवाप्तव्यं वर्त एव च कर्मणि ॥',
-    transliteration: 'na me pārthāsti kartavyaṃ triṣu lokeṣu kiñcana । nānavāptamavāptavyaṃ varta eva ca karmaṇi ॥',
+    transliteration: 'na me pārthāsti kartavyaṃ triṣu lokeṣu kiñcana | nānavāptamavāptavyaṃ varta eva ca karmaṇi ||',
     translation: {
       en: 'O Partha, there is no duty anywhere in the three worlds that I must perform, nor anything unattained that I need to attain; yet I continue to engage in action.',
       bn: 'হে পার্থ, তিন লোকে আমার কোনো কর্তব্য নেই, এবং আমার অপ্রাপ্ত বা প্রাপ্তব্যও কিছু নেই; তবুও আমি কর্মেই ব্যাপৃত থাকি।',
@@ -6517,7 +6517,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 23,
     sanskrit: 'यदि ह्यहं न वर्तेयं जातु कर्मण्यतन्द्रितः । मम वर्त्मानुवर्तन्ते मनुष्याः पार्थ सर्वशः ॥',
-    transliteration: 'yadi hyahaṃ na varteyaṃ jātu karmaṇyatandritaḥ । mama vartmānuvartante manuṣyāḥ pārtha sarvaśaḥ ॥',
+    transliteration: 'yadi hyahaṃ na varteyaṃ jātu karmaṇyatandritaḥ | mama vartmānuvartante manuṣyāḥ pārtha sarvaśaḥ ||',
     translation: {
       en: 'For if I did not constantly engage in action unwearied, O Partha, human beings would follow My path in every way.',
       bn: 'কারণ হে পার্থ, আমি যদি কখনো অতন্দ্রিত হয়ে কর্মে নিযুক্ত না থাকতাম, তবে মানুষেরা সর্বতোভাবে আমারই পথ অনুসরণ করত।',
@@ -6563,7 +6563,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 24,
     sanskrit: 'उत्सीदेयुरिमे लोका न कुर्यां कर्म चेदहम् । सङ्करस्य च कर्ता स्यामुपहन्यामिमाः प्रजाः ॥',
-    transliteration: 'utsīdeyurime lokā na kuryāṃ karma cedaham । saṅkarasya ca kartā syāmupahanyāmimāḥ prajāḥ ॥',
+    transliteration: 'utsīdeyurime lokā na kuryāṃ karma cedaham | saṅkarasya ca kartā syāmupahanyāmimāḥ prajāḥ ||',
     translation: {
       en: 'These worlds would fall into ruin if I did not perform action; I would become the cause of social confusion and bring harm to all these beings.',
       bn: 'আমি যদি কর্ম না করতাম, তবে এই সমস্ত লোক উচ্ছন্ন হয়ে যেত; আর আমি বর্ণসঙ্করের কারণ হতাম এবং এই সকল প্রজাকে ধ্বংস করতাম।',
@@ -6609,7 +6609,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 25,
     sanskrit: 'सक्ताः कर्मण्यविद्वांसो यथा कुर्वन्ति भारत । कुर्याद्विद्वांस्तथासक्तश्चिकीर्षुर्लोकसंग्रहम् ॥',
-    transliteration: 'saktāḥ karmaṇyavidvāṃso yathā kurvanti bhārata । kuryādvidvāṃstathāsaktaścikīrṣurlokasaṃgraham ॥',
+    transliteration: 'saktāḥ karmaṇyavidvāṃso yathā kurvanti bhārata | kuryādvidvāṃstathāsaktaścikīrṣurlokasaṃgraham ||',
     translation: {
       en: 'O Bharata, just as the ignorant perform actions with attachment to work, so too should the wise act—without attachment, desiring the welfare of the world.',
       bn: 'হে ভারত, অজ্ঞানীরা যেমন কর্মে আসক্ত হয়ে কর্ম করে, বিদ্বান ব্যক্তিও তেমনই অনাসক্ত হয়ে লোকসংগ্রহ বা জগতের কল্যাণ কামনায় কর্ম করবেন।',
@@ -6655,7 +6655,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 26,
     sanskrit: 'न बुद्धिभेदं जनयेदज्ञानां कर्मसङ्गिनाम् । जोषयेत्सर्वकर्माणि विद्वान्युक्तः समाचरन् ॥',
-    transliteration: 'na buddhibhedaṃ janayedajñānāṃ karmasaṅginām । joṣayetsarvakarmāṇi vidvānyuktaḥ samācaran ॥',
+    transliteration: 'na buddhibhedaṃ janayedajñānāṃ karmasaṅginām | joṣayetsarvakarmāṇi vidvānyuktaḥ samācaran ||',
     translation: {
       en: 'The wise person should not unsettle the minds of the ignorant who are attached to action; rather, remaining steadily united in yoga, the wise should inspire them to perform all duties well.',
       bn: 'কর্মাসক্ত অজ্ঞানীদের বুদ্ধিতে জ্ঞানী ব্যক্তি বিভ্রান্তি সৃষ্টি করবেন না; বরং তিনি নিজে যোগযুক্ত হয়ে সম্যক আচরণ করতে করতে তাদেরও সকল কর্মে উৎসাহিত করবেন।',
@@ -6747,7 +6747,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 28,
     sanskrit: 'तत्त्ववित्तु महाबाहो गुणकर्मविभागयोः । गुणा गुणेषु वर्तन्त इति मत्वा न सज्जते ॥',
-    transliteration: 'tattvavittu mahābāho guṇakarmavibhāgayoḥ । guṇā guṇeṣu vartanta iti matvā na sajjate ॥',
+    transliteration: 'tattvavittu mahābāho guṇakarmavibhāgayoḥ | guṇā guṇeṣu vartanta iti matvā na sajjate ||',
     translation: {
       en: 'But, O mighty-armed one, the knower of the truth regarding the divisions of gunas and actions realizes that \'the gunas merely act upon the gunas\' and therefore does not become attached.',
       bn: 'কিন্তু হে মহাবাহু, গুণবিভাগ ও কর্মবিভাগের তত্ত্বজ্ঞ ব্যক্তি ‘গুণসমূহই গুণসমূহের মধ্যে প্রবৃত্ত হচ্ছে’—এইরূপ জেনে কর্মে আসক্ত হন না।',
@@ -6793,7 +6793,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 29,
     sanskrit: 'प्रकृतेर्गुणसम्मूढाः सज्जन्ते गुणकर्मसु । तानकृत्स्नविदो मन्दान्कृत्स्नविन्न विचालयेत् ॥',
-    transliteration: 'prakṛterguṇasammūḍhāḥ sajjante guṇakarmasu । tānakṛtsnavido mandānkṛtsnavinna vicālayet ॥',
+    transliteration: 'prakṛterguṇasammūḍhāḥ sajjante guṇakarmasu | tānakṛtsnavido mandānkṛtsnavinna vicālayet ||',
     translation: {
       en: 'Those deluded by the qualities of Nature become attached to the activities of those qualities. The knower of the whole should not unsettle those of dull understanding who know only in part.',
       bn: 'প্রকৃতির গুণসমূহের দ্বারা সম্মোহিত ব্যক্তিরা গুণসমূহের কর্মে আসক্ত হয়ে থাকে। সেই অপূর্ণজ্ঞানসম্পন্ন মন্দবুদ্ধিদের পূর্ণজ্ঞানী ব্যক্তি বিচলিত করবেন না।',
@@ -6885,7 +6885,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 31,
     sanskrit: 'ये मे मतमिदं नित्यमनुतिष्ठन्ति मानवाः । श्रद्धावन्तोऽनसूयन्तो मुच्यन्ते तेऽपि कर्मभिः ॥',
-    transliteration: 'ye me matamidaṃ nityamanutiṣṭhanti mānavāḥ । śraddhāvanto\'nasūyanto mucyante te\'pi karmabhiḥ ॥',
+    transliteration: 'ye me matamidaṃ nityamanutiṣṭhanti mānavāḥ | śraddhāvanto\'nasūyanto mucyante te\'pi karmabhiḥ ||',
     translation: {
       en: 'Those human beings who constantly practice this teaching of Mine with faith and without caviling—they too are freed from the bondage of action.',
       bn: 'যে মানুষেরা দোষদৃষ্টিশূন্য হয়ে শ্রদ্ধাসহকারে আমার এই মত নিত্য অনুসরণ করে, তারাও কর্মের বন্ধন থেকে মুক্ত হয়।',
@@ -6931,7 +6931,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 32,
     sanskrit: 'ये त्वेतदभ्यसूयन्तो नानुतिष्ठन्ति मे मतम् । सर्वज्ञानविमूढांस्तान्विद्धि नष्टानचेतसः ॥',
-    transliteration: 'ye tvetadabhyasūyanto nānutiṣṭhanti me matam । sarvajñānavimūḍhāṃstānviddhi naṣṭānacetasaḥ ॥',
+    transliteration: 'ye tvetadabhyasūyanto nānutiṣṭhanti me matam | sarvajñānavimūḍhāṃstānviddhi naṣṭānacetasaḥ ||',
     translation: {
       en: 'But those who find fault with this teaching of Mine and do not practice it—know them to be deluded regarding all knowledge, devoid of discernment, and ruined.',
       bn: 'কিন্তু যারা দোষারোপ করে আমার এই মতের অনুশীলন করে না, সর্বজ্ঞানে বিমূঢ় ও বিবেকহীন সেই ব্যক্তিদের নষ্ট বলেই জেনো।',
@@ -6977,7 +6977,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 33,
     sanskrit: 'सदृशं चेष्टते स्वस्याः प्रकृतेर्ज्ञानवानपि । प्रकृतिं यान्ति भूतानि निग्रहः किं करिष्यति ॥',
-    transliteration: 'sadṛśaṃ ceṣṭate svasyāḥ prakṛterjñānavānapi । prakṛtiṃ yānti bhūtāni nigrahaḥ kiṃ kariṣyati ॥',
+    transliteration: 'sadṛśaṃ ceṣṭate svasyāḥ prakṛterjñānavānapi | prakṛtiṃ yānti bhūtāni nigrahaḥ kiṃ kariṣyati ||',
     translation: {
       en: 'Even a wise person acts according to one\'s own nature; all beings follow their nature. What can mere repression accomplish?',
       bn: 'জ্ঞানী ব্যক্তিও নিজস্ব প্রকৃতির অনুরূপ চেষ্টা করেন; সকল প্রাণীই প্রকৃতির অনুগামী হয়। সেখানে কেবল নিগ্রহ বা জোরপূর্বক দমন কী করবে?',
@@ -7023,7 +7023,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 34,
     sanskrit: 'इन्द्रियस्येन्द्रियस्यार्थे रागद्वेषौ व्यवस्थितौ । तयोर्न वशमागच्छेत्तौ ह्यस्य परिपन्थिनौ ॥',
-    transliteration: 'indriyasyendriyasyārthe rāgadveṣau vyavasthitau । tayorna vaśamāgacchettau hyasya paripanthinau ॥',
+    transliteration: 'indriyasyendriyasyārthe rāgadveṣau vyavasthitau | tayorna vaśamāgacchettau hyasya paripanthinau ||',
     translation: {
       en: 'Attraction and aversion are naturally stationed toward the objects of every sense; let no one come under their sway, for they are truly one\'s highway robbers on the path.',
       bn: 'প্রতিটি ইন্দ্রিয়ের বিষয়ের প্রতি রাগ ও দ্বেষ স্বাভাবিকভাবেই অবস্থিত; মানুষ যেন তাদের বশবর্তী না হয়, কারণ তারা তার পথের দস্যু বা শত্রু।',
@@ -7071,9 +7071,9 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     sanskrit: 'श्रेयान्स्वधर्मो विगुणः परधर्मात्स्वनुष्ठितात् । स्वधर्मे निधनं श्रेयः परधर्मो भयावहः ॥',
     transliteration: 'Śreyān sva-dharmo viguṇaḥ para-dharmāt sv-anuṣṭhitāt | Sva-dharme nidhanaṁ śreyaḥ para-dharmo bhayāvahaḥ ||',
     translation: {
-      en: 'Better is one’s own authentic path, even performed imperfectly, than another’s path performed well. Walking in alignment with your own nature is steadier than imitating someone else’s.',
-      bn: 'অন্যের কাজ খুব সুন্দরভাবে করার চেয়ে নিজের স্বাভাবিক ও সত্যিকারের কর্তব্য অপূর্ণভাবে হলেও করা শ্রেয়। অন্যের পথ অনুকরণ করা ভয়ের কারণ হয়।',
-      hi: 'दूसरों के भली-भांति निभाए गए धर्म की अपेक्षा अपना कर्तव्य कम गुण वाला होने पर भी अधिक श्रेष्ठ है। दूसरे का मार्ग भय उत्पन्न करने वाला होता है।',
+      en: 'Better is one’s own authentic dharma, even performed imperfectly, than another’s duty performed well. Death while following one’s own dharma is preferable; another’s path brings fear and danger.',
+      bn: 'অন্যের উত্তমরূপে আচরিত ধর্মের চেয়ে গুণহীন হলেও নিজের স্বধর্ম শ্রেয়। স্বধর্মে নিধনও কল্যাণকর, কিন্তু পরধর্ম ভয়াবহ।',
+      hi: 'दूसरों के भली-भांति आचरित धर्म की अपेक्षा गुणरहित होने पर भी अपना स्वधर्म श्रेष्ठ है। अपने धर्म में मरना भी कल्याणकारी है, जबकि दूसरे का धर्म भय देने वाला होता है।',
     },
     context: {
       en: 'When self-doubt hits, people often wish to escape into someone else’s role. Krishna anchors Arjuna in his own real responsibilities and strengths.',
@@ -7115,7 +7115,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 36,
     sanskrit: 'अर्जुन उवाच । अथ केन प्रयुक्तोऽयं पापं चरति पूरुषः । अनिच्छन्नपि वार्ष्णेय बलादिव नियोजितः ॥',
-    transliteration: 'arjuna uvāca । atha kena prayukto\'yaṃ pāpaṃ carati pūruṣaḥ । anicchannapi vārṣṇeya balādiva niyojitaḥ ॥',
+    transliteration: 'arjuna uvāca | atha kena prayukto\'yaṃ pāpaṃ carati pūruṣaḥ | anicchannapi vārṣṇeya balādiva niyojitaḥ ||',
     translation: {
       en: 'Arjuna said: Then impelled by what, O Varshneya, does a person commit wrong even against one\'s own wish, constrained as it were by force?',
       bn: 'অর্জুন বললেন: তবে হে বার্ষ্ণেয়, এই মানুষ নিজের অনিচ্ছা সত্ত্বেও বলপূর্বক নিযুক্ত হওয়ার মতো কার দ্বারা প্রেরিত হয়ে পাপাচার করে?',
@@ -7207,7 +7207,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 38,
     sanskrit: 'धूमेनाव्रियते वह्निर्यथादर्शो मलेन च । यथोल्बेनावृतो गर्भस्तथा तेनेदमावृतम् ॥',
-    transliteration: 'dhūmenāvriyate vahniryathādarśo malena ca । yatholbenāvṛto garbhastathā tenedamāvṛtam ॥',
+    transliteration: 'dhūmenāvriyate vahniryathādarśo malena ca | yatholbenāvṛto garbhastathā tenedamāvṛtam ||',
     translation: {
       en: 'As fire is shrouded by smoke, as a mirror is coated by dust, and as an embryo is enclosed in the womb, so is this (knowledge) veiled by that (desire).',
       bn: 'যেমন ধোঁয়ার দ্বারা অগ্নি আবৃত হয়, ধুলো বা ময়লার দ্বারা দর্পণ আবৃত হয় এবং জরায়ুর দ্বারা গর্ভ আবৃত থাকে, তেমনই সেই কামের দ্বারা এই জ্ঞান আবৃত থাকে।',
@@ -7253,7 +7253,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 39,
     sanskrit: 'आवृतं ज्ञानमेतेन ज्ञानिनो नित्यवैरिणा । कामरूपेण कौन्तेय दुष्पूरेणानलेन च ॥',
-    transliteration: 'āvṛtaṃ jñānametena jñānino nityavairiṇā । kāmarūpeṇa kaunteya duṣpūreṇānalena ca ॥',
+    transliteration: 'āvṛtaṃ jñānametena jñānino nityavairiṇā | kāmarūpeṇa kaunteya duṣpūreṇānalena ca ||',
     translation: {
       en: 'Knowledge is veiled, O son of Kunti, by this constant enemy of the wise in the form of desire, which is an insatiable fire.',
       bn: 'হে কৌন্তেয়, জ্ঞানীদের এই নিত্য শত্রু, অগ্নির মতো দুষ্পূর বা কখনোই অতৃপ্ত না হওয়া কামরূপের দ্বারা জ্ঞান আবৃত হয়ে আছে।',
@@ -7299,7 +7299,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 40,
     sanskrit: 'इन्द्रियाणि मनो बुद्धिरस्याधिष्ठानमुच्यते । एतैर्विमोहयत्येष ज्ञानमावृत्य देहिनम् ॥',
-    transliteration: 'indriyāṇi mano buddhirasyādhiṣṭhānamucyate । etairvimohayatyeṣa jñānamāvṛtya dehinam ॥',
+    transliteration: 'indriyāṇi mano buddhirasyādhiṣṭhānamucyate | etairvimohayatyeṣa jñānamāvṛtya dehinam ||',
     translation: {
       en: 'The senses, the mind, and the intellect are said to be its seat; through these, it deludes the embodied being by veiling wisdom.',
       bn: 'ইন্দ্রিয়সমূহ, মন এবং বুদ্ধি—এই তিনটি এই কামের অধিষ্ঠান বা আশ্রয়স্থল বলে কথিত; এদের দ্বারা জ্ঞানকে আবৃত করেই এ দেহী জীবকে বিমোহিত করে।',
@@ -7345,7 +7345,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 41,
     sanskrit: 'तस्मात्त्वमिन्द्रियाण्यादौ नियम्य भरतर्षभ । पाप्मानं प्रजहि ह्येनं ज्ञानविज्ञाननाशनम् ॥',
-    transliteration: 'tasmāttvamindriyāṇyādau niyamya bharatarṣabha । pāpmānaṃ prajahi hyenaṃ jñānavijñānanāśanam ॥',
+    transliteration: 'tasmāttvamindriyāṇyādau niyamya bharatarṣabha | pāpmānaṃ prajahi hyenaṃ jñānavijñānanāśanam ||',
     translation: {
       en: 'Therefore, O best of the Bharatas, first bring the senses under control and slay this sinful enemy—the destroyer of both knowledge and realization.',
       bn: 'অতএব হে ভরতশ্রেষ্ঠ, তুমি প্রথমে ইন্দ্রিয়সমূহকে সংযত করে জ্ঞান ও বিজ্ঞাননাশক এই পাপী শত্রুকে বিনাশ করো।',
@@ -7391,7 +7391,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 42,
     sanskrit: 'इन्द्रियाणि पराण्याहुरिन्द्रियेभ्यः परं मनः । मनसस्तु परा बुद्धिर्यो बुद्धेः परतस्तु सः ॥',
-    transliteration: 'indriyāṇi parāṇyāhurindriyebhyaḥ paraṃ manaḥ । manasastu parā buddhiryo buddheḥ paratastu saḥ ॥',
+    transliteration: 'indriyāṇi parāṇyāhurindriyebhyaḥ paraṃ manaḥ | manasastu parā buddhiryo buddheḥ paratastu saḥ ||',
     translation: {
       en: 'They say that the senses are superior to the gross body; superior to the senses is the mind; superior to the mind is the intellect; and the one who is superior even to the intellect is He (the Self).',
       bn: 'ইন্দ্রিয়সমূহকে (স্থূল দেহের চেয়ে) শ্রেষ্ঠ বলা হয়; ইন্দ্রিয়ের চেয়ে পরম বা সূক্ষ্মতর হলো মন; মনের চেয়ে শ্রেষ্ঠ বুদ্ধি; আর যিনি বুদ্ধিরও অতীত বা শ্রেষ্ঠ, তিনিই হলেন আত্মা।',
@@ -7437,7 +7437,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 3,
     verse: 43,
     sanskrit: 'एवं बुद्धेः परं बुद्ध्वा संस्तभ्यात्मानमात्मना । जहि शत्रुं महाबाहो कामरूपं दुरासदम् ॥',
-    transliteration: 'evaṃ buddheḥ paraṃ buddhvā saṃstabhyātmānamātmanā । jahi śatruṃ mahābāho kāmarūpaṃ durāsadam ॥',
+    transliteration: 'evaṃ buddheḥ paraṃ buddhvā saṃstabhyātmānamātmanā | jahi śatruṃ mahābāho kāmarūpaṃ durāsadam ||',
     translation: {
       en: 'Thus knowing Him who is superior to the intellect, and steadying the lower self by the higher Self, O mighty-armed one, slay this formidable enemy in the form of desire.',
       bn: 'অতএব হে মহাবাহু, এইভাবে বুদ্ধির অতীত আত্মাকে জেনে আত্মার দ্বারা মন বা নিজেকে স্থির করে, দুর্জেয় এই কামরূপ শত্রুকে বিনাশ করো।',
@@ -7483,7 +7483,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 1,
     sanskrit: 'श्रीभगवानुवाच । इमं विवस्वते योगं प्रोक्तवानहमव्ययम् । विवस्वान्मनवे प्राह मनुरिक्ष्वाकवेऽब्रवीत् ॥',
-    transliteration: 'śrībhagavānuvāca । imaṃ vivasvate yogaṃ proktavānahamavyayam । vivasvānmanave prāha manurikṣvākave\'bravīt ॥',
+    transliteration: 'śrībhagavānuvāca | imaṃ vivasvate yogaṃ proktavānahamavyayam | vivasvānmanave prāha manurikṣvākave\'bravīt ||',
     translation: {
       en: 'The Blessed Lord said: I taught this imperishable Yoga to Vivasvan (the sun-god); Vivasvan instructed Manu, and Manu transmitted it to Ikshvaku.',
       bn: 'শ্রীভগবান বললেন: আমি এই অব্যয় (অবিনাশী) যোগকে বিবস্বানকে (সূর্যদেবকে) বলেছিলাম; বিবস্বান মনুকে বলেছেন, এবং মনু ইক্ষ্বাকুকে বলেছেন।',
@@ -7529,7 +7529,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 2,
     sanskrit: 'एवं परम्पराप्राप्तमिमं राजर्षयो विदुः । स कालेनेह महता योगो नष्टः परन्तप ॥',
-    transliteration: 'evaṃ paramparāprāptamimaṃ rājarṣayo viduḥ । sa kāleneha mahatā yogo naṣṭaḥ parantapa ॥',
+    transliteration: 'evaṃ paramparāprāptamimaṃ rājarṣayo viduḥ | sa kāleneha mahatā yogo naṣṭaḥ parantapa ||',
     translation: {
       en: 'Thus handed down in succession, the royal sages knew this Yoga; yet over a long lapse of time, O scorcher of foes, it was lost in this world.',
       bn: 'হে পরন্তপ, এইভাবে পরম্পরাক্রমে প্রাপ্ত এই যোগকে রাজর্ষিগণ জানতেন; কিন্তু দীর্ঘ কালের ব্যবধানে এই জগতে সেই যোগ নষ্টপ্রায় (লুপ্ত) হয়ে গেছে।',
@@ -7575,7 +7575,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 3,
     sanskrit: 'स एवायं मया तेऽद्य योगः प्रोक्तः पुरातनः । भक्तोऽसि मे सखा चेति रहस्यं ह्येतदुत्तमम् ॥',
-    transliteration: 'sa evāyaṃ mayā te\'dya yogaḥ proktaḥ purātanaḥ । bhakto\'si me sakhā ceti rahasyaṃ hyetaduttamam ॥',
+    transliteration: 'sa evāyaṃ mayā te\'dya yogaḥ proktaḥ purātanaḥ | bhakto\'si me sakhā ceti rahasyaṃ hyetaduttamam ||',
     translation: {
       en: 'That very same ancient Yoga has been declared to you by Me today, because you are My devotee and My friend; for this is indeed the supreme secret.',
       bn: 'সেই পুরাতন যোগই আজ আমি তোমাকে বললাম, কারণ তুমি আমার ভক্ত এবং সখা; এটিই অত্যন্ত উত্তম রহস্য।',
@@ -7621,7 +7621,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 4,
     sanskrit: 'अर्जुन उवाच । अपरं भवतो जन्म परं जन्म विवस्वतः । कथमेतद्विजानीयां त्वमादौ प्रोक्तवानिति ॥',
-    transliteration: 'arjuna uvāca । aparaṃ bhavato janma paraṃ janma vivasvataḥ । kathametadvijānīyāṃ tvamādau proktavāniti ॥',
+    transliteration: 'arjuna uvāca | aparaṃ bhavato janma paraṃ janma vivasvataḥ | kathametadvijānīyāṃ tvamādau proktavāniti ||',
     translation: {
       en: 'Arjuna said: Your birth was later, whereas the birth of Vivasvan was earlier. How am I to understand that You taught this Yoga in the beginning?',
       bn: 'অর্জুন বললেন: আপনার জন্ম পরবর্তীকালের, আর বিবস্বানের জন্ম অনেক পূর্বের। তবে সৃষ্টির আদিতে আপনিই এই যোগ বলেছিলেন—তা আমি কীভাবে বুঝব?',
@@ -7667,7 +7667,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 5,
     sanskrit: 'श्रीभगवानुवाच । बहूनि मे व्यतीतानि जन्मानि तव चार्जुन । तान्यहं वेद सर्वाणि न त्वं वेत्थ परन्तप ॥',
-    transliteration: 'śrībhagavānuvāca । bahūni me vyatītāni janmāni tava cārjuna । tānyahaṃ veda sarvāṇi na tvaṃ vettha parantapa ॥',
+    transliteration: 'śrībhagavānuvāca | bahūni me vyatītāni janmāni tava cārjuna | tānyahaṃ veda sarvāṇi na tvaṃ vettha parantapa ||',
     translation: {
       en: 'The Blessed Lord said: Many births of Mine have passed, as well as of yours, O Arjuna. I know them all, but you do not know them, O scorcher of foes.',
       bn: 'শ্রীভগবান বললেন: হে অর্জুন, আমার এবং তোমার বহু জন্ম অতীত হয়েছে; হে পরন্তপ, সেই সবই আমি জানি, কিন্তু তুমি জানো না।',
@@ -7713,7 +7713,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 6,
     sanskrit: 'अजोऽपि सन्नव्ययात्मा भूतानामीश्वरोऽपि सन् । प्रकृतिं स्वामधिष्ठाय सम्भवाम्यात्ममायया ॥',
-    transliteration: 'ajo\'pi sannavyayātmā bhūtānāmīśvaro\'pi san । prakṛtiṃ svāmadhiṣṭhāya sambhavāmyātmamāyayā ॥',
+    transliteration: 'ajo\'pi sannavyayātmā bhūtānāmīśvaro\'pi san | prakṛtiṃ svāmadhiṣṭhāya sambhavāmyātmamāyayā ||',
     translation: {
       en: 'Though I am unborn, of imperishable nature, and the Lord of all beings, yet presiding over My own nature (Prakriti), I manifest Myself through My own divine power (Maya).',
       bn: 'যদিও আমি অজন্মা ও অব্যয়-স্বরূপ এবং সর্বভূতের ঈশ্বর, তথাপি স্বীয় প্রকৃতিকে অধিষ্ঠিত করে নিজের মায়াশক্তির দ্বারা আমি আবির্ভূত হই।',
@@ -7851,7 +7851,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 9,
     sanskrit: 'जन्म कर्म च मे दिव्यमेवं यो वेत्ति तत्त्वतः । त्यक्त्वा देहं पुनर्जन्म नैति मामेति सोऽर्जुन ॥',
-    transliteration: 'janma karma ca me divyamevaṃ yo vetti tattvataḥ । tyaktvā dehaṃ punarjanma naiti māmeti so\'rjuna ॥',
+    transliteration: 'janma karma ca me divyamevaṃ yo vetti tattvataḥ | tyaktvā dehaṃ punarjanma naiti māmeti so\'rjuna ||',
     translation: {
       en: 'He who thus knows in truth My divine birth and action is not born again upon leaving the body; he comes to Me, O Arjuna.',
       bn: 'হে অর্জুন, আমার এই দিব্য জন্ম ও কর্মকে যিনি এইভাবে তত্ত্বতঃ জানেন, তিনি দেহত্যাগ করে পুনরায় জন্মলাভ করেন না; তিনি আমাকেই প্রাপ্ত হন।',
@@ -7897,7 +7897,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 10,
     sanskrit: 'वीतरागभयक्रोधा मन्मया मामुपाश्रिताः । बहवो ज्ञानतपसा पूता मद्भावमागताः ॥',
-    transliteration: 'vītarāgabhayakrodhā manmayā māmupāśritāḥ । bahavo jñānatapasā pūtā madbhāvamāgatāḥ ॥',
+    transliteration: 'vītarāgabhayakrodhā manmayā māmupāśritāḥ | bahavo jñānatapasā pūtā madbhāvamāgatāḥ ||',
     translation: {
       en: 'Free from attachment, fear, and anger, absorbed in Me, taking refuge in Me, and purified by the austerity of knowledge, many have attained My state of being.',
       bn: 'আসক্তি, ভয় ও ক্রোধ থেকে মুক্ত, আমাতে তন্ময়, আমার শরণাগত এবং জ্ঞানরূপ তপস্যায় পবিত্র হয়ে বহু সাধক আমার স্বরূপভাব (মদ্ভাব) লাভ করেছেন।',
@@ -7943,7 +7943,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 11,
     sanskrit: 'ये यथा मां प्रपद्यन्ते तांस्तथैव भजाम्यहम् । मम वर्त्मानुवर्तन्ते मनुष्याः पार्थ सर्वशः ॥',
-    transliteration: 'ye yathā māṃ prapadyante tāṃstathaiva bhajāmyaham । mama vartmānuvartante manuṣyāḥ pārtha sarvaśaḥ ॥',
+    transliteration: 'ye yathā māṃ prapadyante tāṃstathaiva bhajāmyaham | mama vartmānuvartante manuṣyāḥ pārtha sarvaśaḥ ||',
     translation: {
       en: 'In whatever way people approach Me, in that very same way I reciprocate with them; O Partha, all human beings follow My path in every respect.',
       bn: 'হে পার্থ, যে আমাকে যেভাবে শরণ (আশ্রয়) গ্রহণ করে, আমিও তাকে ঠিক সেইভাবেই অনুগ্রহ করি; সকল মানুষই সর্বপ্রকারে আমারই পথ অনুসরণ করে।',
@@ -7989,7 +7989,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 12,
     sanskrit: 'काङ्क्षन्तः कर्मणां सिद्धिं यजन्त इह देवताः । क्षिप्रं हि मानुषे लोके सिद्धिर्भवति कर्मजा ॥',
-    transliteration: 'kāṅkṣantaḥ karmaṇāṃ siddhiṃ yajanta iha devatāḥ । kṣipraṃ hi mānuṣe loke siddhirbhavati karmajā ॥',
+    transliteration: 'kāṅkṣantaḥ karmaṇāṃ siddhiṃ yajanta iha devatāḥ | kṣipraṃ hi mānuṣe loke siddhirbhavati karmajā ||',
     translation: {
       en: 'Longing for success in actions, people here worship the celestial powers; for in this human world, success born of action arrives quickly.',
       bn: 'এই জগতে কর্মের ফলসিদ্ধি কামনা করে মানুষ দেবতাদের উপাসনা করে; কারণ মনুষ্যলোকে কর্মজনিত সাফল্য দ্রুতই লাভ হয়।',
@@ -8035,7 +8035,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 13,
     sanskrit: 'चातुर्वर्ण्यं मया सृष्टं गुणकर्मविभागशः । तस्य कर्तारमपि मां विद्ध्यकर्तारमव्ययम् ॥',
-    transliteration: 'cāturvarṇyaṃ mayā sṛṣṭaṃ guṇakarmavibhāgaśaḥ । tasya kartāramapi māṃ viddhyakartāramavyayam ॥',
+    transliteration: 'cāturvarṇyaṃ mayā sṛṣṭaṃ guṇakarmavibhāgaśaḥ | tasya kartāramapi māṃ viddhyakartāramavyayam ||',
     translation: {
       en: 'The fourfold order of society was created by Me according to the differentiation of natural qualities (guna) and action (karma). Though I am its author, know Me to be the non-doer and changeless.',
       bn: 'গুণ ও কর্মের বিভাগ অনুসারে চারটি বর্ণ (চাতুর্বর্ণ্য) আমার দ্বারাই সৃষ্ট হয়েছে। আমি তার কর্তা হলেও আমাকে অকর্তা ও অব্যয় (অপরিবর্তনীয়) বলে জানো।',
@@ -8081,7 +8081,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 14,
     sanskrit: 'न मां कर्माणि लिम्पन्ति न मे कर्मफले स्पृहा । इति मां योऽभिजानाति कर्मभिर्न स बध्यते ॥',
-    transliteration: 'na māṃ karmāṇi limpanti na me karmaphale spṛhā । iti māṃ yo\'bhijānāti karmabhirna sa badhyate ॥',
+    transliteration: 'na māṃ karmāṇi limpanti na me karmaphale spṛhā | iti māṃ yo\'bhijānāti karmabhirna sa badhyate ||',
     translation: {
       en: 'Actions do not taint Me, nor do I have any craving for the fruits of action. One who knows Me in this way is not bound by actions.',
       bn: 'কর্মসমূহ আমাকে লিপ্ত করে না, এবং কর্মফলেও আমার কোনো স্পৃহা নেই। যিনি আমাকে এইভাবে জানেন, তিনিও কর্মের দ্বারা আবদ্ধ হন না।',
@@ -8127,7 +8127,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 15,
     sanskrit: 'एवं ज्ञात्वा कृतं कर्म पूर्वैरपि मुमुक्षुभिः । कुरु कर्मैव तस्मात्त्वं पूर्वैः पूर्वतरं कृतम् ॥',
-    transliteration: 'evaṃ jñātvā kṛtaṃ karma pūrvairapi mumukṣubhiḥ । kuru karmaiva tasmāttvaṃ pūrvaiḥ pūrvataraṃ kṛtam ॥',
+    transliteration: 'evaṃ jñātvā kṛtaṃ karma pūrvairapi mumukṣubhiḥ | kuru karmaiva tasmāttvaṃ pūrvaiḥ pūrvataraṃ kṛtam ||',
     translation: {
       en: 'Knowing thus, actions were performed even by the ancient seekers of liberation. Therefore, you too should perform action, just as the ancients did in times of old.',
       bn: 'এইভাবে জেনেই প্রাচীনকালের মুমুক্ষুগণও (মুক্তিকামীরাও) কর্ম করেছিলেন। অতএব, তুমিও পূর্বপুরুষদের দ্বারা চিরকাল অনুষ্ঠিত সেই কর্মই করো।',
@@ -8173,7 +8173,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 16,
     sanskrit: 'किं कर्म किमकर्मेति कवयोऽप्यत्र मोहिताः । तत्ते कर्म प्रवक्ष्यामि यज्ज्ञात्वा मोक्ष्यसेऽशुभात् ॥',
-    transliteration: 'kiṃ karma kimakarmeti kavayo\'pyatra mohitāḥ । tatte karma pravakṣyāmi yajjñātvā mokṣyase\'śubhāt ॥',
+    transliteration: 'kiṃ karma kimakarmeti kavayo\'pyatra mohitāḥ | tatte karma pravakṣyāmi yajjñātvā mokṣyase\'śubhāt ||',
     translation: {
       en: 'What is action and what is inaction? Even the wise are confused about this. Therefore I shall declare to you that action, knowing which you shall be liberated from evil (bondage).',
       bn: 'কর্ম কী এবং অকর্ম কী—এই বিষয়ে জ্ঞানী ব্যক্তিরাও মোহিত (বিভ্রান্ত) হন। অতএব, আমি তোমাকে সেই কর্মতত্ত্ব বলব, যা জেনে তুমি অশুভ (সংসারবন্ধন) থেকে মুক্ত হবে।',
@@ -8219,7 +8219,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 17,
     sanskrit: 'कर्मणो ह्यपि बोद्धव्यं बोद्धव्यं च विकर्मणः । अकर्मणश्च बोद्धव्यं गहना कर्मणो गतिः ॥',
-    transliteration: 'karmaṇo hyapi boddhavyaṃ boddhavyaṃ ca vikarmaṇaḥ । akarmaṇaśca boddhavyaṃ gahanā karmaṇo gatiḥ ॥',
+    transliteration: 'karmaṇo hyapi boddhavyaṃ boddhavyaṃ ca vikarmaṇaḥ | akarmaṇaśca boddhavyaṃ gahanā karmaṇo gatiḥ ||',
     translation: {
       en: 'Indeed, one must understand the true nature of action (karma), of forbidden/wrong action (vikarma), and also of inaction (akarma). Deep and inscrutable is the course of action.',
       bn: 'কর্মের তত্ত্ব জানা উচিত, বিকর্মের (নিষিদ্ধ কর্মের) তত্ত্বও জানা উচিত, এবং অকর্মের তত্ত্বও জানা উচিত; কারণ কর্মের গতি অত্যন্ত গহন (দুর্জ্ঞেয়)।',
@@ -8311,7 +8311,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 19,
     sanskrit: 'यस्य सर्वे समारम्भाः कामसङ्कल्पवर्जिताः । ज्ञानाग्निदग्धकर्माणं तमाहुः पण्डितं बुधाः ॥',
-    transliteration: 'yasya sarve samārambhāḥ kāmasaṅkalpavarjitāḥ । jñānāgnidagdhakarmāṇaṃ tamāhuḥ paṇḍitaṃ budhāḥ ॥',
+    transliteration: 'yasya sarve samārambhāḥ kāmasaṅkalpavarjitāḥ | jñānāgnidagdhakarmāṇaṃ tamāhuḥ paṇḍitaṃ budhāḥ ||',
     translation: {
       en: 'He whose undertakings are all free from selfish desire and anxious planning, and whose actions are burnt up by the fire of knowledge—him the wise call a true sage (pandita).',
       bn: 'যাঁর সমস্ত কর্মের আরম্ভ কামনা ও সংকল্প থেকে বর্জিত এবং যাঁর কর্মসমূহ জ্ঞানরূপ অগ্নিতে দগ্ধ হয়েছে, জ্ঞানী ব্যক্তিরা তাঁকেই পণ্ডিত বলেন।',
@@ -8357,7 +8357,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 20,
     sanskrit: 'त्यक्त्वा कर्मफलासङ्गं नित्यतृप्तो निराश्रयः । कर्मण्यभिप्रवृत्तोऽपि नैव किञ्चित्करोति सः ॥',
-    transliteration: 'tyaktvā karmaphalāsaṅgaṃ nityatṛpto nirāśrayaḥ । karmaṇyabhipravṛtto\'pi naiva kiñcitkaroti saḥ ॥',
+    transliteration: 'tyaktvā karmaphalāsaṅgaṃ nityatṛpto nirāśrayaḥ | karmaṇyabhipravṛtto\'pi naiva kiñcitkaroti saḥ ||',
     translation: {
       en: 'Having abandoned attachment to the fruits of action, ever content and dependent on nothing, he does not really do anything even while actively engaged in action.',
       bn: 'কর্মফলের প্রতি আসক্তি ত্যাগ করে যিনি নিত্যতৃপ্ত ও নিরাশ্রয় (কোনো কিছুর ওপর নির্ভরশীল নন), তিনি কর্মে সম্পূর্ণ প্রবৃত্ত থেকেও প্রকৃতপক্ষে কিছুই করেন না।',
@@ -8403,7 +8403,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 21,
     sanskrit: 'निराशीर्यतचित्तात्मा त्यक्तसर्वपरिग्रहः । शारीरं केवलं कर्म कुर्वन्नाप्नोति किल्बिषम् ॥',
-    transliteration: 'nirāśīryatacittātmā tyaktasarvaparigrahaḥ । śārīraṃ kevalaṃ karma kurvannāpnoti kilbiṣam ॥',
+    transliteration: 'nirāśīryatacittātmā tyaktasarvaparigrahaḥ | śārīraṃ kevalaṃ karma kurvannāpnoti kilbiṣam ||',
     translation: {
       en: 'Free from craving, with mind and self restrained, having given up all covetous hoarding, and performing action merely for the body\'s upkeep, he incurs no sin (taint).',
       bn: 'আকাঙ্ক্ষামুক্ত, চিত্ত ও শরীর সংযত, সমস্ত পরিগ্রহ (সঞ্চয়াসক্তি) ত্যাগ করে কেবল শরীররক্ষার্থে কর্ম করতে করতে সাধক কোনো পাপ (কলুষ) লাভ করেন না।',
@@ -8449,7 +8449,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 22,
     sanskrit: 'यदृच्छालाभसन्तुष्टो द्वन्द्वातीतो विमत्सरः । समः सिद्धावसिद्धौ च कृत्वापि न निबध्यते ॥',
-    transliteration: 'yadṛcchālābhasantuṣṭo dvandvātīto vimatsaraḥ । samaḥ siddhāvasiddhau ca kṛtvāpi na nibadhyate ॥',
+    transliteration: 'yadṛcchālābhasantuṣṭo dvandvātīto vimatsaraḥ | samaḥ siddhāvasiddhau ca kṛtvāpi na nibadhyate ||',
     translation: {
       en: 'Content with whatever comes unasked, rising above the pairs of opposites, free from envy, and even-minded in success and failure—though acting, he is not bound.',
       bn: 'যা আপনাআপনি লাভ হয় তাতেই সন্তুষ্ট, দ্বন্দ্বের অতীত, মাৎসর্য (ঈর্ষা) থেকে মুক্ত এবং সিদ্ধি ও অসিদ্ধিতে সমভাবাপন্ন ব্যক্তি কর্ম করেও আবদ্ধ হন না।',
@@ -8495,7 +8495,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 23,
     sanskrit: 'गतसङ्गस्य मुक्तस्य ज्ञानावस्थितचेतसः । यज्ञायाचरतः कर्म समग्रं प्रविलीयते ॥',
-    transliteration: 'gatasaṅgasya muktasya jñānāvasthitacetasaḥ । yajñāyācarataḥ karma samagraṃ pravilīyate ॥',
+    transliteration: 'gatasaṅgasya muktasya jñānāvasthitacetasaḥ | yajñāyācarataḥ karma samagraṃ pravilīyate ||',
     translation: {
       en: 'For one who is free from attachment, liberated, with a mind firmly established in knowledge, and who performs action purely as sacrifice (yajna), all karma dissolves completely.',
       bn: 'যিনি আসক্তিমুক্ত, মুক্তস্বভাব, যাঁর চিত্ত জ্ঞানে প্রতিষ্ঠিত এবং যিনি কেবল যজ্ঞের জন্যই কর্ম করেন, তাঁর সমস্ত কর্ম সম্পূর্ণরূপে বিলীন হয়ে যায়।',
@@ -8541,7 +8541,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 24,
     sanskrit: 'ब्रह्मार्पणं ब्रह्म हविर्ब्रह्माग्नौ ब्रह्मणा हुतम् । ब्रह्मैव तेन गन्तव्यं ब्रह्मकर्मसमाधिना ॥',
-    transliteration: 'brahmārpaṇaṃ brahma havirbrahmāgnau brahmaṇā hutam । brahmaiva tena gantavyaṃ brahmakarmasamādhinā ॥',
+    transliteration: 'brahmārpaṇaṃ brahma havirbrahmāgnau brahmaṇā hutam | brahmaiva tena gantavyaṃ brahmakarmasamādhinā ||',
     translation: {
       en: 'The offering (ladle/act) is Brahman, the oblation is Brahman, offered by Brahman into the fire of Brahman. Brahman alone shall be reached by one who is absorbed in seeing Brahman in all action.',
       bn: 'অর্পণ (হবনের সাধন) ব্রহ্ম, হবিও ব্রহ্ম, ব্রহ্মরূপ অগ্নিতে ব্রহ্মরূপ কর্তার দ্বারা তা আহুত হয়েছে। ব্রহ্মকর্মে সমাহিত সাধকের গন্তব্যও ব্রহ্মই।',
@@ -8587,7 +8587,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 25,
     sanskrit: 'दैवमेवापरे यज्ञं योगिनः पर्युपासते । ब्रह्माग्नावपरे यज्ञं यज्ञेनैवोपजुह्वति ॥',
-    transliteration: 'daivamevāpare yajñaṃ yoginaḥ paryupāsate । brahmāgnāvapare yajñaṃ yajñenaivopajuhvati ॥',
+    transliteration: 'daivamevāpare yajñaṃ yoginaḥ paryupāsate | brahmāgnāvapare yajñaṃ yajñenaivopajuhvati ||',
     translation: {
       en: 'Some yogis perform sacrifice to the celestial powers alone; while others offer the self itself as a sacrifice in the fire of Brahman through the sacrifice of knowledge.',
       bn: 'কোনো কোনো যোগী কেবল দেবতাদের উদ্দেশ্যে যজ্ঞ (দৈবযজ্ঞ) করেন; আবার অন্যেরা ব্রহ্মরূপ অগ্নিতে যজ্ঞের দ্বারাই (আত্মজ্ঞানরূপ যজ্ঞে) আত্মাকে আহুতি দেন।',
@@ -8633,7 +8633,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 26,
     sanskrit: 'श्रोत्रादीनीन्द्रियाण्यन्ये संयमाग्निषु जुह्वति । शब्दादीन्विषयानन्य इन्द्रियाग्निषु जुह्वति ॥',
-    transliteration: 'śrotrādīnīndriyāṇyanye saṃyamāgniṣu juhvati । śabdādīnviṣayānanya indriyāgniṣu juhvati ॥',
+    transliteration: 'śrotrādīnīndriyāṇyanye saṃyamāgniṣu juhvati | śabdādīnviṣayānanya indriyāgniṣu juhvati ||',
     translation: {
       en: 'Others offer the senses—such as hearing and the rest—into the fires of self-control; while still others offer sense-objects—such as sound and the rest—into the fires of the senses.',
       bn: 'অন্যেরা শ্রোত্রাদি (কান ইত্যাদি) সমস্ত ইন্দ্রিয়কে সংযমরূপ অগ্নিতে আহুতি দেন; আবার অন্যেরা শব্দাদি বিষয়সমূহকে ইন্দ্রিয়রূপ অগ্নিতে আহুতি দেন।',
@@ -8679,7 +8679,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 27,
     sanskrit: 'सर्वाणीन्द्रियकर्माणि प्राणकर्माणि चापरे । आत्मसंयमयोगाग्नौ जुह्वति ज्ञानदीपिते ॥',
-    transliteration: 'sarvāṇīndriyakarmāṇi prāṇakarmāṇi cāpare । ātmasaṃyamayogāgnau juhvati jñānadīpite ॥',
+    transliteration: 'sarvāṇīndriyakarmāṇi prāṇakarmāṇi cāpare | ātmasaṃyamayogāgnau juhvati jñānadīpite ||',
     translation: {
       en: 'Others offer all functions of the senses and the activities of the vital force (prana) into the fire of the yoga of self-control, kindled by knowledge.',
       bn: 'অন্যেরা ইন্দ্রিয়ের সমস্ত ক্রিয়া ও প্রাণের সমস্ত ক্রিয়াকে জ্ঞানদ্বারা প্রজ্বলিত আত্মসংযমযোগরূপ অগ্নিতে আহুতি দেন।',
@@ -8725,7 +8725,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 28,
     sanskrit: 'द्रव्ययज्ञास्तपोयज्ञा योगयज्ञास्तथापरे । स्वाध्यायज्ञानयज्ञाश्च यतयः संशितव्रताः ॥',
-    transliteration: 'dravyayajñāstapoyajñā yogayajñāstathāpare । svādhyāyajñānayajñāśca yatayaḥ saṃśitavratāḥ ॥',
+    transliteration: 'dravyayajñāstapoyajñā yogayajñāstathāpare | svādhyāyajñānayajñāśca yatayaḥ saṃśitavratāḥ ||',
     translation: {
       en: 'Others offer wealth (dravya), austerity (tapas), and yoga as sacrifice; while still others—ascetics of strict vows—offer sacred study (svadhyaya) and knowledge as sacrifice.',
       bn: 'অন্যেরা দ্রব্যযজ্ঞ, তপোযজ্ঞ ও যোগযজ্ঞ করেন; আবার কঠোর ব্রতনিষ্ঠ সংযমী সাধকেরা স্বাধ্যায় ও জ্ঞানযজ্ঞের অনুশীলন করেন।',
@@ -8771,7 +8771,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 29,
     sanskrit: 'अपाने जुह्वति प्राणं प्राणेऽपानं तथापरे । प्राणापानगती रुद्ध्वा प्राणायामपरायणाः ॥',
-    transliteration: 'apāne juhvati prāṇaṃ prāṇe\'pānaṃ tathāpare । prāṇāpānagatī ruddhvā prāṇāyāmaparāyaṇāḥ ॥',
+    transliteration: 'apāne juhvati prāṇaṃ prāṇe\'pānaṃ tathāpare | prāṇāpānagatī ruddhvā prāṇāyāmaparāyaṇāḥ ||',
     translation: {
       en: 'Others, devoted to breath-control (pranayama), restrain the courses of the incoming breath (prana) and outgoing breath (apana)—offering prana into apana, and apana into prana.',
       bn: 'অন্যেরা প্রাণায়ামপরায়ণ হয়ে প্রাণ ও অপানের গতি রোধ করে অপানবায়ুতে প্রাণবায়ু এবং প্রাণবায়ুতে অপানবায়ু আহুতি দেন।',
@@ -8817,7 +8817,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 30,
     sanskrit: 'अपरे नियताहाराः प्राणान्प्राणेषु जुह्वति । सर्वेऽप्येते यज्ञविदो यज्ञक्षपितकल्मषाः ॥',
-    transliteration: 'apare niyatāhārāḥ prāṇānprāṇeṣu juhvati । sarve\'pyete yajñavido yajñakṣapitakalmaṣāḥ ॥',
+    transliteration: 'apare niyatāhārāḥ prāṇānprāṇeṣu juhvati | sarve\'pyete yajñavido yajñakṣapitakalmaṣāḥ ||',
     translation: {
       en: 'Others, regulating their diet, offer the vital forces into the vital forces. All of these are knowers of sacrifice, whose impurities have been destroyed by sacrifice.',
       bn: 'অন্যেরা নিয়তাহারী (পরিমিত আহারকারী) হয়ে প্রাণগুলোকে প্রাণের মধ্যেই আহুতি দেন। এঁরা সকলেই যজ্ঞতত্ত্ববিদ্ এবং যজ্ঞের দ্বারা যাঁদের কলুষ (পাপ) ক্ষয়প্রাপ্ত হয়েছে।',
@@ -8863,7 +8863,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 31,
     sanskrit: 'यज्ञशिष्टामृतभुजो यान्ति ब्रह्म सनातनम् । नायं लोकोऽस्त्ययज्ञस्य कुतोऽन्यः कुरुसत्तम ॥',
-    transliteration: 'yajñaśiṣṭāmṛtabhujo yānti brahma sanātanam । nāyaṃ loko\'styayajñasya kuto\'nyaḥ kurusattama ॥',
+    transliteration: 'yajñaśiṣṭāmṛtabhujo yānti brahma sanātanam | nāyaṃ loko\'styayajñasya kuto\'nyaḥ kurusattama ||',
     translation: {
       en: 'Those who partake of the nectar left over from sacrifice attain the eternal Brahman. O best of the Kurus, not even this world belongs to one who does not sacrifice—how then the next?',
       bn: 'হে কুরুসত্তম, যজ্ঞের অবশিষ্ট অমৃত যিনি আস্বাদন করেন তিনি সনাতন ব্রহ্মকে লাভ করেন। যিনি যজ্ঞ (আত্মোৎসর্গ) করেন না, তাঁর এই লোকও সুখময় হয় না—তবে পরলোক কীভাবে হবে?',
@@ -8909,7 +8909,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 32,
     sanskrit: 'एवं बहुविधा यज्ञा वितता ब्रह्मणो मुखे । कर्मजान्विद्धि तान्सर्वानेवं ज्ञात्वा विमोक्ष्यसे ॥',
-    transliteration: 'evaṃ bahuvidhā yajñā vitatā brahmaṇo mukhe । karmajānviddhi tānsarvānevaṃ jñātvā vimokṣyase ॥',
+    transliteration: 'evaṃ bahuvidhā yajñā vitatā brahmaṇo mukhe | karmajānviddhi tānsarvānevaṃ jñātvā vimokṣyase ||',
     translation: {
       en: 'Thus manifold sacrifices lie spread out in the mouth (teachings) of the Vedas. Know them all to be born of action. Knowing this, you shall be liberated.',
       bn: 'এইভাবে বহুবিধ যজ্ঞ বেদবাণীতে (ব্রহ্মের মুখে) বিস্তারিতভাবে বর্ণিত আছে। সেগুলোর সবকটিকেই কর্ম থেকে উৎপন্ন বলে জানো; এইভাবে জানলেই তুমি মুক্ত হবে।',
@@ -8955,7 +8955,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 33,
     sanskrit: 'श्रेयान्द्रव्यमयाद्यज्ञाज्ज्ञानयज्ञः परन्तप । सर्वं कर्माखिलं पार्थ ज्ञाने परिसमाप्यते ॥',
-    transliteration: 'śreyāndravyamayādyajñājjñānayajñaḥ parantapa । sarvaṃ karmākhilaṃ pārtha jñāne parisamāpyate ॥',
+    transliteration: 'śreyāndravyamayādyajñājjñānayajñaḥ parantapa | sarvaṃ karmākhilaṃ pārtha jñāne parisamāpyate ||',
     translation: {
       en: 'Superior to the sacrifice of material objects is the sacrifice of knowledge, O scorcher of foes. All action in its entirety, O Partha, culminates in knowledge.',
       bn: 'হে পরন্তপ, দ্রব্যময় যজ্ঞের চেয়ে জ্ঞানযজ্ঞ শ্রেষ্ঠ। হে পার্থ, সকল কর্ম সমগ্রভাবে জ্ঞানেই পরিসমাপ্ত (পূর্ণতা প্রাপ্ত) হয়।',
@@ -9047,7 +9047,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 35,
     sanskrit: 'यज्ज्ञात्वा न पुनर्मोहमेवं यास्यसि पाण्डव । येन भूतान्यशेषेण द्रक्ष्यस्यात्मन्यथो मयि ॥',
-    transliteration: 'yajjñātvā na punarmohamevaṃ yāsyasi pāṇḍava । yena bhūtānyaśeṣeṇa drakṣyasyātmanyatho mayi ॥',
+    transliteration: 'yajjñātvā na punarmohamevaṃ yāsyasi pāṇḍava | yena bhūtānyaśeṣeṇa drakṣyasyātmanyatho mayi ||',
     translation: {
       en: 'Knowing which, O Pandava, you will not fall into such delusion again; and through which you will see all beings without exception in the Self, and also in Me.',
       bn: 'হে পাণ্ডব, যা জানলে তুমি আর পুনরায় এইরূপ মোহে পতিত হবে না; এবং যার দ্বারা তুমি সকল প্রাণীকে নিঃশেষে (সম্পূর্ণভাবে) আত্মাতে এবং আমার মধ্যেই দর্শন করবে।',
@@ -9093,7 +9093,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 36,
     sanskrit: 'अपि चेदसि पापेभ्यः सर्वेभ्यः पापकृत्तमः । सर्वं ज्ञानप्लवेनैव वृजिनं सन्तरिष्यसि ॥',
-    transliteration: 'api cedasi pāpebhyaḥ sarvebhyaḥ pāpakṛttamaḥ । sarvaṃ jñānaplavenaiva vṛjinaṃ santariṣyasi ॥',
+    transliteration: 'api cedasi pāpebhyaḥ sarvebhyaḥ pāpakṛttamaḥ | sarvaṃ jñānaplavenaiva vṛjinaṃ santariṣyasi ||',
     translation: {
       en: 'Even if you were the most sinful of all sinners, you would indeed cross over all wickedness solely by the raft of knowledge.',
       bn: 'তুমি যদি সকল পাপীর চেয়েও অধিক পাপকারী হও, তবুও কেবল জ্ঞানরূপ নৌকার দ্বারাই তুমি সম্পূর্ণ পাপসমুদ্র নিঃসন্দেহে উত্তীর্ণ হয়ে যাবে।',
@@ -9139,7 +9139,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 37,
     sanskrit: 'यथैधांसि समिद्धोऽग्निर्भस्मसात्कुरुतेऽर्जुन । ज्ञानाग्निः सर्वकर्माणि भस्मसात्कुरुते तथा ॥',
-    transliteration: 'yathaidhāṃsi samiddho\'gnirbhasmasātkurute\'rjuna । jñānāgniḥ sarvakarmāṇi bhasmasātkurute tathā ॥',
+    transliteration: 'yathaidhāṃsi samiddho\'gnirbhasmasātkurute\'rjuna | jñānāgniḥ sarvakarmāṇi bhasmasātkurute tathā ||',
     translation: {
       en: 'As a blazing fire reduces fuel to ashes, O Arjuna, so does the fire of knowledge reduce all actions to ashes.',
       bn: 'হে অর্জুন, যেমন প্রজ্বলিত অগ্নি ইন্ধনকে (কাঠকে) ভস্মসাৎ করে, ঠিক তেমনই জ্ঞানরূপ অগ্নি সমস্ত কর্মকে ভস্মসাৎ করে দেয়।',
@@ -9277,7 +9277,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 40,
     sanskrit: 'अज्ञश्चाश्रद्दधानश्च संशयात्मा विनश्यति । नायं लोकोऽस्ति न परो न सुखं संशयात्मनः ॥',
-    transliteration: 'ajñaścāśraddadhānaśca saṃśayātmā vinaśyati । nāyaṃ loko\'sti na paro na sukhaṃ saṃśayātmanaḥ ॥',
+    transliteration: 'ajñaścāśraddadhānaśca saṃśayātmā vinaśyati | nāyaṃ loko\'sti na paro na sukhaṃ saṃśayātmanaḥ ||',
     translation: {
       en: 'The ignorant, the faithless, and the doubting self perishes. For the doubting self, there is neither this world, nor the next, nor happiness.',
       bn: 'অজ্ঞ, শ্রদ্ধাহীন এবং সংশয়াত্মা ব্যক্তি বিনষ্ট হয়। সংশয়াত্মা ব্যক্তির জন্য না এই লোক আছে, না পরলোক, না কোনো সুখ।',
@@ -9323,7 +9323,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 41,
     sanskrit: 'योगसंन्यस्तकर्माणं ज्ञानसञ्छिन्नसंशयम् । आत्मवन्तं न कर्माणि निबध्नन्ति धनञ्जय ॥',
-    transliteration: 'yogasaṃnyastakarmāṇaṃ jñānasañchinnasaṃśayam । ātmavantaṃ na karmāṇi nibadhnanti dhanañjaya ॥',
+    transliteration: 'yogasaṃnyastakarmāṇaṃ jñānasañchinnasaṃśayam | ātmavantaṃ na karmāṇi nibadhnanti dhanañjaya ||',
     translation: {
       en: 'O Dhananjaya, actions do not bind one who has renounced actions through yoga, whose doubts have been severed by knowledge, and who is self-possessed (poised in the Self).',
       bn: 'হে ধনঞ্জয়, যিনি যোগের দ্বারা কর্মসমূহকে ত্যাগ (ফল-আসক্তিমুক্ত) করেছেন, জ্ঞানের দ্বারা যাঁর সংশয় ছিন্ন হয়েছে এবং যিনি আত্মবান (আত্মায় সমাহিত), কর্মসমূহ তাঁকে আবদ্ধ করে না।',
@@ -9369,7 +9369,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 4,
     verse: 42,
     sanskrit: 'तस्मादज्ञानसम्भूतं हृत्स्थं ज्ञानासिनात्मनः । छित्त्वैनं संशयं योगमातिष्ठोत्तिष्ठ भारत ॥',
-    transliteration: 'tasmādajñānasambhūtaṃ hṛtsthaṃ jñānāsinātmanaḥ । chittvainaṃ saṃśayaṃ yogamātiṣṭhottiṣṭha bhārata ॥',
+    transliteration: 'tasmādajñānasambhūtaṃ hṛtsthaṃ jñānāsinātmanaḥ | chittvainaṃ saṃśayaṃ yogamātiṣṭhottiṣṭha bhārata ||',
     translation: {
       en: 'Therefore, cutting asunder with the sword of knowledge this doubt residing in your heart, born of ignorance, take refuge in yoga and arise, O Bharata!',
       bn: 'অতএব, হে ভারত, হৃদয়ে অবস্থিত অজ্ঞানসম্ভূত এই সংশয়টিকে জ্ঞানরূপ খড়্গের দ্বারা ছিন্ন করে যোগে (সমতায়) আশ্রয় নাও এবং ওঠো (প্রস্তুত হও)!',
@@ -10749,7 +10749,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 1,
     sanskrit: 'श्रीभगवानुवाच । अनाश्रितः कर्मफलं कार्यं कर्म करोति यः । स संन्यासी च योगी च न निरग्निर्न चाक्रियः ॥',
-    transliteration: 'śrībhagavānuvāca । anāśritaḥ karmaphalaṃ kāryaṃ karma karoti yaḥ । sa saṃnyāsī ca yogī ca na niragnirna cākriyaḥ',
+    transliteration: 'śrībhagavānuvāca | anāśritaḥ karmaphalaṃ kāryaṃ karma karoti yaḥ | sa saṃnyāsī ca yogī ca na niragnirna cākriyaḥ ||',
     translation: {
       en: 'The Blessed Lord said: He who performs his bounden duty without depending on the fruits of action is both a sannyasin and a yogi—not merely one who gives up the sacred fire or abstains from outward action.',
       bn: 'শ্রীভগবান বললেন— যিনি কর্মফলের উপর নির্ভর না করে কর্তব্যকর্ম করেন, তিনিই সন্ন্যাসী এবং তিনিই যোগী; যিনি কেবল অগ্নি ও বাহ্য ক্রিয়া ত্যাগ করেছেন, তিনি নন।',
@@ -10795,7 +10795,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 2,
     sanskrit: 'यं संन्यासमिति प्राहुर्योगं तं विद्धि पाण्डव । न ह्यसंन्यस्तसङ्कल्पो योगी भवति कश्चन ॥',
-    transliteration: 'yaṃ saṃnyāsamiti prāhuryogaṃ taṃ viddhi pāṇḍava । na hyasaṃnyastasaṅkalpo yogī bhavati kaścana',
+    transliteration: 'yaṃ saṃnyāsamiti prāhuryogaṃ taṃ viddhi pāṇḍava | na hyasaṃnyastasaṅkalpo yogī bhavati kaścana ||',
     translation: {
       en: 'O Pandava, know that what they call renunciation is the same as yoga; for no one ever becomes a yogi without renouncing selfish thoughts and intentions (sankalpa).',
       bn: 'হে পাণ্ডব, যাঁকে লোকে সন্ন্যাস বলে জানে, তাকেই তুমি যোগ বলে জানো; কারণ সংকল্পসমূহ ত্যাগ না করে কেউই যোগী হতে পারে না।',
@@ -10841,7 +10841,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 3,
     sanskrit: 'आरुरुक्षोर्मुनेर्योगं कर्म कारणमुच्यते । योगारूढस्य तस्यैव शमः कारणमुच्यते ॥',
-    transliteration: 'ārurukṣormuneryogaṃ karma kāraṇamucyate । yogārūḍhasya tasyaiva śamaḥ kāraṇamucyate',
+    transliteration: 'ārurukṣormuneryogaṃ karma kāraṇamucyate | yogārūḍhasya tasyaiva śamaḥ kāraṇamucyate ||',
     translation: {
       en: 'For the sage who wishes to ascend to yoga, action is said to be the means; for that same sage, once established in yoga, stillness (shama) is said to be the means.',
       bn: 'যে মুনি যোগে আরোহণ করতে ইচ্ছুক, তাঁর জন্য কর্মকেই সাধন বলা হয়; আর যোগারূঢ় হয়ে যাওয়ার পর সেই ব্যক্তির জন্যই শম (শান্তি)-কে সাধন বলা হয়।',
@@ -10887,7 +10887,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 4,
     sanskrit: 'यदा हि नेन्द्रियार्थेषु न कर्मस्वनुषज्जते । सर्वसङ्कल्पसंन्यासी योगारूढस्तदोच्यते ॥',
-    transliteration: 'yadā hi nendriyārtheṣu na karmasvanuṣajjate । sarvasaṅkalpasaṃnyāsī yogārūḍhastadocyate',
+    transliteration: 'yadā hi nendriyārtheṣu na karmasvanuṣajjate | sarvasaṅkalpasaṃnyāsī yogārūḍhastadocyate ||',
     translation: {
       en: 'When a person is no longer attached to sense-objects or to actions, and has renounced all selfish intentions (sankalpa), then he is said to be established in yoga (yogarudha).',
       bn: 'যখন একজন মানুষ আর ইন্দ্রিয়বিষয়ে কিংবা কর্মে আসক্ত হন না এবং সকল সংকল্প ত্যাগ করেন, তখনই তাঁকে যোগারূঢ় বলা হয়।',
@@ -11025,7 +11025,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 7,
     sanskrit: 'जितात्मनः प्रशान्तस्य परमात्मा समाहितः । शीतोष्णसुखदुःखेषु तथा मानापमानयोः ॥',
-    transliteration: 'jitātmanaḥ praśāntasya paramātmā samāhitaḥ । śītoṣṇasukhaduḥkheṣu tathā mānāpamānayoḥ',
+    transliteration: 'jitātmanaḥ praśāntasya paramātmā samāhitaḥ | śītoṣṇasukhaduḥkheṣu tathā mānāpamānayoḥ ||',
     translation: {
       en: 'The Supreme Self is firmly present for one who has conquered the self and attained deep peace—remaining steady amidst cold and heat, pleasure and pain, honor and dishonor.',
       bn: 'যিনি নিজেকে জয় করেছেন এবং পরম শান্ত হয়েছেন, সেই ব্যক্তির কাছে শীত ও উষ্ণতা, সুখ ও দুঃখ এবং মান ও অপমানেও পরমাত্মা সম্যকভাবে অবস্থিত।',
@@ -11071,7 +11071,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 8,
     sanskrit: 'ज्ञानविज्ञानतृप्तात्मा कूटस्थो विजितेन्द्रियः । युक्त इत्युच्यते योगी समलोष्टाश्मकाञ्चनः ॥',
-    transliteration: 'jñānavijñānatṛptātmā kūṭastho vijitendriyaḥ । yukta ityucyate yogī samaloṣṭāśmakāñcanaḥ',
+    transliteration: 'jñānavijñānatṛptātmā kūṭastho vijitendriyaḥ | yukta ityucyate yogī samaloṣṭāśmakāñcanaḥ ||',
     translation: {
       en: 'That yogi is called harmonized (yukta) whose inner self is fulfilled through knowledge and direct realization, who stands unshaken like an anvil, has mastered the senses, and looks equally upon a lump of earth, a stone, and gold.',
       bn: 'যাঁর অন্তঃকরণ জ্ঞান ও বিজ্ঞানে তৃপ্ত, যিনি কূটস্থ (অবিচল) ও জিতেন্দ্রিয় এবং যাঁর কাছে মাটির ঢেলা, পাথর ও সোনা সমান—সেই যোগীকেই যুক্ত (যোগারূঢ়) বলা হয়।',
@@ -11117,7 +11117,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 9,
     sanskrit: 'सुहृन्मित्रार्युदासीनमध्यस्थद्वेष्यबन्धुषु । साधुष्वपि च पापेषु समबुद्धिर्विशिष्यते ॥',
-    transliteration: 'suhṛnmitrāryudāsīnamadhyasthadveṣyabandhuṣu । sādhuṣvapi ca pāpeṣu samabuddhirviśiṣyate',
+    transliteration: 'suhṛnmitrāryudāsīnamadhyasthadveṣyabandhuṣu | sādhuṣvapi ca pāpeṣu samabuddhirviśiṣyate ||',
     translation: {
       en: 'He stands supreme who holds an equal mind toward a benefactor, a friend, an enemy, a neutral person, a mediator, the hateful, a relative, the virtuous, and even the sinful.',
       bn: 'যিনি সুহৃদ, মিত্র, শত্রু, উদাসীন, মধ্যস্থ, দ্বেষী ও আত্মীয়স্বজনের প্রতি এবং সাধু ও পাপীদের প্রতিও সমবুদ্ধিসম্পন্ন, তিনিই শ্রেষ্ঠ।',
@@ -11163,7 +11163,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 10,
     sanskrit: 'योगी युञ्जीत सततमात्मानं रहसि स्थितः । एकाकी यतचित्तात्मा निराशीरपरिग्रहः ॥',
-    transliteration: 'yogī yuñjīta satatamātmānaṃ rahasi sthitaḥ । ekākī yatacittātmā nirāśīraparigrahaḥ',
+    transliteration: 'yogī yuñjīta satatamātmānaṃ rahasi sthitaḥ | ekākī yatacittātmā nirāśīraparigrahaḥ ||',
     translation: {
       en: 'A yogi should constantly engage the mind in the Self, dwelling in a solitary place, alone, with mind and body controlled, free from craving, and free from possessiveness.',
       bn: 'যোগী যেন নির্জন স্থানে একাকী অবস্থান করে, মন ও দেহ সংযত রেখে, আশা ও পরিগ্রহ (সঞ্চয়-বাসনা) থেকে মুক্ত হয়ে সর্বদা মনকে আত্মায় যুক্ত করেন।',
@@ -11209,7 +11209,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 11,
     sanskrit: 'शुचौ देशे प्रतिष्ठाप्य स्थिरमासनमात्मनः । नात्युच्छ्रितं नातिनीचं चैलाजिनकुशोत्तरम् ॥',
-    transliteration: 'śucau deśe pratiṣṭhāpya sthiramāsanamātmanaḥ । nātyucchritaṃ nātinīcaṃ cailājinakuśottaram',
+    transliteration: 'śucau deśe pratiṣṭhāpya sthiramāsanamātmanaḥ | nātyucchritaṃ nātinīcaṃ cailājinakuśottaram ||',
     translation: {
       en: 'In a clean spot, having set up a firm seat of one\'s own—neither too high nor too low—covered with kusha grass, a deerskin, and cloth, one over the other;',
       bn: 'পবিত্র ও পরিচ্ছন্ন স্থানে নিজের একটি স্থির আসন প্রতিষ্ঠা করে—যা খুব উঁচুও নয়, খুব নিচুও নয়—এবং যার উপর ক্রমান্বয়ে কুশ, মৃগচর্ম ও বস্ত্র পাতা আছে;',
@@ -11255,7 +11255,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 12,
     sanskrit: 'तत्रैकाग्रं मनः कृत्वा यतचित्तेन्द्रियक्रियः । उपविश्यासने युञ्ज्याद्योगमात्मविशुद्धये ॥',
-    transliteration: 'tatraikāgraṃ manaḥ kṛtvā yatacittendriyakriyaḥ । upaviśyāsane yuñjyādyogamātmaviśuddhaye',
+    transliteration: 'tatraikāgraṃ manaḥ kṛtvā yatacittendriyakriyaḥ | upaviśyāsane yuñjyādyogamātmaviśuddhaye ||',
     translation: {
       en: 'Sitting on that seat, making the mind one-pointed and keeping the activities of the mind and senses under control, one should practice yoga for the purification of the inner self.',
       bn: 'সেই আসনে বসে মনকে একাগ্র করে এবং চিত্ত ও ইন্দ্রিয়সমূহের ক্রিয়া সংযত রেখে অন্তঃকরণ শুদ্ধির জন্য যোগের অনুশীলন করবে।',
@@ -11301,7 +11301,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 13,
     sanskrit: 'समं कायशिरोग्रीवं धारयन्नचलं स्थिरः । सम्प्रेक्ष्य नासिकाग्रं स्वं दिशश्चानवलोकयन् ॥',
-    transliteration: 'samaṃ kāyaśirogrīvaṃ dhārayannacalaṃ sthiraḥ । samprekṣya nāsikāgraṃ svaṃ diśaścānavalokayan',
+    transliteration: 'samaṃ kāyaśirogrīvaṃ dhārayannacalaṃ sthiraḥ | samprekṣya nāsikāgraṃ svaṃ diśaścānavalokayan ||',
     translation: {
       en: 'Holding the body, head, and neck erect and still, remaining steady, gazing quietly toward the tip of one\'s nose without looking around in different directions;',
       bn: 'দেহ, মস্তক ও গ্রীবাকে সমান ও অচল রেখে স্থির হয়ে, চারদিকে না তাকিয়ে নিজের নাসিকাগ্রে দৃষ্টি স্থাপন করে;',
@@ -11347,7 +11347,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 14,
     sanskrit: 'प्रशान्तात्मा विगतभीर्ब्रह्मचारिव्रते स्थितः । मनः संयम्य मच्चित्तो युक्त आसीत मत्परः ॥',
-    transliteration: 'praśāntātmā vigatabhīrbrahmacārivrate sthitaḥ । manaḥ saṃyamya maccitto yukta āsīta matparaḥ',
+    transliteration: 'praśāntātmā vigatabhīrbrahmacārivrate sthitaḥ | manaḥ saṃyamya maccitto yukta āsīta matparaḥ ||',
     translation: {
       en: 'With a tranquil mind, free from fear, firm in the vow of self-restraint (brahmacharya), controlling the mind and fixing the heart on Me, the yogi should sit absorbed, holding Me as the supreme goal.',
       bn: 'প্রশান্ত অন্তঃকরণে, ভয়মুক্ত হয়ে, ব্রহ্মচর্য ব্রতে স্থির থেকে, মনকে সংযত করে ও আমাতেই চিত্ত স্থাপন করে এবং আমাকেই পরম লক্ষ্য জেনে যোগী যেন সমাহিত হয়ে বসেন।',
@@ -11393,7 +11393,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 15,
     sanskrit: 'युञ्जन्नेवं सदात्मानं योगी नियतमानसः । शान्तिं निर्वाणपरमां मत्संस्थामधिगच्छति ॥',
-    transliteration: 'yuñjannevaṃ sadātmānaṃ yogī niyatamānasaḥ । śāntiṃ nirvāṇaparamāṃ matsaṃsthāmadhigacchati',
+    transliteration: 'yuñjannevaṃ sadātmānaṃ yogī niyatamānasaḥ | śāntiṃ nirvāṇaparamāṃ matsaṃsthāmadhigacchati ||',
     translation: {
       en: 'Constantly uniting the mind with the Self in this way, the yogi of disciplined mind attains the supreme peace that culminates in liberation (nirvana) and abides in Me.',
       bn: 'এইভাবে সর্বদা মনকে আত্মায় যুক্ত রেখে সংযতচিত্ত যোগী আমাতে অবস্থিত পরম নির্বাণ (মোক্ষ)-রূপ শান্তি লাভ করেন।',
@@ -11439,7 +11439,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 16,
     sanskrit: 'नात्यश्नतस्तु योगोऽस्ति न चैकान्तमनश्नतः । न चातिस्वप्नशीलस्य जाग्रतो नैव चार्जुन ॥',
-    transliteration: 'nātyaśnatastu yogo\'sti na caikāntamanaśnataḥ । na cātisvapnaśīlasya jāgrato naiva cārjuna',
+    transliteration: 'nātyaśnatastu yogo\'sti na caikāntamanaśnataḥ | na cātisvapnaśīlasya jāgrato naiva cārjuna ||',
     translation: {
       en: 'But, O Arjuna, yoga is not for one who eats too much, nor for one who does not eat at all; neither is it for one who habitually sleeps too much, nor for one who stays awake excessively.',
       bn: 'কিন্তু হে অর্জুন, যে ব্যক্তি অতিমাত্রায় ভোজন করে তার জন্য যোগ নয়, যে একেবারে ভোজন করে না তার জন্যও নয়; যে অতিমাত্রায় ঘুমায় তার জন্য নয়, আবার যে সব সময় জেগে থাকে তার জন্যও নয়।',
@@ -11531,7 +11531,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 18,
     sanskrit: 'यदा विनियतं चित्तमात्मन्येवावतिष्ठते । निःस्पृहः सर्वकामेभ्यो युक्त इत्युच्यते तदा ॥',
-    transliteration: 'yadā viniyataṃ cittamātmanyevāvatiṣṭhate । niḥspṛhaḥ sarvakāmebhyo yukta ityucyate tadā',
+    transliteration: 'yadā viniyataṃ cittamātmanyevāvatiṣṭhate | niḥspṛhaḥ sarvakāmebhyo yukta ityucyate tadā ||',
     translation: {
       en: 'When the thoroughly disciplined mind comes to rest in the Self alone, free from longing for all desirable objects, then one is said to be harmonized in yoga (yukta).',
       bn: 'যখন সুসংযত চিত্ত সমস্ত কাম্য বস্তুর প্রতি নিঃস্পৃহ হয়ে কেবল আত্মাতেই স্থিত হয়, তখন সেই ব্যক্তিকে যুক্ত (যোগারূঢ়) বলা হয়।',
@@ -11623,7 +11623,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 20,
     sanskrit: 'यत्रोपरमते चित्तं निरुद्धं योगसेवया । यत्र चैवात्मनात्मानं पश्यन्नात्मनि तुष्यति ॥',
-    transliteration: 'yatroparamate cittaṃ niruddhaṃ yogasevayā । yatra caivātmanātmānaṃ paśyannātmani tuṣyati',
+    transliteration: 'yatroparamate cittaṃ niruddhaṃ yogasevayā | yatra caivātmanātmānaṃ paśyannātmani tuṣyati ||',
     translation: {
       en: 'When the mind, restrained through the practice of yoga, attains quietude, and when seeing the Self by the self, one remains contented in the Self alone;',
       bn: 'যোগাভ্যাসের দ্বারা নিরুদ্ধ চিত্ত যে অবস্থায় উপশান্ত হয় এবং যেখানে নিজের দ্বারাই আত্মাকে দর্শন করে আত্মাতেই পরিতৃপ্ত থাকে;',
@@ -11669,7 +11669,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 21,
     sanskrit: 'सुखमात्यन्तिकं यत्तद् बुद्धिग्राह्यमतीन्द्रियम् । वेत्ति यत्र न चैवायं स्थितश्चलति तत्त्वतः ॥',
-    transliteration: 'sukhamātyantikaṃ yattad buddhigrāhyamatīndriyam । vetti yatra na caivāyaṃ sthitaścalati tattvataḥ',
+    transliteration: 'sukhamātyantikaṃ yattad buddhigrāhyamatīndriyam | vetti yatra na caivāyaṃ sthitaścalati tattvataḥ ||',
     translation: {
       en: 'When one experiences that boundless bliss which is beyond the senses and grasped only by the purified intellect, and established there, never swerves from Reality;',
       bn: 'যখন যোগী সেই আত্যন্তিক ও অতীন্দ্রিয় সুখ অনুভব করেন যা বিশুদ্ধ বুদ্ধির দ্বারা গ্রহণযোগ্য, এবং যাতে স্থিত হয়ে তিনি কখনোই তত্ত্ব থেকে বিচ্যুত হন না;',
@@ -11715,7 +11715,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 22,
     sanskrit: 'यं लब्ध्वा चापरं लाभं मन्यते नाधिकं ततः । यस्मिन्स्थितो न दुःखेन गुरुणापि विचाल्यते ॥',
-    transliteration: 'yaṃ labdhvā cāparaṃ lābhaṃ manyate nādhikaṃ tataḥ । yasminsthito na duḥkhena guruṇāpi vicālyate',
+    transliteration: 'yaṃ labdhvā cāparaṃ lābhaṃ manyate nādhikaṃ tataḥ | yasminsthito na duḥkhena guruṇāpi vicālyate ||',
     translation: {
       en: 'Obtaining which one considers no other gain to be greater, and established in which one is not shaken even by heavy sorrow;',
       bn: 'যা লাভ করে মানুষ তার চেয়ে বড় আর কোনো লাভকে মনে করে না, এবং যাতে স্থিত হলে গুরুতর দুঃখেও বিচলিত হয় না;',
@@ -11761,7 +11761,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 23,
     sanskrit: 'तं विद्याद् दुःखसंयोगवियोगं योगसंज्ञितम् । स निश्चयेन योक्तव्यो योगोऽनिर्विण्णचेतसा ॥',
-    transliteration: 'taṃ vidyād duḥkhasaṃyogaviyogaṃ yogasaṃjñitam । sa niścayena yoktavyo yogo\'nirviṇṇacetasā',
+    transliteration: 'taṃ vidyād duḥkhasaṃyogaviyogaṃ yogasaṃjñitam | sa niścayena yoktavyo yogo\'nirviṇṇacetasā ||',
     translation: {
       en: 'Know that severance from contact with sorrow to be what is called Yoga. That Yoga should be practiced with firm determination and an undiscouraged heart.',
       bn: 'দুঃখের সংযোগের সঙ্গে বিয়োগকেই ‘যোগ’ নামে জানতে হবে। সেই যোগ দৃঢ় নিশ্চয়ের সঙ্গে এবং অনুৎসাহী না হয়ে (অনির্বিণ্ণ চিত্তে) অনুশীলন করা উচিত।',
@@ -11807,7 +11807,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 24,
     sanskrit: 'सङ्कल्पप्रभवान्कामांस्त्यक्त्वा सर्वानशेषतः । मनसैवेन्द्रियग्रामं विनियम्य समन्ततः ॥',
-    transliteration: 'saṅkalpaprabhavānkāmāṃstyaktvā sarvānaśeṣataḥ । manasaivendriyagrāmaṃ viniyamya samantataḥ',
+    transliteration: 'saṅkalpaprabhavānkāmāṃstyaktvā sarvānaśeṣataḥ | manasaivendriyagrāmaṃ viniyamya samantataḥ ||',
     translation: {
       en: 'Abandoning completely all desires born of thought and imagination (sankalpa), and restraining the entire group of senses on all sides by the mind itself;',
       bn: 'সংকল্প থেকে উৎপন্ন সমস্ত কামনা সম্পূর্ণভাবে ত্যাগ করে এবং মনের দ্বারাই ইন্দ্রিয়সমূহকে চারদিক থেকে সুসংযত করে;',
@@ -11853,7 +11853,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 25,
     sanskrit: 'शनैः शनैरुपरमेद् बुद्ध्या धृतिगृहीतया । आत्मसंस्थं मनः कृत्वा न किञ्चिदपि चिन्तयेत् ॥',
-    transliteration: 'śanaiḥ śanairuparamed buddhyā dhṛtigṛhītayā । ātmasaṃsthaṃ manaḥ kṛtvā na kiñcidapi cintayet',
+    transliteration: 'śanaiḥ śanairuparamed buddhyā dhṛtigṛhītayā | ātmasaṃsthaṃ manaḥ kṛtvā na kiñcidapi cintayet ||',
     translation: {
       en: 'Little by little, let one attain quietude by means of an intellect held firmly in steadiness; having made the mind abide in the Self, let one think of nothing else whatsoever.',
       bn: 'ধৈর্যযুক্ত বুদ্ধির দ্বারা ধীরে ধীরে উপশান্ত হতে হবে; মনকে আত্মায় প্রতিষ্ঠিত করে তারপর আর কিছুই চিন্তা করবে না।',
@@ -11945,7 +11945,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 27,
     sanskrit: 'प्रशान्तमनसं ह्येनं योगिनं सुखमुत्तमम् । उपैति शान्तरजसं ब्रह्मभूतमकल्मषम् ॥',
-    transliteration: 'praśāntamanasaṃ hyenaṃ yoginaṃ sukhamuttamam । upaiti śāntarajasaṃ brahmabhūtamakalmaṣam',
+    transliteration: 'praśāntamanasaṃ hyenaṃ yoginaṃ sukhamuttamam | upaiti śāntarajasaṃ brahmabhūtamakalmaṣam ||',
     translation: {
       en: 'Supreme bliss indeed comes to that yogi whose mind is deeply tranquil, whose agitation (rajas) has subsided, who has become identified with Brahman, and who is free from taint.',
       bn: 'যাঁর মন প্রশান্ত, যাঁর রজোগুণ (বিক্ষেপ) শান্ত হয়েছে, যিনি নিষ্পাপ ও ব্রহ্মভূত (ব্রহ্মস্বরূপে স্থিত), সেই যোগীর কাছে নিশ্চয়ই উত্তম সুখ উপস্থিত হয়।',
@@ -11991,7 +11991,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 28,
     sanskrit: 'युञ्जन्नेवं सदात्मानं योगी विगतकल्मषः । सुखेन ब्रह्मसंस्पर्शमत्यन्तं सुखमश्नुते ॥',
-    transliteration: 'yuñjannevaṃ sadātmānaṃ yogī vigatakalmaṣaḥ । sukhena brahmasaṃsparśamatyantaṃ sukhamaśnute',
+    transliteration: 'yuñjannevaṃ sadātmānaṃ yogī vigatakalmaṣaḥ | sukhena brahmasaṃsparśamatyantaṃ sukhamaśnute ||',
     translation: {
       en: 'Constantly uniting the mind with the Self in this way, the taintless yogi easily attains the boundless happiness of contact with Brahman.',
       bn: 'এইভাবে সর্বদা মনকে আত্মায় যুক্ত রেখে নিষ্পাপ যোগী সহজেই (সুখেন) ব্রহ্মসংস্পর্শজনিত আত্যন্তিক সুখ লাভ করেন।',
@@ -12037,7 +12037,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 29,
     sanskrit: 'सर्वभूतस्थमात्मानं सर्वभूतानि चात्मनि । ईक्षते योगयुक्तात्मा सर्वत्र समदर्शनः ॥',
-    transliteration: 'sarvabhūtasthamātmānaṃ sarvabhūtāni cātmani । īkṣate yogayuktātmā sarvatra samadarśanaḥ',
+    transliteration: 'sarvabhūtasthamātmānaṃ sarvabhūtāni cātmani | īkṣate yogayuktātmā sarvatra samadarśanaḥ ||',
     translation: {
       en: 'With the mind harmonized by yoga and seeing the same everywhere, he beholds the Self abiding in all beings and all beings abiding in the Self.',
       bn: 'যোগযুক্ত অন্তঃকরণবিশিষ্ট এবং সর্বত্র সমদর্শী যোগী আত্মাকে সমস্ত ভূতের মধ্যে অবস্থিত দেখেন এবং সমস্ত ভূতকে আত্মার মধ্যেই দেখেন।',
@@ -12083,7 +12083,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 30,
     sanskrit: 'यो मां पश्यति सर्वत्र सर्वं च मयि पश्यति । तस्याहं न प्रणश्यामि स च मे न प्रणश्यति ॥',
-    transliteration: 'yo māṃ paśyati sarvatra sarvaṃ ca mayi paśyati । tasyāhaṃ na praṇaśyāmi sa ca me na praṇaśyati',
+    transliteration: 'yo māṃ paśyati sarvatra sarvaṃ ca mayi paśyati | tasyāhaṃ na praṇaśyāmi sa ca me na praṇaśyati ||',
     translation: {
       en: 'He who sees Me everywhere and sees everything in Me—to him I am never lost, and he is never lost to Me.',
       bn: 'যিনি আমাকে সর্বত্র দেখেন এবং সবকিছু আমার মধ্যেই দেখেন, তাঁর কাছে আমি কখনো হারিয়ে যাই না, আর তিনিও আমার কাছ থেকে কখনো হারিয়ে যান না।',
@@ -12129,7 +12129,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 31,
     sanskrit: 'सर्वभूतस्थितं यो मां भजत्येकत्वमास्थितः । सर्वथा वर्तमानोऽपि स योगी मयि वर्तते ॥',
-    transliteration: 'sarvabhūtasthitaṃ yo māṃ bhajatyekatvamāsthitaḥ । sarvathā vartamāno\'pi sa yogī mayi vartate',
+    transliteration: 'sarvabhūtasthitaṃ yo māṃ bhajatyekatvamāsthitaḥ | sarvathā vartamāno\'pi sa yogī mayi vartate ||',
     translation: {
       en: 'That yogi who, established in oneness, worships Me as abiding in all beings—in whatever way or condition he lives, he abides in Me.',
       bn: 'একত্বভাবে প্রতিষ্ঠিত হয়ে যে যোগী সমস্ত প্রাণীর মধ্যে অবস্থিত আমাকেই ভজনা করেন, তিনি যেকোনো অবস্থায়ই বিচরণ করুন না কেন, আমাতেই অবস্থান করেন।',
@@ -12175,7 +12175,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 32,
     sanskrit: 'आत्मौपम्येन सर्वत्र समं पश्यति योऽर्जुन । सुखं वा यदि वा दुःखं स योगी परमो मतः ॥',
-    transliteration: 'ātmaupamyena sarvatra samaṃ paśyati yo\'rjuna । sukhaṃ vā yadi vā duḥkhaṃ sa yogī paramo mataḥ',
+    transliteration: 'ātmaupamyena sarvatra samaṃ paśyati yo\'rjuna | sukhaṃ vā yadi vā duḥkhaṃ sa yogī paramo mataḥ ||',
     translation: {
       en: 'O Arjuna, that yogi is considered the highest who, by likeness to himself (atmaupamyena), sees the same everywhere—whether in happiness or in sorrow.',
       bn: 'হে অর্জুন, যিনি নিজের সঙ্গে উপমা দিয়ে (আত্মৌপম্যেন) সর্বত্র সুখ বা দুঃখকে সমানভাবে দেখেন, তাঁকেই শ্রেষ্ঠ যোগী বলে মনে করা হয়।',
@@ -12221,7 +12221,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 33,
     sanskrit: 'अर्जुन उवाच । योऽयं योगस्त्वया प्रोक्तः साम्येन मधुसूदन । एतस्याहं न पश्यामि चञ्चलत्वात्स्थितिं स्थिराम् ॥',
-    transliteration: 'arjuna uvāca । yo\'yaṃ yogastvayā proktaḥ sāmyena madhusūdana । etasyāhaṃ na paśyāmi cañcalatvātsthitiṃ sthirām',
+    transliteration: 'arjuna uvāca | yo\'yaṃ yogastvayā proktaḥ sāmyena madhusūdana | etasyāhaṃ na paśyāmi cañcalatvātsthitiṃ sthirām ||',
     translation: {
       en: 'Arjuna said: O Madhusudana, this yoga of equanimity that You have taught—I do not see how it can remain steady and lasting, because of the restlessness of the mind.',
       bn: 'অর্জুন বললেন— হে মধুসূদন, আপনি সমতার যে যোগের কথা বলেছেন, মনের চঞ্চলতার কারণে আমি তার স্থির ও দীর্ঘস্থায়ী অবস্থান দেখতে পাচ্ছি না।',
@@ -12312,12 +12312,12 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-6.35',
     chapter: 6,
     verse: 35,
-    sanskrit: 'असंशयं महाबाहो मनो दुर्निग्रहं चलम् । अभ्यासेन तु कौन्तेय वैराग्येण च गृह्यते ॥',
-    transliteration: 'Asaṁśayaṁ mahā-bāho mano durnigrahaṁ calam | Abhyāsena tu kaunteya vairāgyeṇa ca gṛhyate ||',
+    sanskrit: 'श्रीभगवानुवाच । असंशयं महाबाहो मनो दुर्निग्रहं चलम् । अभ्यासेन तु कौन्तेय वैराग्येण च गृह्यते ॥',
+    transliteration: 'Śrībhagavān uvāca | Asaṁśayaṁ mahā-bāho mano durnigrahaṁ calam | Abhyāsena tu kaunteya vairāgyeṇa ca gṛhyate ||',
     translation: {
-      en: 'Without doubt, the mind is restless and hard to steady; yet through consistent practice and gentle letting go, it can be trained.',
-      bn: 'নিঃসন্দেহে মন অত্যন্ত চঞ্চল ও নিয়ন্ত্রণ করা কঠিন; তবুও হে কৌন্তেয়, নিয়মিত অভ্যাস ও বৈরাগ্যের মাধ্যমে তা ধীরে ধীরে স্থির হয়।',
-      hi: 'निःसंदेह मन अत्यंत चंचल और कठिनता से वश में होने वाला है; पर हे कौन्तेय, निरंतर अभ्यास और वैराग्य से यह सध जाता है।',
+      en: 'The Blessed Lord said: Without doubt, O mighty-armed Arjuna, the mind is restless and hard to curb; yet through steady practice and detachment, O son of Kunti, it can be disciplined.',
+      bn: 'শ্রীভগবান বললেন: হে মহাবাহো, নিঃসন্দেহে মন অত্যন্ত চঞ্চল ও সংযত করা কঠিন; কিন্তু হে কৌন্তেয়, নিয়মিত অভ্যাস ও বৈরাগ্যের মাধ্যমে তা বশীভূত হয়।',
+      hi: 'श्रीभगवान ने कहा: हे महाबाहो! निःसंदेह मन अत्यंत चंचल और कठिनता से वश में होने वाला है; परंतु हे कौन्तेय! निरंतर अभ्यास और वैराग्य से यह वश में हो जाता है।',
     },
     context: {
       en: 'Arjuna honestly protests that controlling the mind feels as difficult as trying to catch the wind! Krishna agrees completely, then offers two simple tools.',
@@ -12359,7 +12359,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 36,
     sanskrit: 'असंयतात्मना योगो दुष्प्राप इति मे मतिः । वश्यात्मना तु यतता शक्योऽवाप्तुमुपायतः ॥',
-    transliteration: 'asaṃyatātmanā yogo duṣprāpa iti me matiḥ । vaśyātmanā tu yatatā śakyo\'vāptumupāyataḥ',
+    transliteration: 'asaṃyatātmanā yogo duṣprāpa iti me matiḥ | vaśyātmanā tu yatatā śakyo\'vāptumupāyataḥ ||',
     translation: {
       en: 'My conviction is that yoga is hard to attain for one whose mind is unrestrained; yet it can indeed be attained through proper means by one who strives with a self-controlled mind.',
       bn: 'অসংযত চিত্ত ব্যক্তির পক্ষে যোগ লাভ করা দুষ্কর—এটাই আমার মত; কিন্তু সংযত চিত্ত নিয়ে যথাযথ উপায়ে যিনি চেষ্টা করেন, তাঁর পক্ষে তা লাভ করা সম্ভব।',
@@ -12405,7 +12405,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 37,
     sanskrit: 'अर्जुन उवाच । अयतिः श्रद्धयोपेतो योगाच्चलितमानसः । अप्राप्य योगसंसिद्धिं कां गतिं कृष्ण गच्छति ॥',
-    transliteration: 'arjuna uvāca । ayatiḥ śraddhayopeto yogāccalitamānasaḥ । aprāpya yogasaṃsiddhiṃ kāṃ gatiṃ kṛṣṇa gacchati',
+    transliteration: 'arjuna uvāca | ayatiḥ śraddhayopeto yogāccalitamānasaḥ | aprāpya yogasaṃsiddhiṃ kāṃ gatiṃ kṛṣṇa gacchati ||',
     translation: {
       en: 'Arjuna said: O Krishna, what path does one take who has faith, yet whose effort is slack and whose mind drifts away from yoga—failing to attain perfection in yoga?',
       bn: 'অর্জুন বললেন— হে কৃষ্ণ, যিনি শ্রদ্ধাযুক্ত হলেও শিথিল-প্রযত্ন (অযতি) এবং যাঁর মন যোগ থেকে বিচলিত হয়ে যায়, তিনি যোগসিদ্ধি লাভ না করে কোন গতিতে পৌঁছান?',
@@ -12451,7 +12451,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 38,
     sanskrit: 'कच्चिन्नोभयविभ्रष्टश्छिन्नाभ्रमिव नश्यति । अप्रतिष्ठो महाबाहो विमूढो ब्रह्मणः पथि ॥',
-    transliteration: 'kaccinnobhayavibhraṣṭaśchinnābhramiva naśyati । apratiṣṭho mahābāho vimūḍho brahmaṇaḥ pathi',
+    transliteration: 'kaccinnobhayavibhraṣṭaśchinnābhramiva naśyati | apratiṣṭho mahābāho vimūḍho brahmaṇaḥ pathi ||',
     translation: {
       en: 'O mighty-armed Krishna, does not such a person—without a foothold, fallen from both paths, and bewildered on the way to Brahman—perish like a torn cloud?',
       bn: 'হে মহাবাহু, আশ্রয়হীন, উভয় পথ থেকে ভ্রষ্ট এবং ব্রহ্মপথে বিমোহিত সেই ব্যক্তি কি ছিন্নভিন্ন মেঘের মতো নষ্ট হয়ে যায় না?',
@@ -12497,7 +12497,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 39,
     sanskrit: 'एतन्मे संशयं कृष्ण छेत्तुमर्हस्यशेषतः । त्वदन्यः संशयस्यास्य छेत्ता न ह्युपपद्यते ॥',
-    transliteration: 'etanme saṃśayaṃ kṛṣṇa chettumarhasyaśeṣataḥ । tvadanyaḥ saṃśayasyāsya chettā na hyupapadyate',
+    transliteration: 'etanme saṃśayaṃ kṛṣṇa chettumarhasyaśeṣataḥ | tvadanyaḥ saṃśayasyāsya chettā na hyupapadyate ||',
     translation: {
       en: 'O Krishna, You should dispel this doubt of mine completely; for none other than You can be found who is capable of cutting away this doubt.',
       bn: 'হে কৃষ্ণ, আমার এই সংশয়কে সম্পূর্ণভাবে ছিন্ন করার যোগ্য আপনিই; কারণ আপনি ছাড়া এই সংশয় দূর করার মতো আর কেউই সম্ভব নয়।',
@@ -12543,7 +12543,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 40,
     sanskrit: 'श्रीभगवानुवाच । पार्थ नैवेह नामुत्र विनाशस्तस्य विद्यते । न हि कल्याणकृत्कश्चिद् दुर्गतिं तात गच्छति ॥',
-    transliteration: 'śrībhagavānuvāca । pārtha naiveha nāmutra vināśastasya vidyate । na hi kalyāṇakṛtkaścid durgatiṃ tāta gacchati',
+    transliteration: 'śrībhagavānuvāca | pārtha naiveha nāmutra vināśastasya vidyate | na hi kalyāṇakṛtkaścid durgatiṃ tāta gacchati ||',
     translation: {
       en: 'The Blessed Lord said: O Partha, there is certainly no ruin for him, either in this world or in the next; for, My dear friend, no one who strives for the good ever meets with a tragic end.',
       bn: 'শ্রীভগবান বললেন— হে পার্থ, তাঁর না ইহলোকে না পরলোকে কখনো বিনাশ হয়; কারণ হে বৎস, কল্যাণকর কর্মকারী কেউই কখনো দুর্গতি লাভ করে না।',
@@ -12589,7 +12589,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 41,
     sanskrit: 'प्राप्य पुण्यकृतां लोकानुषित्वा शाश्वतीः समाः । शुचीनां श्रीमतां गेहे योगभ्रष्टोऽभिजायते ॥',
-    transliteration: 'prāpya puṇyakṛtāṃ lokānuṣitvā śāśvatīḥ samāḥ । śucīnāṃ śrīmatāṃ gehe yogabhraṣṭo\'bhijāyate',
+    transliteration: 'prāpya puṇyakṛtāṃ lokānuṣitvā śāśvatīḥ samāḥ | śucīnāṃ śrīmatāṃ gehe yogabhraṣṭo\'bhijāyate ||',
     translation: {
       en: 'Having attained the worlds of the righteous and dwelt there for countless years, one who fell from yoga is reborn in the house of the pure and prosperous.',
       bn: 'পুণ্যবানদের লোকে পৌঁছে এবং সেখানে বহুকাল বসবাস করে যোগভ্রষ্ট ব্যক্তি পবিত্র ও সমৃদ্ধিশালী পরিবারে জন্মগ্রহণ করেন।',
@@ -12635,7 +12635,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 42,
     sanskrit: 'अथवा योगिनामेव कुले भवति धीमताम् । एतद्धि दुर्लभतरं लोके जन्म यदीदृशम् ॥',
-    transliteration: 'athavā yogināmeva kule bhavati dhīmatām । etaddhi durlabhataraṃ loke janma yadīdṛśam',
+    transliteration: 'athavā yogināmeva kule bhavati dhīmatām | etaddhi durlabhataraṃ loke janma yadīdṛśam ||',
     translation: {
       en: 'Or else he is born into a family of wise yogis; indeed, a birth such as this is far more difficult to obtain in this world.',
       bn: 'অথবা তিনি জ্ঞানবান যোগীদেরই কুলে জন্মগ্রহণ করেন; নিশ্চয়ই এই জগতে এইরূপ জন্ম লাভ করা অত্যন্ত দুর্লভ।',
@@ -12681,7 +12681,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 43,
     sanskrit: 'तत्र तं बुद्धिसंयोगं लभते पौर्वदेहिकम् । यतते च ततो भूयः संसिद्धौ कुरुनन्दन ॥',
-    transliteration: 'tatra taṃ buddhisaṃyogaṃ labhate paurvadehikam । yatate ca tato bhūyaḥ saṃsiddhau kurunandana',
+    transliteration: 'tatra taṃ buddhisaṃyogaṃ labhate paurvadehikam | yatate ca tato bhūyaḥ saṃsiddhau kurunandana ||',
     translation: {
       en: 'There he regains the spiritual insight (buddhi-samyoga) acquired in his former body, and from there, O scion of the Kurus, he strives even more earnestly for perfection.',
       bn: 'হে কুরুনন্দন, সেখানে তিনি পূর্বদেহে অর্জিত সেই বুদ্ধিসংযোগ (যোগ-সংস্কার) পুনরায় লাভ করেন এবং তারপর সেখান থেকে সিদ্ধির জন্য আরও অধিক যত্ন করেন।',
@@ -12727,7 +12727,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 44,
     sanskrit: 'पूर्वाभ्यासेन तेनैव ह्रियते ह्यवशोऽपि सः । जिज्ञासुरपि योगस्य शब्दब्रह्मातिवर्तते ॥',
-    transliteration: 'pūrvābhyāsena tenaiva hriyate hyavaśo\'pi saḥ । jijñāsurapi yogasya śabdabrahmātivartate',
+    transliteration: 'pūrvābhyāsena tenaiva hriyate hyavaśo\'pi saḥ | jijñāsurapi yogasya śabdabrahmātivartate ||',
     translation: {
       en: 'By that very former practice, he is carried forward irresistibly, even in spite of himself. Even one who merely wishes to know yoga rises beyond the realm of ritualistic Vedic words.',
       bn: 'সেই পূর্ব অভ্যাসবশেই তিনি যেন অবশ হয়েও (নিজের অজান্তেই) যোগের দিকে আকৃষ্ট হন। এমনকি যোগের কেবল জিজ্ঞাসু ব্যক্তিও বেদের সকাম কর্মকাণ্ডরূপ শব্দব্রহ্মকে অতিক্রম করেন।',
@@ -12773,7 +12773,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 45,
     sanskrit: 'प्रयत्नाद्यतमानस्तु योगी संशुद्धकिल्बिषः । अनेकजन्मसंसिद्धस्ततो याति परां गतिम् ॥',
-    transliteration: 'prayatnādyatamānastu yogī saṃśuddhakilbiṣaḥ । anekajanmasaṃsiddhastato yāti parāṃ gatim',
+    transliteration: 'prayatnādyatamānastu yogī saṃśuddhakilbiṣaḥ | anekajanmasaṃsiddhastato yāti parāṃ gatim ||',
     translation: {
       en: 'But the yogi who strives with earnest perseverance, purified of all sins and perfected gradually through many births, then attains the supreme Goal.',
       bn: 'কিন্তু যে যোগী নিরলস প্রযত্নে সাধনা করেন, তিনি সমস্ত পাপ থেকে শুদ্ধ হয়ে এবং বহু জন্মের ক্রমে সিদ্ধ হয়ে পরম গতি লাভ করেন।',
@@ -12819,7 +12819,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 46,
     sanskrit: 'तपस्विभ्योऽधिको योगी ज्ञानिभ्योऽपि मतोऽधिकः । कर्मिभ्यश्चाधिको योगी तस्माद्योगी भवार्जुन ॥',
-    transliteration: 'tapasvibhyo\'dhiko yogī jñānibhyo\'pi mato\'dhikaḥ । karmibhyaścādhiko yogī tasmādyogī bhavārjuna',
+    transliteration: 'tapasvibhyo\'dhiko yogī jñānibhyo\'pi mato\'dhikaḥ | karmibhyaścādhiko yogī tasmādyogī bhavārjuna ||',
     translation: {
       en: 'The yogi is superior to ascetics; he is held to be superior even to scholars of book-knowledge; and the yogi is superior to performers of ritual action. Therefore, O Arjuna, become a yogi!',
       bn: 'যোগী তপস্বীদের চেয়ে শ্রেষ্ঠ, (কেবল শাস্ত্রীয়) জ্ঞানীদের চেয়েও শ্রেষ্ঠ বলে গণ্য, এবং সকাম কর্মকারীদের চেয়েও যোগী শ্রেষ্ঠ; অতএব হে অর্জুন, তুমি যোগী হও!',
@@ -12865,7 +12865,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 6,
     verse: 47,
     sanskrit: 'योगिनामपि सर्वेषां मद्गतेनान्तरात्मना । श्रद्धावान्भजते यो मां स मे युक्ततमो मतः ॥',
-    transliteration: 'yogināmapi sarveṣāṃ madgatenāntarātmanā । śraddhāvānbhajate yo māṃ sa me yuktatamo mataḥ',
+    transliteration: 'yogināmapi sarveṣāṃ madgatenāntarātmanā | śraddhāvānbhajate yo māṃ sa me yuktatamo mataḥ ||',
     translation: {
       en: 'And among all yogis, he who, full of faith and with his inner self merged in Me, worships Me with loving devotion—him I consider the most deeply united (yuktatama).',
       bn: 'আর সমস্ত যোগীদের মধ্যেও যিনি শ্রদ্ধাবান হয়ে আমাতেই নিমগ্ন অন্তরাত্মা নিয়ে আমাকে ভজনা করেন, তাঁকেই আমার মতে সর্বশ্রেষ্ঠ যোগী (যুক্ততম) বলা হয়।',
@@ -16318,7 +16318,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     transliteration: 'pitāhamasya jagato mātā dhātā pitāmahaḥ | vedyaṃ pavitramoṃkāra ṛksāma yajureva ca ||',
     translation: {
       en: 'I am the father of this universe, the mother, the sustainer, and the grandfather; I am the object of knowledge, the purifier, the sacred syllable Om, and the Rig, Sama, and Yajur Vedas as well.',
-      bn: 'আমিই এই জগতের পিতা, মাতা, ধাতা এবং পিতামহ; আমিই জ্ঞাতব্য পবিত্র ওঁকার এবং ঋক্, সাম ও যজুর্বেদ।',
+      bn: 'আমিই এই জগতের পিতা, মাতা, ধাতা এবং পিতামহ; আমিই জ্ঞাতব্য, পবিত্র এবং ওঁকার, এবং ঋক্, সাম ও যজুর্বেদ।',
       hi: 'मैं ही इस जगत् का पिता, माता, धाता (धारण-पोषण करने वाला) और पितामह हूँ; जानने योग्य परम तत्त्व, पवित्र ओंकार तथा ऋग्वेद, सामवेद और यजुर्वेद भी मैं ही हूँ।',
     },
     context: {
@@ -16452,8 +16452,8 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-9.20',
     chapter: 9,
     verse: 20,
-    sanskrit: 'त्रैविद्या मां सोमपाः पूतपापा यज्ञैरिष्ट्वा स्वर्गतिं प्रार्थयन्ते । ते पुण्यमासाद्य सुरेन्द्रलोक- मश्नन्ति दिव्यान्दिवि देवभोगान् ॥',
-    transliteration: 'traividyā māṃ somapāḥ pūtapāpā yajñairiṣṭvā svargatiṃ prārthayante | te puṇyamāsādya surendraloka- maśnanti divyāndivi devabhogān ||',
+    sanskrit: 'त्रैविद्या मां सोमपाः पूतपापा यज्ञैरिष्ट्वा स्वर्गतिं प्रार्थयन्ते । ते पुण्यमासाद्य सुरेन्द्रलोकमश्नन्ति दिव्यान्दिवि देवभोगान् ॥',
+    transliteration: 'traividyā māṃ somapāḥ pūtapāpā yajñairiṣṭvā svargatiṃ prārthayante | te puṇyamāsādya surendralokamaśnanti divyāndivi devabhogān ||',
     translation: {
       en: 'Those versed in the three Vedas, drinkers of the Soma, purified of sin, worshipping Me through sacrifices, pray for the way to heaven; reaching the meritorious world of Indra, they enjoy celestial pleasures in heaven.',
       bn: 'ত্রিবেদোক্ত সকাম কর্মনিষ্ঠ, সোমপায়ী ও পাপমুক্ত মানুষেরা যজ্ঞের দ্বারা আমাকে পূজা করে স্বর্গগতি প্রার্থনা করে; তারা পুণ্যবলে ইন্দ্রলোক লাভ করে স্বর্গে দিব্য দেবভোগ ভোগ করে।',
@@ -18982,7 +18982,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-10.41',
     chapter: 10,
     verse: 41,
-    sanskrit: 'यद्यद्विभूतिमत्सत्त्वं श्रीमदूर्जितमेव वा । तत्तदेवावगच्छ त्वं मम तेजोंऽशसम्भवम् ॥',
+    sanskrit: 'यद्यद्विभूतिमत्सत्त्वं श्रीमदूर्जितमेव वा । तत्तदेवावगच्छ त्वं मम तेजोऽंशसम्भवम् ॥',
     transliteration: 'yad yad vibhūtimat sattvaṁ śrīmad ūrjitam eva vā | tat tad evāvagaccha tvaṁ mama tejo-’ṁśa-sambhavam ||',
     translation: {
       en: 'Whatever being or thing shines with greatness, beauty, prosperity, or strength—know that it springs from a spark of My splendor.',
@@ -20500,12 +20500,12 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-11.32',
     chapter: 11,
     verse: 32,
-    sanskrit: 'कालोऽस्मि लोकक्षयकृत्प्रवृद्धो लोकान्समाहर्तुमिह प्रवृत्तः । ऋतेऽपि त्वां न भविष्यन्ति सर्वे येऽवस्थिताः प्रत्यनीकेषु योधाः ॥',
-    transliteration: 'kālo ’smi loka-kṣaya-kṛt pravṛddho lokān samāhartum iha pravṛttaḥ | ṛte ’pi tvāṁ na bhaviṣyanti sarve ye ’vasthitāḥ pratyanīkeṣu yodhāḥ ||',
+    sanskrit: 'श्रीभगवानुवाच । कालोऽस्मि लोकक्षयकृत्प्रवृद्धो लोकान्समाहर्तुमिह प्रवृत्तः । ऋतेऽपि त्वां न भविष्यन्ति सर्वे येऽवस्थिताः प्रत्यनीकेषु योधाः ॥',
+    transliteration: 'śrībhagavān uvāca | kālo ’smi loka-kṣaya-kṛt pravṛddho lokān samāhartum iha pravṛttaḥ | ṛte ’pi tvāṁ na bhaviṣyanti sarve ye ’vasthitāḥ pratyanīkeṣu yodhāḥ ||',
     translation: {
-      en: 'I am Time, the great destroyer of worlds, arisen here to destroy all people. Even without you, all the warriors arrayed in opposing armies shall cease to be.',
-      bn: 'আমি কাল, লোকক্ষয়কারী মহান, এখানে সবাইকে নষ্ট করতে উদ্যত। তুমি ছাড়াও যোদ্ধারা—যারা প্রতিপক্ষে দাঁড়িয়ে আছে—সবাই লুপ্ত হবে।',
-      hi: 'मैं लोकों का नाश करने वाला प्रवृद्ध काल हूँ और इस समय इन लोकों का संहार करने में प्रवृत्त हूँ। जो प्रतिपक्षियों की सेना में स्थित योद्धा हैं, वे सब तुम्हारे बिना भी नहीं रहेंगे।',
+      en: 'The Blessed Lord said: I am Time, the mighty destroyer of worlds, engaged here in consuming all beings. Even without you, none of the warriors arrayed in the opposing armies shall survive.',
+      bn: 'শ্রীভগবান বললেন: আমি লোকক্ষয়কারী প্রবৃদ্ধ কাল, এখন সকল লোক সংহার করতে প্রবৃত্ত হয়েছি। তুমি ছাড়াও প্রতিপক্ষের সেনাদলে অবস্থানকারী কোনো যোদ্ধাই অবশিষ্ট থাকবে না।',
+      hi: 'श्रीभगवान ने कहा: मैं लोकों का नाश करने वाला प्रवृद्ध काल हूँ और इस समय इन लोकों का संहार करने में प्रवृत्त हूँ। प्रतिपक्ष की सेना में खड़े ये सभी योद्धा तुम्हारे बिना भी जीवित नहीं रहेंगे।',
     },
     context: {
       en: 'Overwhelmed by the vast cosmic vision revealed in Chapter 11, Arjuna asks who this immense presence is. Krishna replies as Time, placing individual anxiety inside a far larger horizon.',
@@ -20948,7 +20948,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
         hi: 'अनंत सत्य ही साधारण मित्र के रूप में सामने था; उस महानता का बोध होते ही सहज अहंकार और हल्कापन विलीन हो जाता है।',
       },
       bhakti: {
-        en: 'Even Arjuna\'s apology shines with sweetness (\'pranayena va api\'—even out of love), revealing how intimately Krishna dwells with His devotees.',
+        en: 'Even Arjuna\'s apology shines with sweetness (\'pranayena vāpi\'—even out of love), revealing how intimately Krishna dwells with His devotees.',
         bn: '\'প্রণয়েন বাপি\'—ভালোবাসা থেকেই বলা কথাগুলোর জন্য ক্ষমা চাওয়া দেখায় যে ভগবান ভক্তের সঙ্গে কত গভীর ও অন্তরঙ্গ সখ্যে থাকেন।',
         hi: '\'प्रणयेन वापि\' (प्रेम के कारण भी) कहकर क्षमा माँगना दर्शाता है कि प्रभु अपने भक्तों के साथ कितने आत्मीय और सहज संबंध में रहते हैं।',
       },
@@ -24093,7 +24093,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     translation: {
       en: 'The Blessed Lord said: I shall again explain the supreme wisdom, the highest of all knowledges, by realizing which all sages attained ultimate perfection beyond this mortal world.',
       bn: 'শ্রীভগবান বললেন—সমস্ত জ্ঞানের মধ্যে শ্রেষ্ঠ সেই পরম জ্ঞান আমি পুনরায় বলব, যা জেনে সকল মুনিগণ এই জগৎ থেকে পরম সিদ্ধি লাভ করেছেন।',
-      hi: 'श्रीभगवान ने कहा — सभी ज्ञानों में श्रेष्ठ उस परम ज्ञान को मैं फिर से कहूँगा, जिसे जानकर सभी मुनिजन इस जीवन से परम् सिद्धि को प्राप्त हुए हैं।',
+      hi: 'श्रीभगवान ने कहा — सभी ज्ञानों में श्रेष्ठ उस परम ज्ञान को मैं फिर से कहूँगा, जिसे जानकर सभी मुनिजन इस जीवन से परम सिद्धि को प्राप्त हुए हैं।',
     },
     context: {
       en: 'Opening Chapter 14 on the three qualities of nature (gunas), Krishna promises practical insight that has guided contemplative sages to lasting freedom.',
@@ -24733,7 +24733,7 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     chapter: 14,
     verse: 15,
     sanskrit: 'रजसि प्रलयं गत्वा कर्मसङ्गिषु जायते । तथा प्रलीनस्तमसि मूढयोनिषु जायते ॥',
-    transliteration: 'rajasi pralayaṃ gatvā karmasaṅgiṣu jāyante | tathā pralīnastamasi mūḍhayoniṣu jāyate ||',
+    transliteration: 'rajasi pralayaṃ gatvā karmasaṅgiṣu jāyate | tathā pralīnastamasi mūḍhayoniṣu jāyate ||',
     translation: {
       en: 'Passing away when rajas predominates, one is born among those attached to restless action; likewise, passing away in tamas, one takes birth among dull, deluded states.',
       bn: 'রজোগুণের প্রবল অবস্থায় দেহ ত্যাগ করলে কর্মাসক্ত মানুষের মাঝে জন্ম হয়; এবং তমোগুণে লীন হয়ে মারা গেলে মূঢ় বা অজ্ঞ যোনিতে জন্ম হয়।',
@@ -26250,12 +26250,12 @@ export const VERIFIED_VERSES: VerseRecord[] = [
     id: 'BG-16.1',
     chapter: 16,
     verse: 1,
-    sanskrit: 'अभयं सत्त्वसंशुद्धिर्ज्ञानयोगव्यवस्थितिः । दानं दमश्च यज्ञश्च स्वाध्यायस्तप आर्जवम् ॥',
-    transliteration: 'Abhayaṁ sattva-saṁśuddhir jñāna-yoga-vyavasthitiḥ | Dānaṁ damaś ca yajñaś ca svādhyāyas tapa ārjavam ||',
+    sanskrit: 'श्रीभगवानुवाच । अभयं सत्त्वसंशुद्धिर्ज्ञानयोगव्यवस्थितिः । दानं दमश्च यज्ञश्च स्वाध्यायस्तप आर्जवम् ॥',
+    transliteration: 'Śrībhagavān uvāca | Abhayaṁ sattva-saṁśuddhir jñāna-yoga-vyavasthitiḥ | Dānaṁ damaś ca yajñaś ca svādhyāyas tapa ārjavam ||',
     translation: {
-      en: 'Fearlessness, purity of heart, steadiness in wisdom, generosity, self-restraint, honest reflection, simplicity, and straightforwardness.',
-      bn: 'অভয়, চিত্তের স্বচ্ছতা, জ্ঞানে স্থিরতা, দানশীলতা, আত্মসংযম, আত্মপর্যালোচনা, সরলতা ও অকপটতা।',
-      hi: 'निर्भयता, अंतःकरण की शुद्धता, ज्ञान में स्थिरता, दान, आत्मसंयम, स्वाध्याय, तप और सरलता।',
+      en: 'The Blessed Lord said: Fearlessness, purity of heart, steadfastness in wisdom and yoga, charity, self-restraint, sacrifice, scriptural self-study, austerity, and uprightness.',
+      bn: 'শ্রীভগবান বললেন: অভয়, অন্তঃকরণের শুদ্ধি, জ্ঞানযোগে দৃঢ় স্থিতি, দান, ইন্দ্রিয়সংযম, যজ্ঞ, স্বাধ্যায়, তপস্যা ও সরলতা।',
+      hi: 'श्रीभगवान ने कहा: निर्भयता, अंतःकरण की शुद्धता, ज्ञानयोग में दृढ़ स्थिति, दान, इंद्रियसंयम, यज्ञ, स्वाध्याय, तप और सरलता।',
     },
     context: {
       en: 'Beginning the contrast between constructive and destructive habits of character, Krishna places fearlessness (abhayam) as the very first strength.',

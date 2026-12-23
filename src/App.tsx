@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   CheckSquare,
@@ -33,7 +33,7 @@ import { MyGitaDashboard } from './components/MyGitaDashboard';
 import { SettingsView } from './components/SettingsView';
 import { ShareCard } from './components/ShareCard';
 import { OfflineBanner } from './components/PWAInstallButton';
-import { VERIFIED_VERSES, getVerifiedVerseById } from './data/verses';
+import { VERIFIED_VERSES } from './data/verses';
 import { UI_STRINGS } from './data/translations';
 import { getDailyFiveVerses } from './utils/matcher';
 import {
@@ -82,6 +82,7 @@ const MOBILE_BOTTOM_TABS: Array<{ id: NavRoute; Icon: typeof Home }> = [
 
 export default function App() {
   const [state, setState] = useState<AppPersistedState>(() => loadPersistedState());
+  const skipNextPersistRef = useRef(false);
   const [route, setRoute] = useState<NavRoute>('home');
   const [activeVerseId, setActiveVerseId] = useState<string>(state.lastReadVerseId || 'BG-2.47');
   const [decideStarterId, setDecideStarterId] = useState<string | undefined>(undefined);
@@ -96,8 +97,12 @@ export default function App() {
   const theme = state.settings.theme;
   const s = UI_STRINGS[lang];
 
-  // Persist locally on every change
+  // Persist locally on every change (unless cleared via Delete All Data)
   useEffect(() => {
+    if (skipNextPersistRef.current) {
+      skipNextPersistRef.current = false;
+      return;
+    }
     savePersistedState(state);
   }, [state]);
 
@@ -112,8 +117,12 @@ export default function App() {
       if (!active || result.status !== 'synced') return;
       const merged = applySyncedOverlay(VERIFIED_VERSES, result.overlay);
       setSyncedVerses(merged);
-      if (result.overlay.corpusVersion && result.overlay.corpusVersion !== state.corpusVersion) {
-        setState((prev) => ({ ...prev, corpusVersion: result.overlay.corpusVersion }));
+      if (result.overlay.corpusVersion) {
+        setState((prev) =>
+          prev.corpusVersion !== result.overlay.corpusVersion
+            ? { ...prev, corpusVersion: result.overlay.corpusVersion }
+            : prev
+        );
       }
     });
     return () => {
@@ -121,9 +130,10 @@ export default function App() {
     };
   }, []);
 
-  // Sync Tailwind `.dark` and archival `.light` class on <html>
+  // Sync Tailwind `.dark`, archival `.light`, and document language attribute on <html>
   useEffect(() => {
     const root = document.documentElement;
+    root.lang = lang;
     if (theme === 'light') {
       root.classList.remove('dark');
       root.classList.add('light');
@@ -131,7 +141,7 @@ export default function App() {
       root.classList.remove('light');
       root.classList.add('dark');
     }
-  }, [theme]);
+  }, [theme, lang]);
 
   // Close overlays with Escape key
   useEffect(() => {
@@ -147,12 +157,17 @@ export default function App() {
 
   const navigate = (target: NavRoute) => {
     setLandingSafety(null);
+    if (target !== 'decide') {
+      setDecideStarterId(undefined);
+      setDecideVerseId(undefined);
+      setDecideSituation(undefined);
+    }
     setRoute(target);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openVerseInLibrary = (verseId: string) => {
-    if (!getVerifiedVerseById(verseId)) return;
+    if (!syncedVerses.some((v) => v.id === verseId && v.status === 'PUBLISHED')) return;
     setActiveVerseId(verseId);
     setState((prev) => ({ ...prev, lastReadVerseId: verseId }));
     navigate('library');
@@ -168,14 +183,18 @@ export default function App() {
     setDecideVerseId(undefined);
     setDecideStarterId(starterId);
     setDecideSituation(customText || undefined);
-    navigate('decide');
+    setLandingSafety(null);
+    setRoute('decide');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const startDecisionWithVerse = (verseId: string) => {
     setDecideStarterId(undefined);
     setDecideSituation(undefined);
     setDecideVerseId(verseId);
-    navigate('decide');
+    setLandingSafety(null);
+    setRoute('decide');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectTopic = (topicId: TopicId) => {
@@ -294,6 +313,7 @@ export default function App() {
   };
 
   const handleDeleteAll = () => {
+    skipNextPersistRef.current = true;
     const fresh = clearAllPersistedState();
     setState(fresh);
     setActiveVerseId('BG-2.47');
@@ -304,9 +324,9 @@ export default function App() {
     setActiveVerseId(restored.lastReadVerseId || 'BG-2.47');
   };
 
-  const dailyFive = getDailyFiveVerses();
+  const dailyFive = getDailyFiveVerses(undefined, syncedVerses);
   const featuredDaily =
-    getVerifiedVerseById('BG-2.47') || dailyFive[0] || VERIFIED_VERSES[0];
+    syncedVerses.find((v) => v.id === 'BG-2.47') || dailyFive[0] || syncedVerses[0] || VERIFIED_VERSES[0];
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--canvas)] text-[var(--ink)] pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
@@ -382,6 +402,7 @@ export default function App() {
               <div className="lg:col-span-4">
                 <TrustAuthenticity
                   language={lang}
+                  publishedCount={syncedVerses.length}
                   onOpenSources={() => setInfoModal('sources')}
                 />
               </div>

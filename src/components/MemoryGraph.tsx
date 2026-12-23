@@ -56,11 +56,15 @@ export function MemoryGraph({ language, savedVerseIds, decisions, onOpenVerse }:
       });
     });
 
-    // Middle ring: Real saved verses on this device
-    savedVerseIds.slice(0, 12).forEach((vid, idx) => {
-      const v = getVerifiedVerseById(vid);
-      if (!v) return;
-      const angle = (idx / Math.max(savedVerseIds.length, 1)) * Math.PI * 2 - Math.PI / 3;
+    // Middle ring: Real saved verses on this device (filter & slice before angle spacing)
+    const visibleSaved = savedVerseIds
+      .map((vid) => getVerifiedVerseById(vid))
+      .filter((v): v is NonNullable<typeof v> => Boolean(v))
+      .slice(0, 12);
+    const visibleSavedIds = new Set(visibleSaved.map((v) => v.id));
+
+    visibleSaved.forEach((v, idx) => {
+      const angle = (idx / Math.max(visibleSaved.length, 1)) * Math.PI * 2 - Math.PI / 3;
       const nodeId = `verse-${v.id}`;
       nodeList.push({
         id: nodeId,
@@ -76,9 +80,10 @@ export function MemoryGraph({ language, savedVerseIds, decisions, onOpenVerse }:
       });
     });
 
-    // Outer ring: Real saved reflections
-    decisions.slice(0, 6).forEach((dec, idx) => {
-      const angle = (idx / Math.max(decisions.length, 1)) * Math.PI * 2 + 0.4;
+    // Outer ring: Real saved reflections (slice before angle spacing)
+    const visibleDecisions = decisions.slice(0, 6);
+    visibleDecisions.forEach((dec, idx) => {
+      const angle = (idx / Math.max(visibleDecisions.length, 1)) * Math.PI * 2 + 0.4;
       const nodeId = `dec-${dec.id}`;
       nodeList.push({
         id: nodeId,
@@ -90,7 +95,7 @@ export function MemoryGraph({ language, savedVerseIds, decisions, onOpenVerse }:
       });
 
       dec.matchedVerseIds.forEach((vid) => {
-        if (savedVerseIds.includes(vid)) {
+        if (visibleSavedIds.has(vid)) {
           edgeList.push({ from: `verse-${vid}`, to: nodeId });
         }
       });
@@ -208,7 +213,11 @@ export function MemoryGraph({ language, savedVerseIds, decisions, onOpenVerse }:
               const radius = node.kind === 'topic' ? 20 : 19;
               const isTopic = node.kind === 'topic';
               const shortInner = isTopic
-                ? node.label.slice(0, 1)
+                ? (typeof Intl !== 'undefined' && 'Segmenter' in Intl
+                    ? Array.from(
+                        new Intl.Segmenter(language, { granularity: 'grapheme' }).segment(node.label)
+                      )[0]?.segment ?? node.label.slice(0, 1)
+                    : Array.from(node.label)[0] ?? '')
                 : node.label;
 
               return (

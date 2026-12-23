@@ -551,20 +551,25 @@ class GitaAudioController {
     try {
       if (typeof window === 'undefined') {
         el.pause();
-        el.currentTime = 0;
+        if (el.readyState > 0) el.currentTime = 0;
         return;
       }
       const startVol = el.volume;
       const steps = 6;
       let step = 0;
       const timer = window.setInterval(() => {
-        step += 1;
-        const next = Math.max(0, startVol * (1 - step / steps));
-        el.volume = next;
-        if (step >= steps) {
+        try {
+          step += 1;
+          const next = Math.max(0, startVol * (1 - step / steps));
+          el.volume = next;
+          if (step >= steps) {
+            window.clearInterval(timer);
+            el.pause();
+            if (el.readyState > 0) el.currentTime = 0;
+          }
+        } catch {
           window.clearInterval(timer);
           el.pause();
-          el.currentTime = 0;
         }
       }, 25);
     } catch {
@@ -627,7 +632,7 @@ class GitaAudioController {
   }
 
   pause(): void {
-    if (this.activeState !== 'playing') return;
+    if (this.activeState !== 'playing' && this.activeState !== 'loading') return;
     this.isPausedFlag = true;
     this.activeState = 'paused';
     this.clearTimers();
@@ -838,12 +843,16 @@ class GitaAudioController {
       this.finishPlayback(token);
     });
 
-    audio.addEventListener('error', () => {
-      if (token !== this.sessionId) return;
+    let fellBackToNeural = false;
+    const fallbackToNeural = () => {
+      if (fellBackToNeural || token !== this.sessionId) return;
+      fellBackToNeural = true;
       this.clearTimers();
       this.activeAudioEl = null;
       this.playNeuralQueue(token);
-    });
+    };
+
+    audio.addEventListener('error', fallbackToNeural);
 
     audio
       .play()
@@ -854,11 +863,7 @@ class GitaAudioController {
         this.notifyScope(req.id, 'playing');
         this.fadeInHtmlAudio(audio, this.currentVolume, token);
       })
-      .catch(() => {
-        if (token !== this.sessionId) return;
-        this.activeAudioEl = null;
-        this.playNeuralQueue(token);
-      });
+      .catch(fallbackToNeural);
   }
 
   private finishPlayback(token: number): void {
@@ -868,7 +873,7 @@ class GitaAudioController {
     gitaAmbienceController.setDucked(false);
     this.activeState = 'ended';
     req.onProgressChange?.(1);
-    req.onWordChange?.(-1, 'meaning');
+    req.onWordChange?.(-1, req.lang === 'sa' && !req.meaningText ? 'sanskrit' : 'meaning');
     req.onStateChange?.('ended');
     this.notifyScope(req.id, 'ended');
   }

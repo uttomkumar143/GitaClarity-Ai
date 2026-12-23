@@ -511,26 +511,39 @@ class GitaAmbienceController {
       el.loop = true;
       el.volume = 0;
       this.activeAudioEl = el;
+      this.state.isPlaying = true;
+      this.emit();
       void el
         .play()
         .then(() => {
+          if (this.activeAudioEl !== el || !this.state.isPlaying || this.state.track !== targetTrack) {
+            el.pause();
+            return;
+          }
           this.rampGainTo(targetGain, FADE_DURATION_SEC);
         })
         .catch(() => {
+          if (this.activeAudioEl !== el || !this.state.isPlaying || this.state.track !== targetTrack) {
+            return;
+          }
           this.activeAudioEl = null;
-          this.startSynthTrack(targetTrack, targetGain);
+          const started = this.startSynthTrack(targetTrack, targetGain);
+          if (!started) {
+            this.state.isPlaying = false;
+            this.emit();
+          }
         });
-    } else {
-      this.startSynthTrack(targetTrack, targetGain);
+      return;
     }
 
-    this.state.isPlaying = true;
+    const started = this.startSynthTrack(targetTrack, targetGain);
+    this.state.isPlaying = started;
     this.emit();
   }
 
-  private startSynthTrack(track: Exclude<AmbienceTrack, 'silent'>, targetGain: number): void {
+  private startSynthTrack(track: Exclude<AmbienceTrack, 'silent'>, targetGain: number): boolean {
     const ctx = this.getOrCreateContext();
-    if (!ctx) return;
+    if (!ctx) return false;
     if (track === 'tanpura') {
       this.activeNodes = this.startTanpuraSynth(ctx, targetGain);
     } else if (track === 'rain') {
@@ -538,6 +551,7 @@ class GitaAmbienceController {
     } else if (track === 'river') {
       this.activeNodes = this.startRiverSynth(ctx, targetGain);
     }
+    return true;
   }
 
   stop(): void {

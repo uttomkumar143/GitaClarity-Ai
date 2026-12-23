@@ -72,35 +72,49 @@ export function TopicHub({ language, initialTopicId, onOpenVerse }: TopicHubProp
           </p>
         </div>
 
-        <ul className="divide-y divide-[var(--line)]">
-          {selected.verseIds.map((vid) => {
-            const v = getVerifiedVerseById(vid);
-            if (!v) return null;
+        {(() => {
+          const resolved = selected.verseIds
+            .map((vid) => getVerifiedVerseById(vid))
+            .filter((v): v is NonNullable<typeof v> => Boolean(v));
+          if (resolved.length === 0) {
             return (
-              <li key={v.id} className="py-5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div className="space-y-2 max-w-2xl">
-                  <p className="text-xs font-mono-tabular font-medium text-[var(--accent)]">
-                    {language === 'bn' ? 'ভগবদ্গীতা' : language === 'hi' ? 'भगवद्गीता' : 'Bhagavad Gita'} · {v.chapter}.{v.verse}
-                  </p>
-                  <p className="font-serif-display text-xl leading-snug text-[var(--ink)]">
-                    {v.translation[language]}
-                  </p>
-                  <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
-                    {v.whyThisVerse[language]}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onOpenVerse(v.id)}
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg border border-[var(--line)] text-xs font-medium text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer shrink-0 whitespace-nowrap"
-                >
-                  {s.explore}
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-              </li>
+              <p className="text-sm text-[var(--ink-muted)] py-4">
+                {language === 'bn'
+                  ? 'এই বিষয়ে কোনো যাচাইকৃত শ্লোক পাওয়া যায়নি।'
+                  : language === 'hi'
+                    ? 'इस विषय में कोई प्रमाणित श्लोक उपलब्ध नहीं है।'
+                    : 'No verified verses available for this topic.'}
+              </p>
             );
-          })}
-        </ul>
+          }
+          return (
+            <ul className="divide-y divide-[var(--line)]">
+              {resolved.map((v) => (
+                <li key={v.id} className="py-5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  <div className="space-y-2 max-w-2xl">
+                    <p className="text-xs font-mono-tabular font-medium text-[var(--accent)]">
+                      {language === 'bn' ? 'ভগবদ্গীতা' : language === 'hi' ? 'भगवद्गीता' : 'Bhagavad Gita'} · {v.chapter}.{v.verse}
+                    </p>
+                    <p className="font-serif-display text-xl leading-snug text-[var(--ink)]">
+                      {v.translation[language]}
+                    </p>
+                    <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
+                      {v.whyThisVerse[language]}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenVerse(v.id)}
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg border border-[var(--line)] text-xs font-medium text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer shrink-0 whitespace-nowrap"
+                  >
+                    {s.explore}
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          );
+        })()}
       </section>
     </div>
   );

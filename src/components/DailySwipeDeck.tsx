@@ -90,8 +90,14 @@ export function DailySwipeDeck({
 
       {/* Swipeable Verse Card */}
       <article
-        onTouchStart={(e) => handlePointerDown(e.touches[0].clientX)}
-        onTouchEnd={(e) => handlePointerUp(e.changedTouches[0].clientX)}
+        onTouchStart={(e) => {
+          const x = e.touches[0]?.clientX;
+          if (x !== undefined) handlePointerDown(x);
+        }}
+        onTouchEnd={(e) => {
+          const x = e.changedTouches[0]?.clientX;
+          if (x !== undefined) handlePointerUp(x);
+        }}
         onMouseDown={(e) => handlePointerDown(e.clientX)}
         onMouseUp={(e) => handlePointerUp(e.clientX)}
         className="rounded-xl bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-10 space-y-6 select-none transition-opacity"
