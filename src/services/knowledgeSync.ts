@@ -56,8 +56,12 @@ export function createEmptyOverlay(corpusVersion = CORPUS_VERSION): SyncedVerseO
  * network calls and log zero errors.
  */
 export function resolveApiBaseUrl(raw?: string): string | null {
-  const value = (raw ?? (typeof import.meta !== 'undefined' ? import.meta.env?.VITE_API_BASE_URL : '') ?? '').trim();
+  let value = (raw ?? (typeof import.meta !== 'undefined' ? import.meta.env?.VITE_API_BASE_URL : '') ?? '').trim();
   if (!value) return null;
+  const markdownLink = /^\[[^\]]*\]\((https?:\/\/[^)\s]+)\)$/i.exec(value);
+  if (markdownLink) {
+    value = markdownLink[1].trim();
+  }
   try {
     const parsed = new URL(value);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {

@@ -22,6 +22,10 @@ test('resolveApiBaseUrl skips empty or unsafe schemes and normalizes valid URLs'
   assert.equal(resolveApiBaseUrl('   '), null);
   assert.equal(resolveApiBaseUrl('javascript:alert(1)'), null);
   assert.equal(resolveApiBaseUrl('https://gitaclarity-api.example.workers.dev///'), 'https://gitaclarity-api.example.workers.dev');
+  assert.equal(
+    resolveApiBaseUrl('[https://gitaclarity-api.example.workers.dev](https://gitaclarity-api.example.workers.dev)'),
+    'https://gitaclarity-api.example.workers.dev'
+  );
 });
 
 test('reduceSyncEvents rejects tampered remote verses and honors WITHDRAW tombstones', () => {
