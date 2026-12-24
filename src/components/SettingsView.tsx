@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import { CheckCircle2, Download, Moon, ShieldCheck, Sun, Trash2, Upload } from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
+import { TermsSafetyModal } from './TermsSafetyModal';
 import { EDITION_TOTAL_VERSES } from '../data/chapters';
 import { UI_STRINGS } from '../data/translations';
 import { validateImportedBackup, verifyCorpusIntegrity } from '../utils/matcher';
@@ -29,6 +30,7 @@ export function SettingsView({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deletedBanner, setDeletedBanner] = useState(false);
   const [importStatus, setImportStatus] = useState<'ok' | 'error' | null>(null);
+  const [showTermsModal, setShowTermsModal] = useState(false);
 
   const handleImportChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -261,7 +263,23 @@ export function SettingsView({
         {deletedBanner && <p className="text-xs text-[var(--sage)]">{s.deletedMsg}</p>}
       </section>
 
-      <p className="text-xs leading-relaxed text-[var(--ink-faint)] px-1">{s.disclaimer}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <p className="text-xs leading-relaxed text-[var(--ink-faint)]">{s.disclaimer}</p>
+        <button
+          type="button"
+          onClick={() => setShowTermsModal(true)}
+          className="text-xs font-medium text-[var(--accent)] underline underline-offset-4 cursor-pointer shrink-0"
+        >
+          {settings.language === 'bn'
+            ? 'নিরাপত্তা ও সীমাবদ্ধতা'
+            : settings.language === 'hi'
+              ? 'सुरक्षा व सीमाएँ'
+              : 'Safety & Boundaries'}
+        </button>
+      </div>
+      {showTermsModal && (
+        <TermsSafetyModal language={settings.language} onClose={() => setShowTermsModal(false)} />
+      )}
     </div>
   );
 }

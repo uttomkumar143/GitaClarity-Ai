@@ -21,6 +21,7 @@ import { DashboardPreview } from './components/dashboard-preview/DashboardPrevie
 import { TrustAuthenticity } from './components/trust/TrustAuthenticity';
 import { CosmicFooter, type InfoModalId } from './components/footer/CosmicFooter';
 import { InfoModal } from './components/InfoModal';
+import { TermsSafetyModal } from './components/TermsSafetyModal';
 import { SafetyGate } from './components/SafetyGate';
 import { AskKrishnaChat } from './components/AskKrishnaChat';
 import { DailySwipeDeck } from './components/DailySwipeDeck';
@@ -636,12 +637,16 @@ export default function App() {
       />
 
       {/* Info Modal (About / Privacy / Terms / Sources & Verification / Contact) */}
-      {infoModal && (
-        <InfoModal
-          infoId={infoModal}
-          language={lang}
-          onClose={() => setInfoModal(null)}
-        />
+      {infoModal === 'terms' ? (
+        <TermsSafetyModal language={lang} onClose={() => setInfoModal(null)} />
+      ) : (
+        infoModal && (
+          <InfoModal
+            infoId={infoModal}
+            language={lang}
+            onClose={() => setInfoModal(null)}
+          />
+        )
       )}
 
       {/* Share Card Modal */}

@@ -3,15 +3,21 @@ import {
   type AskHistoryTurn,
   type AskKrishnaResponse,
   type AuthoritativeVerse,
+  type ResponseDepth,
 } from '../core/gitaIntelligence';
 import type { AddressStyle, InterpretationLens } from '../core/discourseTemplates';
+import { containsAnyCrisisSignal } from '../core/safetyShield';
 import type { SemanticIndexData } from '../data/semanticIndex';
 import { resolveApiBaseUrl } from './knowledgeSync';
 import type { Language, VerseRecord } from '../types/gita';
 
 export const ASK_HISTORY_STORAGE_KEY = 'gitaclarity_ask_history_v1';
+export const ASK_DEPTH_STORAGE_KEY = 'gitaclarity_ask_depth_v1';
 const MAX_THREADS = 20;
 const MAX_MESSAGES_PER_THREAD = 40;
+const MAX_HISTORY_TURNS = 10;
+
+export type AskFeedbackRating = 'helpful' | 'inaccurate' | 'suggestion';
 
 export interface AskChatMessage {
   id: string;
@@ -19,6 +25,7 @@ export interface AskChatMessage {
   text: string;
   createdAt: string;
   response?: AskKrishnaResponse;
+  feedbackRating?: AskFeedbackRating;
 }
 
 export interface AskChatThread {
@@ -51,7 +58,7 @@ export function formatThreadAsText(thread: AskChatThread, lang: Language): strin
       if (r.verses.length > 0) {
         lines.push('');
         for (const v of r.verses.slice(0, 2)) {
-          lines.push(`> ${v.sanskrit}`, `> ${v.meaning}`, `> — ${v.chapter}.${v.verse}`, '');
+          lines.push(`> ${v.sanskrit}`, `> ${v.meaning}`, `> — ${v.chapter}.${v.verse} (${v.speakerLabel})`, '');
         }
       }
       if (r.steps.length > 0) {
@@ -102,7 +109,7 @@ function toAuthoritativeVerse(v: VerseRecord): AuthoritativeVerse {
 
 /**
  * Executes Ask Shri Krishna: tries the verified remote endpoint when configured,
- * and smoothly runs the identical shared intelligence core offline when unavailable.
+ * and smoothly runs the identical shared intelligence core on-device when unavailable.
  */
 export async function askKrishna(
   params: {
@@ -110,11 +117,13 @@ export async function askKrishna(
     lang: Language;
     lens: InterpretationLens;
     addressStyle: AddressStyle;
+    depth?: ResponseDepth;
     history: AskHistoryTurn[];
     verses: VerseRecord[];
   },
   options?: { signal?: AbortSignal; forceOffline?: boolean; baseUrl?: string | null }
 ): Promise<AskKrishnaResponse> {
+  const depth: ResponseDepth = params.depth ?? 'full';
   const baseUrl = options?.forceOffline
     ? null
     : options?.baseUrl !== undefined
@@ -137,7 +146,8 @@ export async function askKrishna(
             lang: params.lang,
             lens: params.lens,
             addressStyle: params.addressStyle,
-            history: params.history.slice(-6),
+            depth,
+            history: params.history.slice(-MAX_HISTORY_TURNS),
           }),
           signal: controller.signal,
         });
@@ -178,7 +188,8 @@ export async function askKrishna(
       lang: params.lang,
       lens: params.lens,
       addressStyle: params.addressStyle,
-      history: params.history.slice(-6),
+      depth,
+      history: params.history.slice(-MAX_HISTORY_TURNS),
     },
     index,
     async (ids: string[]) => {
@@ -190,6 +201,79 @@ export async function askKrishna(
       return out;
     }
   );
+}
+
+/**
+ * Submits anonymous quality feedback or topic suggestion without storing PII or crisis text.
+ * Gracefully returns `{ ok: true, savedRemote: false }` when offline.
+ */
+export async function submitAskFeedback(params: {
+  rating: AskFeedbackRating;
+  lang: Language;
+  lens: InterpretationLens;
+  topVerseIds?: string[];
+  note?: string;
+  queryText?: string;
+}): Promise<{ ok: boolean; savedRemote: boolean; noteRedacted?: boolean }> {
+  const rawNote = (params.note ?? '').trim().slice(0, 300);
+  const rawQuery = (params.queryText ?? '').trim().slice(0, 400);
+  const noteHasCrisis = rawNote ? containsAnyCrisisSignal(rawNote) : false;
+  const queryHasCrisis = rawQuery ? containsAnyCrisisSignal(rawQuery) : false;
+  const safeNote = noteHasCrisis ? '' : rawNote;
+  const safeQuery = queryHasCrisis ? '' : rawQuery;
+
+  const baseUrl = resolveApiBaseUrl();
+  if (!baseUrl) {
+    return { ok: true, savedRemote: false, noteRedacted: noteHasCrisis };
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeout = globalThis.setTimeout(() => controller.abort(), 6000);
+    try {
+      const res = await fetch(`${baseUrl}/api/v1/ask/feedback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          rating: params.rating,
+          lang: params.lang,
+          lens: params.lens,
+          topVerseIds: (params.topVerseIds ?? []).slice(0, 5),
+          note: safeNote,
+          queryText: safeQuery,
+        }),
+        signal: controller.signal,
+      });
+      if (res.ok) {
+        return { ok: true, savedRemote: true, noteRedacted: noteHasCrisis };
+      }
+      return { ok: false, savedRemote: false, noteRedacted: noteHasCrisis };
+    } finally {
+      globalThis.clearTimeout(timeout);
+    }
+  } catch {
+    return { ok: true, savedRemote: false, noteRedacted: noteHasCrisis };
+  }
+}
+
+export function loadAskDepth(): ResponseDepth {
+  if (typeof window === 'undefined') return 'full';
+  try {
+    const v = window.localStorage.getItem(ASK_DEPTH_STORAGE_KEY);
+    if (v === 'concise' || v === 'full' || v === 'detailed') return v;
+    return 'full';
+  } catch {
+    return 'full';
+  }
+}
+
+export function saveAskDepth(depth: ResponseDepth): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(ASK_DEPTH_STORAGE_KEY, depth);
+  } catch {
+    // Gracefully skip if device storage is restricted
+  }
 }
 
 export function loadAskThreads(): AskChatThread[] {

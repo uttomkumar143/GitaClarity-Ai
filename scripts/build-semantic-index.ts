@@ -8,6 +8,7 @@ import {
   CONCEPT_COUNT,
   CONCEPT_DIMENSIONS,
 } from '../src/core/concepts';
+import { getVerseSpeakerCode } from '../src/core/speakers';
 import {
   bytesToBase64,
   normalizeQueryText,
@@ -148,8 +149,9 @@ function main() {
   const idxById = new Map<string, number>();
   ids.forEach((id, i) => idxById.set(id, i));
 
-  // 1. Meta + 48-d quantized uint8 vectors
+  // 1. Meta + 64-d quantized uint8 vectors + canonical speakers
   const meta: number[][] = [];
+  const speakers: number[] = [];
   const rawVectors = new Uint8Array(N * CONCEPT_COUNT);
   const topConcepts: number[][] = [];
 
@@ -160,7 +162,9 @@ function main() {
       const bit = TOPIC_ORDER.indexOf(t);
       if (bit >= 0) mask |= 1 << bit;
     }
-    meta.push([v.chapter, v.verse, mask]);
+    const spCode = getVerseSpeakerCode(v.id);
+    speakers.push(spCode);
+    meta.push([v.chapter, v.verse, mask, spCode]);
 
     const fvec = computeVerseConceptVector(v);
     const ranked: Array<{ idx: number; val: number }> = [];
@@ -300,13 +304,14 @@ function main() {
   }
 
   const indexPayload = {
-    version: 1,
+    version: 2,
     corpusVersion: CORPUS_VERSION,
     dimensions: CONCEPT_COUNT,
     verseCount: N,
     avgDocLen,
     ids,
     meta,
+    speakers,
     docLen,
     vectorsB64: bytesToBase64(rawVectors),
     topConcepts,
@@ -335,6 +340,7 @@ export interface SemanticIndexData {
   avgDocLen: number;
   ids: string[];
   meta: number[][];
+  speakers?: number[];
   docLen: number[];
   vectorsB64: string;
   topConcepts: number[][];

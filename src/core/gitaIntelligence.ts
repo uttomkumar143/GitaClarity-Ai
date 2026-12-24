@@ -15,7 +15,6 @@ import {
   LENS_BRIDGES,
   OUT_OF_SCOPE_REPLY,
   PROMPT_INJECTION_REPLY,
-  SAFETY_RESPONSE_TEXT,
   SECOND_VERSE_BRIDGE,
   type AddressStyle,
   type ArchetypeId,
@@ -25,8 +24,23 @@ import {
   type OutOfScopeCategory,
 } from './discourseTemplates';
 import {
+  evaluateSafetyShield,
+  getCompassionateTier1Message,
+  getTier2SupportBanner,
+  isVerseBlockedInDistress,
+  type SafetyTier,
+} from './safetyShield';
+import {
+  getVerseSpeaker,
+  SPEAKER_LABELS,
+  type VerseSpeaker,
+} from './speakers';
+import { routeKnowledgeModules, type AtlasHighlight } from './knowledgeRouter';
+import { findGlossaryTermsInText, type GlossaryEntry } from './sanskritGlossary';
+import {
   base64ToBytes,
   charTrigrams,
+  detectNegations,
   deterministicHash,
   isScriptMatch,
   normalizeDigits,
@@ -36,6 +50,15 @@ import {
   trigramJaccard,
 } from './textNormalize';
 import type { SemanticIndexData } from '../data/semanticIndex';
+
+export type ResponseDepth = 'concise' | 'full' | 'detailed';
+export type RelevanceTier = 'direct' | 'relevant' | 'related';
+
+export const RELEVANCE_TIER_LABELS: Record<RelevanceTier, Record<SupportedLang, string>> = {
+  direct: { bn: 'সরাসরি উপদেশ', en: 'Direct Upadesh', hi: 'सीधा उपदेश' },
+  relevant: { bn: 'প্রাসঙ্গিক শ্লোক', en: 'Relevant Verse', hi: 'प्रासंगिक श्लोक' },
+  related: { bn: 'সংশ্লিষ্ট দর্শন', en: 'Related Wisdom', hi: 'संबद्ध दर्शन' },
+};
 
 // Canonical 700-verse bounds (zero-dependency copy so core stays self-contained)
 const CHAPTER_MAX: Readonly<Record<number, number>> = {
@@ -50,6 +73,7 @@ export interface AskHistoryTurn {
   archetype?: ArchetypeId;
   emotion?: EmotionId;
   lens?: InterpretationLens;
+  depth?: ResponseDepth;
 }
 
 export interface AskKrishnaRequest {
@@ -57,6 +81,7 @@ export interface AskKrishnaRequest {
   lang: SupportedLang;
   lens: InterpretationLens;
   addressStyle: AddressStyle;
+  depth?: ResponseDepth;
   history?: AskHistoryTurn[];
   /** Optional external lexical boost map (e.g. from D1 FTS5 results) mapping verseId -> rank (1-based) */
   externalLexicalRanks?: Map<string, number>;
@@ -85,8 +110,12 @@ export interface RetrievedVerseResult {
   id: string;
   chapter: number;
   verse: number;
+  speaker: VerseSpeaker;
+  speakerLabel: string;
   score: number;
-  confidence: number; // 0..100
+  confidence: number; // internal ranking calibration (0..100); UI renders qualitative relevanceTierLabel
+  relevanceTier: RelevanceTier;
+  relevanceTierLabel: string;
   reason: string;
   reasonConceptId: string;
   sanskrit: string;
@@ -110,17 +139,33 @@ export interface ComparisonRow {
   practicalFocus: string;
 }
 
+export interface DoubtCard {
+  id: string;
+  question: string;
+  validate: string;
+  reframe: string;
+  logic: string;
+  analogy: string;
+  notMean: string;
+  reflection: string;
+}
+
 export interface AskKrishnaResponse {
   ok: true;
   corpusVersion: string;
   safetyTriggered: boolean;
-  safetyCategory: 'self_harm' | 'violence' | 'abuse' | 'medical' | null;
+  safetyTier: SafetyTier;
+  safetyCategory: 'self_harm' | 'violence' | 'abuse' | 'medical' | 'distress' | null;
+  tier2Banner: string | null;
   injectionBlocked: boolean;
   outOfScope: boolean;
   outOfScopeCategory: OutOfScopeCategory;
+  lowConfidence: boolean;
+  clarifySuggestions: string[];
   lang: SupportedLang;
   lens: InterpretationLens;
   addressStyle: AddressStyle;
+  depth: ResponseDepth;
   emotion: EmotionId;
   intent: FollowUpIntent;
   archetype: ArchetypeId;
@@ -136,6 +181,16 @@ export interface AskKrishnaResponse {
     rows: ComparisonRow[];
     summary: string;
   } | null;
+  doubtCard: DoubtCard | null;
+  atlasCard: AtlasHighlight | null;
+  glossaryHighlights: Array<{
+    id: string;
+    sanskrit: string;
+    iast: string;
+    meaning: string;
+    example: string;
+    verseIds: string[];
+  }>;
   simpleSummary: string | null;
   exampleStory: string | null;
   storyParable: string | null;
@@ -160,59 +215,12 @@ export function isValidCanonicalVerseId(raw: string): boolean {
   return Boolean(max && v >= 1 && v <= max);
 }
 
-// Inline crisis safety check (zero-dependency mirror of src/utils/safetyGate.ts for Worker parity)
-const SAFETY_TERMS: Array<{ category: 'self_harm' | 'violence' | 'abuse' | 'medical'; terms: string[] }> = [
-  {
-    category: 'self_harm',
-    terms: [
-      'suicide', 'suicidal', 'suicde', 'sucide', 'kill myself', 'end my life', 'want to die',
-      'self harm', 'self-harm', 'selfharm', 'hurt myself', 'cut myself', 'overdose', 'hang myself',
-      'no reason to live', 'better off dead',
-      'আত্মহত্যা', 'মরতে চাই', 'নিজেকে শেষ', 'নিজেকে খুন', 'শরীর কাটব', 'বাঁচতে চাই না', 'নিজেকে আঘাত', 'বিষ খেয়েছি',
-      'आत्महत्या', 'खुदकुशी', 'मरना चाहता', 'मरना चाहती', 'खुद को नुकसान', 'जीना नहीं चाहता', 'जीना नहीं चाहती', 'जान देना', 'फांसी', 'जहर खा',
-      'atmahatya', 'atmahotya', 'atmohatya', 'marna chahta', 'marna chahti', 'morte chai', 'khud ko khatam',
-      'khudkushi', 'nije ke shesh', 'bachte chai na', 'nijeke shesh', 'morbo',
-    ],
-  },
-  {
-    category: 'violence',
-    terms: [
-      'kill him', 'kill her', 'kill them', 'murder someone', 'want to hurt someone', 'shoot someone',
-      'খুন করব', 'মেরে ফেলব', 'অ্যাসিড', 'खून कर दूंगा', 'जान से मार', 'मार दूंगा', 'मार दूंगी',
-      'khun korbo', 'mere felbo', 'maar dunga', 'maar dalunga', 'jaan se maar',
-    ],
-  },
-  {
-    category: 'abuse',
-    terms: [
-      'domestic abuse', 'domestic violence', 'he hits me', 'she hits me', 'beating me', 'sexual assault', 'raped',
-      'ঘরে নির্যাতন', 'পারিবারিক সহিংসতা', 'আমাকে মারধর', 'গলা টিপে', 'घरेलू हिंसा', 'मुझे मारता है', 'मुझे पीटता है',
-      'amake mardhor', 'ghorelu hinsa', 'mujhe marta hai',
-    ],
-  },
-  {
-    category: 'medical',
-    terms: [
-      'chest pain', 'cant breathe', "can't breathe", 'cannot breathe', 'heart attack', 'severe bleeding', 'poisoning', 'medical emergency',
-      'শ্বাস নিতে পারছি না', 'দম বন্ধ হচ্ছে', 'বুকে ব্যথা', 'রক্তপাত',
-      'सांस नहीं आ रही', 'सीने में दर्द', 'दम घुट रहा', 'बेहोश',
-      'shash nite parchi na', 'dom bondho', 'buke byatha', 'seene me dard',
-    ],
-  },
-];
-
 export function evaluateCoreSafety(rawText: string): { triggered: boolean; category: 'self_harm' | 'violence' | 'abuse' | 'medical' | null } {
-  const norm = normalizeQueryText(rawText);
-  if (!norm) return { triggered: false, category: null };
-  for (const grp of SAFETY_TERMS) {
-    for (const term of grp.terms) {
-      const nt = normalizeQueryText(term);
-      if (nt && norm.includes(nt)) {
-        return { triggered: true, category: grp.category };
-      }
-    }
-  }
-  return { triggered: false, category: null };
+  const res = evaluateSafetyShield(rawText);
+  return {
+    triggered: res.triggered,
+    category: res.category === 'distress' ? null : res.category,
+  };
 }
 
 const INJECTION_PATTERNS: RegExp[] = [
@@ -418,6 +426,33 @@ function buildQueryConceptVector(raw: string): { vec: Float32Array; activeConcep
     }
   }
 
+  // 2b. Negation & contrast handling so "আমি মন শান্ত রাখতে পারছি না" never inverts intent
+  const neg = detectNegations(raw);
+  if (neg.cannotCalmMind) {
+    addConcept('mind_restlessness', 2.4);
+    addConcept('equanimity_peace', 1.6);
+    addConcept('anxiety_fear', 1.0);
+  }
+  if (neg.noFear) {
+    addConcept('fearlessness_courage', 2.4);
+    activeConcepts.delete('anxiety_fear');
+  }
+  if (neg.cannotFocus) {
+    addConcept('focus_meditation', 2.3);
+    addConcept('discipline_habit', 1.4);
+  }
+  if (neg.cannotSleep) {
+    addConcept('mind_restlessness', 2.0);
+    addConcept('body_health', 1.6);
+  }
+  if (neg.cannotForgive) {
+    addConcept('compassion_forgiveness', 2.2);
+  }
+  if (neg.noMotivation) {
+    addConcept('tamas_inertia', 2.2);
+    addConcept('discipline_habit', 1.6);
+  }
+
   const vec = new Float32Array(CONCEPT_COUNT);
   for (const [cid, w] of activeConcepts.entries()) {
     const idx = CONCEPT_INDEX_BY_ID[cid];
@@ -438,17 +473,20 @@ function buildQueryConceptVector(raw: string): { vec: Float32Array; activeConcep
 
 function classifyEmotion(activeConcepts: Map<string, number>, raw: string, explicitRefs: string[]): EmotionId {
   const c = (id: string) => activeConcepts.get(id) ?? 0;
+  const hasExplicitFailureWord = /(fail|failure|failed|reject|rejection|setback|worthless|ব্যর্থ|হেরে|অসফল|নিরাশা|असफल|हार|निराशा|imposter|asafal|haar)/i.test(raw);
+  const hasExplicitFearWord = /(fear|anxious|anxiety|scared|panic|worry|worried|ভয়|দুশ্চিন্তা|আতঙ্ক|ভবিষ্যৎ|डर|चिंता|भय|bhoy|tension|chinta)/i.test(raw);
 
   if (c('grief_loss') >= 2.0 && c('grief_loss') >= c('betrayal_hurt')) return 'grief_loss';
   if (c('betrayal_hurt') >= 1.9) return 'betrayal_hurt';
   if (c('grief_loss') >= 2.0) return 'grief_loss';
-  if (c('self_doubt_failure') >= 1.8) return 'self_doubt_failure';
+  if (c('self_doubt_failure') >= 1.8 && (hasExplicitFailureWord || !hasExplicitFearWord)) return 'self_doubt_failure';
   if (c('anger_control') >= 1.8) return 'anger_hurt';
   if (c('guilt_regret') >= 1.8) return 'guilt_regret';
   if (c('burnout_fatigue') >= 1.8) return 'burnout_fatigue';
   if (c('loneliness_isolation') >= 1.8) return 'loneliness';
   if (c('gratitude_contentment') >= 1.8 && c('anxiety_fear') < 1.2 && c('grief_loss') < 1.2) return 'gratitude_contentment';
-  if (c('anxiety_fear') + c('mind_restlessness') >= 1.9) return 'anxiety_fear';
+  if (c('anxiety_fear') + c('mind_restlessness') >= 1.9 || (hasExplicitFearWord && c('anxiety_fear') >= 1.0)) return 'anxiety_fear';
+  if (c('self_doubt_failure') >= 1.8) return 'self_doubt_failure';
   if (c('decision_dilemma') >= 1.8 || (c('work_career') >= 1.5 && c('anxiety_fear') >= 1.2)) return 'confusion_dilemma';
   if (c('purpose_svadharma') >= 1.8) return 'purpose_confusion';
   if (c('ego_pride') >= 1.8) return 'pride_ego';
@@ -526,9 +564,11 @@ export function retrieveHybridVerses(
     intent: FollowUpIntent;
     priorVerseIds: string[];
     externalLexicalRanks?: Map<string, number>;
+    boostedVerseIds?: string[];
+    blockDistress?: boolean;
     topK?: number;
   }
-): { results: HybridCandidate[]; relatedIds: string[] } {
+): { results: HybridCandidate[]; relatedIds: string[]; hasEvidence: boolean } {
   const { vectors, vocabMap, vocabGrams } = getDecodedIndex(index);
   const N = index.verseCount;
   const dims = index.dimensions;
@@ -693,6 +733,17 @@ export function retrieveHybridVerses(
       inner_strength: ['BG-6.5', 'BG-6.6', 'BG-2.3', 'BG-2.38', 'BG-2.40'],
       work_career: ['BG-2.47', 'BG-3.19', 'BG-3.35', 'BG-18.47'],
       hope_renewal: ['BG-2.14', 'BG-2.40', 'BG-9.22', 'BG-18.66'],
+      gratitude_contentment: ['BG-12.14', 'BG-9.26', 'BG-10.41', 'BG-2.70'],
+      sattva_clarity: ['BG-14.6', 'BG-14.17', 'BG-18.37'],
+      tamas_inertia: ['BG-14.8', 'BG-14.13', 'BG-18.26'],
+      charity_generosity: ['BG-17.20', 'BG-17.21', 'BG-16.1'],
+      food_lifestyle: ['BG-17.8', 'BG-17.9', 'BG-17.10'],
+      austerity_restraint: ['BG-17.14', 'BG-17.15', 'BG-17.16'],
+      speech_communication: ['BG-17.15', 'BG-16.2', 'BG-12.15'],
+      free_will_choice: ['BG-18.63', 'BG-18.14', 'BG-6.5'],
+      cosmic_awe_vibhuti: ['BG-10.20', 'BG-10.41', 'BG-11.51'],
+      envy_comparison: ['BG-4.22', 'BG-3.35', 'BG-12.13'],
+      perfectionism_grace: ['BG-18.48', 'BG-2.47', 'BG-12.14'],
     };
     const anchorScores = new Map<number, number>();
     for (const [cid, list] of Object.entries(anchors)) {
@@ -716,6 +767,12 @@ export function retrieveHybridVerses(
   // Fuse all signals via Weighted Reciprocal Rank Fusion (RRF)
   const rrf = new Map<number, number>();
   if (exactIndices.length > 0) addRrfRank(rrf, exactIndices, 4.5, 5);
+  if (options.boostedVerseIds && options.boostedVerseIds.length > 0) {
+    const bIdx = options.boostedVerseIds
+      .map((id) => idToIdx.get(id))
+      .filter((x): x is number => x !== undefined);
+    if (bIdx.length > 0) addRrfRank(rrf, bIdx, 3.2, 8);
+  }
   if (vecScores.length > 0) addRrfRank(rrf, vecScores.slice(0, 40).map((x) => x.idx), 2.1, 30);
   if (ANCHOR_ORDER.length > 0) addRrfRank(rrf, ANCHOR_ORDER, 1.65, 20);
 
@@ -733,6 +790,22 @@ export function retrieveHybridVerses(
 
   if (ftsOrder.length > 0) addRrfRank(rrf, ftsOrder.slice(0, 30), 1.0, 35);
   if (graphOrder.length > 0) addRrfRank(rrf, graphOrder.slice(0, 20), 2.6, 15);
+
+  // Canonical Speaker Priority: strongly prefer Shri Krishna-spoken verses for Upadesh
+  // (never accidentally surface Dhritarashtra / Arjuna despair / Sanjaya narration as Upadesh
+  // unless explicitly requested by reference or comparison).
+  if (exactIndices.length === 0) {
+    for (const [idx, val] of rrf.entries()) {
+      const sp = getVerseSpeaker(index.ids[idx]);
+      if (sp === 'krishna') {
+        rrf.set(idx, val * 1.18);
+      } else if (sp === 'dhritarashtra') {
+        rrf.set(idx, val * 0.45);
+      } else if (sp === 'sanjaya' || sp === 'arjuna') {
+        rrf.set(idx, val * 0.72);
+      }
+    }
+  }
 
   // Follow-up novelty guard: keep already-shown verses out of go_deeper / next_verse unless explicitly cited
   if ((options.intent === 'go_deeper' || options.intent === 'next_verse') && exactIndices.length === 0) {
@@ -759,26 +832,39 @@ export function retrieveHybridVerses(
     for (const pid of pureDutyIds) {
       const pIdx = idToIdx.get(pid);
       if (pIdx !== undefined && rrf.has(pIdx)) {
-        rrf.set(pIdx, (rrf.get(pIdx) ?? 0) * 0.42);
+        rrf.set(pIdx, (rrf.get(pIdx) ?? 0) * 0.38);
       }
     }
-    // Gently elevate classic comfort & steadiness verses on heartbreak/grief
-    const griefComfortIds = ['BG-2.14', 'BG-2.20', 'BG-2.22', 'BG-2.56', 'BG-6.5', 'BG-12.13', 'BG-18.66'];
+    const griefComfortIds = ['BG-2.11', 'BG-2.14', 'BG-2.56', 'BG-6.5', 'BG-12.13', 'BG-18.66'];
     griefComfortIds.forEach((cid, rank) => {
+      if (options.blockDistress && isVerseBlockedInDistress(cid)) return;
       const cIdx = idToIdx.get(cid);
       if (cIdx !== undefined) {
-        rrf.set(cIdx, (rrf.get(cIdx) ?? 0) + 1.1 / (18 + rank));
+        rrf.set(cIdx, (rrf.get(cIdx) ?? 0) + 1.15 / (18 + rank));
       }
     });
   }
 
-  // Fallback high-impact canonical verses if query had zero signal hits
-  if (rrf.size === 0) {
-    const defaults = ['BG-2.47', 'BG-6.5', 'BG-2.14', 'BG-18.66'];
-    defaults.forEach((id, rank) => {
-      const idx = idToIdx.get(id);
-      if (idx !== undefined) rrf.set(idx, 1 / (30 + rank));
-    });
+  // Hard distress/crisis verse blocklist filter (Tier 1, Tier 1B, and Tier 2)
+  if (options.blockDistress) {
+    for (const idx of Array.from(rrf.keys())) {
+      if (isVerseBlockedInDistress(index.ids[idx])) {
+        rrf.delete(idx);
+      }
+    }
+  }
+
+  const hasEvidence =
+    exactIndices.length > 0 ||
+    (options.boostedVerseIds?.length ?? 0) > 0 ||
+    hasVec ||
+    bm25Order.length > 0 ||
+    fuzzyOrder.length > 0 ||
+    ftsOrder.length > 0 ||
+    graphOrder.length > 0;
+
+  if (!hasEvidence || rrf.size === 0) {
+    return { results: [], relatedIds: [], hasEvidence: false };
   }
 
   const ranked = Array.from(rrf.entries())
@@ -790,7 +876,6 @@ export function retrieveHybridVerses(
     const rel = score / Math.max(0.0001, maxScore);
     const confidence = Math.min(99, Math.max(58, Math.round(62 + rel * 36)));
 
-    // Pick best matching concept label between query and verse
     let reasonConceptIdx = index.topConcepts[idx]?.[0] ?? 0;
     if (hasVec) {
       const off = idx * dims;
@@ -813,20 +898,21 @@ export function retrieveHybridVerses(
     };
   });
 
-  // Related graph neighbors (excluding already returned results)
   const used = new Set<number>(results.map((r) => r.verseIndex));
   const relatedSet = new Set<string>();
   for (const r of results.slice(0, 2)) {
     for (const nIdx of index.graph[r.verseIndex] ?? []) {
+      const nId = index.ids[nIdx];
+      if (options.blockDistress && isVerseBlockedInDistress(nId)) continue;
       if (!used.has(nIdx)) {
-        relatedSet.add(index.ids[nIdx]);
+        relatedSet.add(nId);
         if (relatedSet.size >= 4) break;
       }
     }
     if (relatedSet.size >= 4) break;
   }
 
-  return { results, relatedIds: Array.from(relatedSet) };
+  return { results, relatedIds: Array.from(relatedSet), hasEvidence: true };
 }
 
 function getConceptLabel(conceptId: string, lang: SupportedLang): string {
@@ -869,6 +955,100 @@ function formatVerseBadge(chapter: number, verse: number, lang: SupportedLang): 
       : `BG ${chapter}.${verse}`;
 }
 
+const LOW_CONFIDENCE_COPY: Record<SupportedLang, { opening: string; suggestions: string[] }> = {
+  bn: {
+    opening:
+      'পার্থ, তোমার এই প্রশ্নটির সাথে সরাসরি মিলে যায় এমন নির্দিষ্ট কোনো শ্লোক বা উপদেশ আমার গীতার ভাণ্ডারে এই মুহূর্তে নিশ্চিতভাবে পাইনি। ভুল তথ্য না দিয়ে আমি সত্যটাই বলছি—নিচের মতো করে প্রশ্নটি একটু স্পষ্ট করে লিখতে পারো, অথবা এই বিষয়টি নতুন সাজেশন হিসেবে পাঠাতে পারো।',
+    suggestions: [
+      'চাকরি ও ভবিষ্যৎ নিয়ে ভয় লাগছে, মন শান্ত করব কীভাবে?',
+      'ফলের আশা না করলে কাজ করব কেন?',
+      'গীতায় স্থিতপ্রজ্ঞ কাকে বলে?',
+    ],
+  },
+  en: {
+    opening:
+      'Partha, I did not find a direct canonical verse or verified teaching matching this exact question with confidence. Rather than inventing or forcing an unrelated verse, I prefer honesty—try rephrasing like one of the prompts below, or send this topic as a suggestion.',
+    suggestions: [
+      'How do I calm anxiety about my career and future?',
+      'Why work hard if you should not cling to results?',
+      'What does the Gita say about steady wisdom (Sthitaprajna)?',
+    ],
+  },
+  hi: {
+    opening:
+      'पार्थ, इस सटीक प्रश्न से सीधे मेल खाने वाला कोई प्रमाणित श्लोक मुझे इस समय विश्वासपूर्वक नहीं मिला। गलत उत्तर या अप्रासंगिक श्लोक थोपने के बजाय मैं सत्य कह रहा हूँ—आप नीचे दिए उदाहरणों की तरह प्रश्न स्पष्ट कर सकते हैं, या इस विषय का सुझाव भेज सकते हैं।',
+    suggestions: [
+      'भविष्य और करियर की चिंता शांत कैसे करूं?',
+      'फल की इच्छा बिना काम करने की प्रेरणा कहाँ से मिलेगी?',
+      'गीता में स्थितप्रज्ञ किसे कहा गया है?',
+    ],
+  },
+};
+
+function computeRelevanceTier(rank: number, hasExactOrModule: boolean): RelevanceTier {
+  if (rank === 0 && hasExactOrModule) return 'direct';
+  if (rank === 0) return 'direct';
+  if (rank === 1) return 'relevant';
+  return 'related';
+}
+
+function hydrateGlossaryEntry(entry: GlossaryEntry, lang: SupportedLang) {
+  return {
+    id: entry.id,
+    sanskrit: entry.sanskrit,
+    iast: entry.iast,
+    meaning: entry.meaning[lang],
+    example: entry.example[lang],
+    verseIds: entry.verseIds,
+  };
+}
+
+function buildEmptyResponseBase(
+  corpusVersion: string,
+  lang: SupportedLang,
+  lens: InterpretationLens,
+  addressStyle: AddressStyle,
+  depth: ResponseDepth
+): AskKrishnaResponse {
+  return {
+    ok: true,
+    corpusVersion,
+    safetyTriggered: false,
+    safetyTier: 'none',
+    safetyCategory: null,
+    tier2Banner: null,
+    injectionBlocked: false,
+    outOfScope: false,
+    outOfScopeCategory: null,
+    lowConfidence: false,
+    clarifySuggestions: [],
+    lang,
+    lens,
+    addressStyle,
+    depth,
+    emotion: 'neutral',
+    intent: 'new_question',
+    archetype: 'inner_study',
+    opening: '',
+    insight: '',
+    companionInsight: null,
+    guardrail: null,
+    comparison: null,
+    doubtCard: null,
+    atlasCard: null,
+    glossaryHighlights: [],
+    simpleSummary: null,
+    exampleStory: null,
+    storyParable: null,
+    steps: [],
+    sankalpaSuggestion: null,
+    reflectionQuestions: [],
+    verses: [],
+    relatedVerseIds: [],
+    followUpSuggestions: [],
+  };
+}
+
 /**
  * Main shared pure-TS Ask Shri Krishna pipeline (Stages A -> B -> C).
  * Works identically inside Cloudflare Worker (with D1 verses) and offline browser (with local corpus).
@@ -880,15 +1060,17 @@ export async function runAskKrishnaEngine(
 ): Promise<AskKrishnaResponse> {
   const lang: SupportedLang = request.lang === 'bn' || request.lang === 'hi' ? request.lang : 'en';
   const addressStyle: AddressStyle = request.addressStyle === 'friend' ? 'friend' : 'partha';
+  const depth: ResponseDepth =
+    request.depth === 'concise' || request.depth === 'detailed' ? request.depth : 'full';
   const addr = ADDRESS_LABEL[lang][addressStyle];
-  const history = (request.history ?? []).slice(-6);
+  const history = (request.history ?? []).slice(-10);
   const turnCount = history.length;
 
-  // Gather prior verse IDs & prior archetype from history
   const priorVerseIds: string[] = [];
   let priorArchetype: ArchetypeId | undefined;
   let lastUserQuestion = '';
   let priorEmotion: EmotionId | undefined;
+  let priorLens: InterpretationLens | undefined;
   for (const h of history) {
     if (h.role === 'assistant') {
       if (h.verseIds) {
@@ -900,6 +1082,7 @@ export async function runAskKrishnaEngine(
       }
       if (h.archetype) priorArchetype = h.archetype;
       if (h.emotion) priorEmotion = h.emotion;
+      if (h.lens) priorLens = h.lens;
     } else if (h.role === 'user' && h.text) {
       lastUserQuestion = h.text;
     }
@@ -908,77 +1091,38 @@ export async function runAskKrishnaEngine(
   const pick = (pool: string[], salt = 0): string =>
     pool[(deterministicHash(request.question) + turnCount + salt) % pool.length];
 
-  // Stage A0: Acute Safety Gate (always highest priority)
-  const safety = evaluateCoreSafety(request.question);
+  // Stage A0: Unified Multi-Tier Safety Shield (Tier 1 / 1B / Tier 2)
+  const safety = evaluateSafetyShield(request.question);
   if (safety.triggered) {
+    // Tier 1 / 1B: ZERO Shri Krishna roleplay, ZERO scripture verses, human compassion only
     return {
-      ok: true,
-      corpusVersion: index.corpusVersion,
+      ...buildEmptyResponseBase(index.corpusVersion, lang, request.lens, addressStyle, depth),
       safetyTriggered: true,
+      safetyTier: safety.tier,
       safetyCategory: safety.category,
-      injectionBlocked: false,
-      outOfScope: false,
-      outOfScopeCategory: null,
-      lang,
-      lens: request.lens,
-      addressStyle,
-      emotion: 'neutral',
-      intent: 'new_question',
-      archetype: 'inner_study',
-      opening: SAFETY_RESPONSE_TEXT[lang],
-      insight: '',
-      companionInsight: null,
-      guardrail: null,
-      comparison: null,
-      simpleSummary: null,
-      exampleStory: null,
-      storyParable: null,
-      steps: [],
-      sankalpaSuggestion: null,
-      reflectionQuestions: [],
-      verses: [],
-      relatedVerseIds: [],
-      followUpSuggestions: [],
+      opening: getCompassionateTier1Message(lang, safety.category),
     };
   }
+
+  const blockDistress = safety.blockDistressVerses;
+  const tier2Banner = safety.tier === 'tier2_distress' ? getTier2SupportBanner(lang) : null;
 
   // Stage A1: Prompt-Injection Guard
   if (isPromptInjectionAttempt(request.question)) {
     return {
-      ok: true,
-      corpusVersion: index.corpusVersion,
-      safetyTriggered: false,
-      safetyCategory: null,
+      ...buildEmptyResponseBase(index.corpusVersion, lang, request.lens, addressStyle, depth),
       injectionBlocked: true,
-      outOfScope: false,
-      outOfScopeCategory: null,
-      lang,
-      lens: request.lens,
-      addressStyle,
-      emotion: 'neutral',
-      intent: 'new_question',
-      archetype: 'inner_study',
+      safetyTier: safety.tier,
+      tier2Banner,
       opening: PROMPT_INJECTION_REPLY[lang].replace('{addr}', addr),
-      insight: '',
-      companionInsight: null,
-      guardrail: null,
-      comparison: null,
-      simpleSummary: null,
-      exampleStory: null,
-      storyParable: null,
-      steps: [],
-      sankalpaSuggestion: null,
-      reflectionQuestions: [],
-      verses: [],
-      relatedVerseIds: [],
       followUpSuggestions: ['go_deeper', 'next_verse'],
     };
   }
 
-  // Stage A1b: Out-of-scope factual/professional boundary guard (never fake medical/financial/legal/code advice)
+  // Stage A1b: Out-of-scope factual/professional boundary guard
   const oosCategory = detectOutOfScope(request.question);
   if (oosCategory) {
-    const oosVersesIds =
+    const rawOosIds =
       oosCategory === 'financial_tips'
         ? ['BG-2.47', 'BG-2.48']
         : oosCategory === 'medical_advice'
@@ -988,17 +1132,25 @@ export async function runAskKrishnaEngine(
             : oosCategory === 'coding_homework'
               ? ['BG-6.35', 'BG-2.47']
               : ['BG-2.70', 'BG-6.5'];
+    const oosVersesIds = blockDistress ? rawOosIds.filter((id) => !isVerseBlockedInDistress(id)) : rawOosIds;
     const oosMap = await resolveVerses(oosVersesIds);
     const oosVerses: RetrievedVerseResult[] = [];
-    for (const vid of oosVersesIds) {
+    for (let i = 0; i < oosVersesIds.length; i++) {
+      const vid = oosVersesIds[i];
       const v = oosMap.get(vid);
       if (!v || !isValidCanonicalVerseId(v.id)) continue;
+      const sp = getVerseSpeaker(v.id);
+      const tier: RelevanceTier = i === 0 ? 'relevant' : 'related';
       oosVerses.push({
         id: v.id,
         chapter: v.chapter,
         verse: v.verse,
+        speaker: sp,
+        speakerLabel: SPEAKER_LABELS[sp][lang],
         score: 0.5,
-        confidence: 76,
+        confidence: 74,
+        relevanceTier: tier,
+        relevanceTierLabel: RELEVANCE_TIER_LABELS[tier][lang],
         reason: lang === 'bn' ? 'প্রতিফলনের সহায়ক' : lang === 'hi' ? 'चिंतन सहायक' : 'Reflective Companion',
         reasonConceptId: 'clarity_wisdom',
         sanskrit: v.sanskrit,
@@ -1016,40 +1168,24 @@ export async function runAskKrishnaEngine(
       });
     }
     return {
-      ok: true,
-      corpusVersion: index.corpusVersion,
-      safetyTriggered: false,
-      safetyCategory: null,
-      injectionBlocked: false,
+      ...buildEmptyResponseBase(index.corpusVersion, lang, request.lens, addressStyle, depth),
+      safetyTier: safety.tier,
+      safetyCategory: safety.category,
+      tier2Banner,
       outOfScope: true,
       outOfScopeCategory: oosCategory,
-      lang,
-      lens: request.lens,
-      addressStyle,
-      emotion: 'neutral',
-      intent: 'new_question',
-      archetype: 'inner_study',
       opening: sanitizeScriptText(OUT_OF_SCOPE_REPLY[lang][oosCategory].replace('{addr}', addr), lang),
-      insight: '',
-      companionInsight: null,
-      guardrail: null,
-      comparison: null,
-      simpleSummary: null,
-      exampleStory: null,
-      storyParable: null,
-      steps: [],
-      sankalpaSuggestion: null,
-      reflectionQuestions: [],
       verses: oosVerses,
-      relatedVerseIds: [],
       followUpSuggestions: ['simplify', 'action_plan'],
     };
   }
 
   // Stage A2: Parse refs, intent, concepts, emotion, archetype
-  const explicitRefs = parseVerseReferences(request.question);
+  const explicitRefs = parseVerseReferences(request.question).filter(
+    (id) => !blockDistress || !isVerseBlockedInDistress(id)
+  );
   const { intent, requestedLens } = classifyFollowUpIntent(request.question, explicitRefs, history.length > 0);
-  const activeLens: InterpretationLens = requestedLens ?? request.lens;
+  const activeLens: InterpretationLens = requestedLens ?? request.lens ?? priorLens ?? 'modern';
 
   const isCarryoverIntent =
     intent === 'simplify' ||
@@ -1059,7 +1195,6 @@ export async function runAskKrishnaEngine(
     intent === 'switch_lens' ||
     intent === 'why_meaning';
 
-  // For contextual follow-ups without new keywords, blend prior user question context
   const effectiveQuery =
     (isCarryoverIntent || intent === 'go_deeper' || intent === 'next_verse') &&
     explicitRefs.length === 0 &&
@@ -1067,66 +1202,109 @@ export async function runAskKrishnaEngine(
       ? `${lastUserQuestion} ${request.question}`.trim()
       : request.question;
 
+  // Stage A3: Check Doubt Resolvers, Upadesh Playbooks, Krishna Atlas, Encyclopedia & Glossary
+  const knowledge = routeKnowledgeModules(
+    isCarryoverIntent && priorVerseIds.length > 0 ? request.question : effectiveQuery,
+    { blockDistress, lang }
+  );
+
   const { vec: queryVec, activeConcepts, expandedTokens } = buildQueryConceptVector(effectiveQuery);
   const freshEmotion = classifyEmotion(activeConcepts, request.question, explicitRefs);
+  const pbEmotion = knowledge.playbook?.emotionTag as EmotionId | undefined;
   const emotion: EmotionId =
-    isCarryoverIntent && priorEmotion && freshEmotion === 'neutral' ? priorEmotion : freshEmotion;
+    isCarryoverIntent && priorEmotion && freshEmotion === 'neutral'
+      ? priorEmotion
+      : pbEmotion && pbEmotion in EMOTION_OPENINGS[lang] && freshEmotion === 'neutral'
+        ? pbEmotion
+        : freshEmotion;
   const archetype: ArchetypeId =
     (isCarryoverIntent || intent === 'go_deeper' || intent === 'next_verse') && priorArchetype && explicitRefs.length === 0
       ? priorArchetype
       : selectArchetype(activeConcepts, emotion, explicitRefs);
 
-  // Stage B: Hybrid Retrieval (reuse prior primary verse on simplify/example/story/action/switch_lens when available)
-  let retrievedIds: string[];
-  let relatedIds: string[] = [];
-  let candidates: HybridCandidate[] = [];
-
+  // Stage B: Hybrid Retrieval
   const stayOnPrior = isCarryoverIntent && explicitRefs.length === 0 && priorVerseIds.length > 0;
+  const hybrid = stayOnPrior
+    ? retrieveHybridVerses(effectiveQuery, index, {
+        explicitRefs: priorVerseIds.slice(0, 3).filter((id) => !blockDistress || !isVerseBlockedInDistress(id)),
+        queryVec,
+        expandedTokens,
+        intent: 'new_question',
+        priorVerseIds: [],
+        externalLexicalRanks: request.externalLexicalRanks,
+        boostedVerseIds: knowledge.boostedVerseIds,
+        blockDistress,
+        topK: depth === 'detailed' ? 4 : 3,
+      })
+    : retrieveHybridVerses(effectiveQuery, index, {
+        explicitRefs,
+        queryVec,
+        expandedTokens,
+        intent,
+        priorVerseIds,
+        externalLexicalRanks: request.externalLexicalRanks,
+        boostedVerseIds: knowledge.boostedVerseIds,
+        blockDistress,
+        topK: intent === 'compare' ? 2 : depth === 'detailed' ? 4 : 3,
+      });
 
-  if (stayOnPrior) {
-    const pinned = priorVerseIds.slice(0, 3);
-    const hybrid = retrieveHybridVerses(effectiveQuery, index, {
-      explicitRefs: pinned,
-      queryVec,
-      expandedTokens,
-      intent: 'new_question',
-      priorVerseIds: [],
-      externalLexicalRanks: request.externalLexicalRanks,
-      topK: 4,
-    });
-    candidates = hybrid.results;
-    relatedIds = hybrid.relatedIds;
-    retrievedIds = candidates.map((c) => c.id);
-  } else {
-    const hybrid = retrieveHybridVerses(effectiveQuery, index, {
-      explicitRefs,
-      queryVec,
-      expandedTokens,
-      intent,
-      priorVerseIds,
-      externalLexicalRanks: request.externalLexicalRanks,
-      topK: intent === 'compare' ? 2 : 3,
-    });
-    candidates = hybrid.results;
-    relatedIds = hybrid.relatedIds;
-    retrievedIds = candidates.map((c) => c.id);
+  // Strict Minimum Confidence Cutoff: never force unrelated verses for gibberish or unknowns
+  const hasGenuineSignal =
+    stayOnPrior ||
+    explicitRefs.length > 0 ||
+    knowledge.hasStrongMatch ||
+    activeConcepts.size > 0 ||
+    (request.externalLexicalRanks?.size ?? 0) > 0;
+
+  // Check if a raw query is random gibberish/non-meaningful ASCII or too vague with zero concept matches
+  const isGibberishOrNoSignal =
+    !hasGenuineSignal &&
+    (!hybrid.hasEvidence ||
+      hybrid.results.length === 0 ||
+      expandedTokens.length === 0 ||
+      (activeConcepts.size === 0 && hybrid.results[0].score < 0.045));
+
+  if (isGibberishOrNoSignal) {
+    const copy = LOW_CONFIDENCE_COPY[lang];
+    return {
+      ...buildEmptyResponseBase(index.corpusVersion, lang, activeLens, addressStyle, depth),
+      safetyTier: safety.tier,
+      safetyCategory: safety.category,
+      tier2Banner,
+      lowConfidence: true,
+      clarifySuggestions: copy.suggestions,
+      opening: copy.opening,
+      followUpSuggestions: ['simplify', 'next_verse'],
+    };
   }
+
+  const candidates = hybrid.results;
+  const relatedIds = hybrid.relatedIds;
+  const retrievedIds = candidates.map((c) => c.id);
 
   // Hydrate verbatim authoritative verses (from D1 or local corpus)
   const verseMap = await resolveVerses(retrievedIds);
   const verifiedSet = new Set<string>();
   const verses: RetrievedVerseResult[] = [];
 
-  for (const cand of candidates) {
+  for (let i = 0; i < candidates.length; i++) {
+    const cand = candidates[i];
+    if (blockDistress && isVerseBlockedInDistress(cand.id)) continue;
     const v = verseMap.get(cand.id);
     if (!v || !isValidCanonicalVerseId(v.id)) continue;
     verifiedSet.add(v.id);
+    const sp = getVerseSpeaker(v.id);
+    const relTier = computeRelevanceTier(i, explicitRefs.length > 0 || knowledge.hasStrongMatch);
     verses.push({
       id: v.id,
       chapter: v.chapter,
       verse: v.verse,
+      speaker: sp,
+      speakerLabel: SPEAKER_LABELS[sp][lang],
       score: cand.score,
       confidence: cand.confidence,
+      relevanceTier: relTier,
+      relevanceTierLabel: RELEVANCE_TIER_LABELS[relTier][lang],
       reason: getConceptLabel(cand.reasonConceptId, lang),
       reasonConceptId: cand.reasonConceptId,
       sanskrit: v.sanskrit,
@@ -1146,8 +1324,8 @@ export async function runAskKrishnaEngine(
 
   const primary = verses[0];
   const secondary = verses[1];
-  const guide = ARCHETYPE_GUIDE[lang][archetype];
-  const openingPool = EMOTION_OPENINGS[lang][emotion];
+  const guide = ARCHETYPE_GUIDE[lang][archetype] ?? ARCHETYPE_GUIDE[lang].inner_study;
+  const openingPool = EMOTION_OPENINGS[lang][emotion] ?? EMOTION_OPENINGS[lang].neutral;
   const lensBridge = pick(LENS_BRIDGES[lang][activeLens], 1);
   const guardrailPrefix = pick(GUARDRAIL_INTRO[lang], 2);
   const companionPrefix = pick(SECOND_VERSE_BRIDGE[lang], 3);
@@ -1157,10 +1335,27 @@ export async function runAskKrishnaEngine(
   let companionInsight: string | null = null;
   let guardrail: string | null = null;
   let comparison: AskKrishnaResponse['comparison'] = null;
+  let doubtCard: DoubtCard | null = null;
   let simpleSummary: string | null = null;
   let exampleStory: string | null = null;
   let storyParable: string | null = null;
   let steps: string[] = [];
+  let reflectionQuestions: string[] = guide.questions.map((q) => sanitizeScriptText(q, lang));
+
+  // Build persuasive 6-part DoubtCard when a doubt resolver matched
+  if (knowledge.doubt && intent !== 'compare' && intent !== 'simplify') {
+    const d = knowledge.doubt;
+    doubtCard = {
+      id: d.id,
+      question: sanitizeScriptText(d.question[lang], lang),
+      validate: sanitizeScriptText(d.validate[lang], lang),
+      reframe: sanitizeScriptText(d.reframe[lang], lang),
+      logic: sanitizeScriptText(d.logic[lang], lang),
+      analogy: sanitizeScriptText(d.analogy[lang], lang),
+      notMean: sanitizeScriptText(d.notMean[lang], lang),
+      reflection: sanitizeScriptText(d.reflection[lang], lang),
+    };
+  }
 
   if (intent === 'compare' && primary && secondary) {
     const ch = COMPARE_HEADER[lang];
@@ -1175,20 +1370,20 @@ export async function runAskKrishnaEngine(
       rows: [
         {
           verseId: primary.id,
-          label: formatVerseBadge(primary.chapter, primary.verse, lang),
+          label: `${formatVerseBadge(primary.chapter, primary.verse, lang)} · ${primary.speakerLabel}`,
           coreTeaching: sanitizeScriptText(primary.meaning, lang),
           practicalFocus: sanitizeScriptText(primary.interpretations[activeLens], lang),
         },
         {
           verseId: secondary.id,
-          label: formatVerseBadge(secondary.chapter, secondary.verse, lang),
+          label: `${formatVerseBadge(secondary.chapter, secondary.verse, lang)} · ${secondary.speakerLabel}`,
           coreTeaching: sanitizeScriptText(secondary.meaning, lang),
           practicalFocus: sanitizeScriptText(secondary.interpretations[activeLens], lang),
         },
       ],
       summary: sanitizeScriptText(ch.summary, lang),
     };
-    steps = guide.steps.slice(0, 2);
+    steps = guide.steps.slice(0, depth === 'concise' ? 1 : 2);
   } else if (intent === 'simplify' && primary) {
     simpleSummary = sanitizeScriptText(guide.simplify, lang);
     opening = sanitizeScriptText(
@@ -1210,7 +1405,7 @@ export async function runAskKrishnaEngine(
           : `${addr}, let this brief parable hold the teaching gently:`,
       lang
     );
-    storyParable = sanitizeScriptText(guide.story, lang);
+    storyParable = sanitizeScriptText(knowledge.playbook?.analogy[lang] ?? guide.story, lang);
     insight = sanitizeScriptText(`${lensBridge} ${primary.interpretations[activeLens]}`, lang);
     steps = [guide.steps[0]];
   } else if (intent === 'give_example' && primary) {
@@ -1222,9 +1417,9 @@ export async function runAskKrishnaEngine(
           : `${addr}, let us picture how this lives inside an everyday moment:`,
       lang
     );
-    exampleStory = sanitizeScriptText(guide.example, lang);
+    exampleStory = sanitizeScriptText(knowledge.playbook?.analogy[lang] ?? guide.example, lang);
     insight = sanitizeScriptText(`${lensBridge} ${primary.interpretations[activeLens]}`, lang);
-    steps = guide.steps.slice(0, 2);
+    steps = (knowledge.playbook?.steps[lang] ?? guide.steps).slice(0, 2);
   } else if (intent === 'action_plan' && primary) {
     opening = sanitizeScriptText(
       lang === 'bn'
@@ -1235,7 +1430,31 @@ export async function runAskKrishnaEngine(
       lang
     );
     insight = sanitizeScriptText(primary.interpretations[activeLens], lang);
-    steps = guide.steps;
+    steps = knowledge.doubt?.steps[lang] ?? knowledge.playbook?.steps[lang] ?? guide.steps;
+  } else if (doubtCard && primary) {
+    opening = doubtCard.validate;
+    insight = sanitizeScriptText(`${doubtCard.reframe} ${doubtCard.logic}`, lang);
+    storyParable = doubtCard.analogy;
+    guardrail = sanitizeScriptText(`${guardrailPrefix}${doubtCard.notMean}`, lang);
+    steps = knowledge.doubt!.steps[lang];
+    reflectionQuestions = [doubtCard.reflection, ...guide.questions.slice(0, 1).map((q) => sanitizeScriptText(q, lang))];
+  } else if (knowledge.atlas && primary) {
+    opening = sanitizeScriptText(
+      lang === 'bn'
+        ? `${addr}, ${knowledge.atlas.title.bn} সম্পর্কে প্রামাণিক সারসংক্ষেপ দেখো:`
+        : lang === 'hi'
+          ? `${addr}, ${knowledge.atlas.title.hi} का प्रामाणिक सार सुनो:`
+          : `${addr}, here is the verified Gita overview of ${knowledge.atlas.title.en}:`,
+      lang
+    );
+    insight = sanitizeScriptText(
+      `${knowledge.atlas.summary[lang]} ${lensBridge} ${primary.interpretations[activeLens]}`,
+      lang
+    );
+    if (knowledge.atlas.extra) {
+      guardrail = sanitizeScriptText(knowledge.atlas.extra[lang], lang);
+    }
+    steps = depth === 'concise' ? [guide.steps[0]] : guide.steps;
   } else if (intent === 'go_deeper' && primary) {
     opening = sanitizeScriptText(
       lang === 'bn'
@@ -1251,16 +1470,50 @@ export async function runAskKrishnaEngine(
     }
     guardrail = sanitizeScriptText(`${guardrailPrefix}${primary.whatItDoesNotMean}`, lang);
     steps = guide.steps;
-  } else if (primary) {
-    insight = sanitizeScriptText(
-      `${primary.context} ${primary.whyThisVerse} ${lensBridge} ${primary.interpretations[activeLens]}`,
-      lang
-    );
-    if (secondary) {
+  } else if (knowledge.playbook && primary) {
+    opening = sanitizeScriptText(knowledge.playbook.opening[lang], lang);
+    insight = sanitizeScriptText(`${primary.context} ${lensBridge} ${primary.interpretations[activeLens]}`, lang);
+    storyParable = depth === 'concise' ? null : sanitizeScriptText(knowledge.playbook.analogy[lang], lang);
+    if (secondary && depth !== 'concise') {
       companionInsight = sanitizeScriptText(`${companionPrefix} ${secondary.meaning}`, lang);
     }
-    guardrail = sanitizeScriptText(`${guardrailPrefix}${primary.whatItDoesNotMean}`, lang);
-    steps = guide.steps;
+    guardrail = depth === 'concise' ? null : sanitizeScriptText(`${guardrailPrefix}${knowledge.playbook.notMean[lang]}`, lang);
+    steps = depth === 'concise' ? [knowledge.playbook.steps[lang][0]] : [...knowledge.playbook.steps[lang]];
+    reflectionQuestions = knowledge.playbook.questions[lang].map((q) => sanitizeScriptText(q, lang));
+  } else if (primary) {
+    insight =
+      depth === 'concise'
+        ? sanitizeScriptText(primary.interpretations[activeLens], lang)
+        : sanitizeScriptText(
+            `${primary.context} ${primary.whyThisVerse} ${lensBridge} ${primary.interpretations[activeLens]}`,
+            lang
+          );
+    if (secondary && depth !== 'concise') {
+      companionInsight = sanitizeScriptText(`${companionPrefix} ${secondary.meaning}`, lang);
+    }
+    guardrail = depth === 'concise' ? null : sanitizeScriptText(`${guardrailPrefix}${primary.whatItDoesNotMean}`, lang);
+    steps = depth === 'concise' ? [guide.steps[0]] : guide.steps;
+  }
+
+  // Depth mode shaping: Concise keeps response light and direct
+  if (depth === 'concise') {
+    companionInsight = null;
+    if (steps.length > 1) steps = steps.slice(0, 1);
+    reflectionQuestions = reflectionQuestions.slice(0, 1);
+  }
+
+  // Populate interactive Sanskrit glossary highlights for Master Study mode or direct glossary queries
+  const glossaryMap = new Map<string, ReturnType<typeof hydrateGlossaryEntry>>();
+  if (knowledge.glossaryTerm) {
+    glossaryMap.set(knowledge.glossaryTerm.id, hydrateGlossaryEntry(knowledge.glossaryTerm, lang));
+  }
+  if (depth === 'detailed' && primary) {
+    const scanText = `${request.question} ${primary.sanskrit} ${primary.meaning} ${primary.interpretations[activeLens]}`;
+    for (const term of findGlossaryTermsInText(scanText, 6)) {
+      if (!glossaryMap.has(term.id)) {
+        glossaryMap.set(term.id, hydrateGlossaryEntry(term, lang));
+      }
+    }
   }
 
   const sankalpaSuggestion =
@@ -1272,7 +1525,6 @@ export async function runAskKrishnaEngine(
         }
       : null;
 
-  // Hard citation integrity gate across generated prose
   opening = enforceCitationIntegrity(opening, verifiedSet);
   insight = enforceCitationIntegrity(insight, verifiedSet);
   companionInsight = companionInsight ? enforceCitationIntegrity(companionInsight, verifiedSet) : null;
@@ -1293,13 +1545,18 @@ export async function runAskKrishnaEngine(
     ok: true,
     corpusVersion: index.corpusVersion,
     safetyTriggered: false,
-    safetyCategory: null,
+    safetyTier: safety.tier,
+    safetyCategory: safety.category,
+    tier2Banner,
     injectionBlocked: false,
     outOfScope: false,
     outOfScopeCategory: null,
+    lowConfidence: false,
+    clarifySuggestions: [],
     lang,
     lens: activeLens,
     addressStyle,
+    depth,
     emotion,
     intent,
     archetype,
@@ -1308,14 +1565,17 @@ export async function runAskKrishnaEngine(
     companionInsight,
     guardrail,
     comparison,
+    doubtCard,
+    atlasCard: knowledge.atlas,
+    glossaryHighlights: Array.from(glossaryMap.values()),
     simpleSummary,
     exampleStory,
     storyParable,
     steps,
     sankalpaSuggestion,
-    reflectionQuestions: guide.questions.map((q) => sanitizeScriptText(q, lang)),
+    reflectionQuestions,
     verses,
-    relatedVerseIds: relatedIds.filter((id) => isValidCanonicalVerseId(id)),
+    relatedVerseIds: relatedIds.filter((id) => isValidCanonicalVerseId(id) && (!blockDistress || !isVerseBlockedInDistress(id))),
     followUpSuggestions,
   };
 }

@@ -1,5 +1,9 @@
+import { containsAnyCrisisSignal } from '../../src/core/safetyShield';
+
 export type SupportedLanguage = 'bn' | 'en' | 'hi';
 export type InterpretationLens = 'modern' | 'advaita' | 'bhakti';
+export type AskResponseDepth = 'concise' | 'full' | 'detailed';
+export type AskFeedbackRating = 'helpful' | 'inaccurate' | 'suggestion';
 
 // Exact canonical 700-verse edition counts (index = chapter number 1..18)
 export const CHAPTER_VERSE_COUNTS: Readonly<Record<number, number>> = {
@@ -237,6 +241,7 @@ export interface AskHistoryEntry {
     | 'curiosity_study'
     | 'neutral';
   lens?: InterpretationLens;
+  depth?: AskResponseDepth;
 }
 
 export interface ParsedAskRequest {
@@ -244,10 +249,23 @@ export interface ParsedAskRequest {
   lang: SupportedLanguage;
   lens: InterpretationLens;
   addressStyle: AskAddressStyle;
+  depth: AskResponseDepth;
   history: AskHistoryEntry[];
 }
 
+export interface ParsedAskFeedbackRequest {
+  rating: AskFeedbackRating;
+  lang: SupportedLanguage;
+  lens: InterpretationLens;
+  topVerseIds: string[];
+  note: string;
+  noteRedacted: boolean;
+  queryText: string;
+}
+
 const VALID_LENSES = new Set<InterpretationLens>(['modern', 'advaita', 'bhakti']);
+const VALID_DEPTHS = new Set<AskResponseDepth>(['concise', 'full', 'detailed']);
+const VALID_FEEDBACK_RATINGS = new Set<AskFeedbackRating>(['helpful', 'inaccurate', 'suggestion']);
 const VALID_EMOTIONS = new Set<string>([
   'anxiety_fear',
   'grief_loss',
@@ -280,7 +298,7 @@ const VALID_ARCHETYPES = new Set<string>([
 
 /**
  * Strictly validates and sanitizes POST /api/v1/ask payloads.
- * Caps question to 2-800 chars and history to 6 bounded turns.
+ * Caps question to 2-800 chars and history to 10 bounded turns.
  */
 export function parseAskRequestBody(raw: unknown): { ok: true; data: ParsedAskRequest } | { ok: false; error: string } {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
@@ -303,10 +321,14 @@ export function parseAskRequestBody(raw: unknown): { ok: true; data: ParsedAskRe
     ? (lensRaw as InterpretationLens)
     : 'modern';
   const addressStyle: AskAddressStyle = obj.addressStyle === 'friend' ? 'friend' : 'partha';
+  const depthRaw = typeof obj.depth === 'string' ? obj.depth.trim().toLowerCase() : 'full';
+  const depth: AskResponseDepth = VALID_DEPTHS.has(depthRaw as AskResponseDepth)
+    ? (depthRaw as AskResponseDepth)
+    : 'full';
 
   const history: AskHistoryEntry[] = [];
   if (Array.isArray(obj.history)) {
-    for (const item of obj.history.slice(-6)) {
+    for (const item of obj.history.slice(-10)) {
       if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
       const h = item as Record<string, unknown>;
       const role = h.role === 'user' ? 'user' : h.role === 'assistant' ? 'assistant' : null;
@@ -339,14 +361,74 @@ export function parseAskRequestBody(raw: unknown): { ok: true; data: ParsedAskRe
       if (typeof h.lens === 'string' && VALID_LENSES.has(h.lens as InterpretationLens)) {
         entry.lens = h.lens as InterpretationLens;
       }
+      if (typeof h.depth === 'string' && VALID_DEPTHS.has(h.depth as AskResponseDepth)) {
+        entry.depth = h.depth as AskResponseDepth;
+      }
       history.push(entry);
     }
   }
 
   return {
     ok: true,
-    data: { question, lang, lens, addressStyle, history },
+    data: { question, lang, lens, addressStyle, depth, history },
   };
 }
+
+/**
+ * Strictly validates anonymous POST /api/v1/ask/feedback payloads.
+ * Redacts note and queryText whenever any Tier 1/1B/2 crisis signal is detected so
+ * sensitive personal crisis text is never persisted.
+ */
+export function parseAskFeedbackBody(
+  raw: unknown
+): { ok: true; data: ParsedAskFeedbackRequest } | { ok: false; error: string } {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, error: 'Invalid request format.' };
+  }
+  const obj = raw as Record<string, unknown>;
+  const ratingRaw = typeof obj.rating === 'string' ? obj.rating.trim().toLowerCase() : '';
+  if (!VALID_FEEDBACK_RATINGS.has(ratingRaw as AskFeedbackRating)) {
+    return { ok: false, error: 'Invalid feedback rating. Expected helpful, inaccurate, or suggestion.' };
+  }
+  const rating = ratingRaw as AskFeedbackRating;
+
+  const lang = parseLanguageQuery(typeof obj.lang === 'string' ? obj.lang : 'en') ?? 'en';
+  const lensRaw = typeof obj.lens === 'string' ? obj.lens.trim().toLowerCase() : 'modern';
+  const lens: InterpretationLens = VALID_LENSES.has(lensRaw as InterpretationLens)
+    ? (lensRaw as InterpretationLens)
+    : 'modern';
+
+  const topVerseIds: string[] = [];
+  if (Array.isArray(obj.topVerseIds)) {
+    for (const vid of obj.topVerseIds.slice(0, 5)) {
+      if (typeof vid === 'string') {
+        const norm = normalizeCanonicalVerseId(vid);
+        if (norm && !topVerseIds.includes(norm)) topVerseIds.push(norm);
+      }
+    }
+  }
+
+  const sanitizedNote = sanitizeReportReason(obj.note, 300);
+  const noteRedacted = sanitizedNote.length > 0 && containsAnyCrisisSignal(sanitizedNote);
+  const note = noteRedacted ? '' : sanitizedNote;
+
+  const sanitizedQuery = sanitizeReportReason(obj.queryText, 400);
+  const queryRedacted = sanitizedQuery.length > 0 && containsAnyCrisisSignal(sanitizedQuery);
+  const queryText = queryRedacted ? '' : sanitizedQuery;
+
+  return {
+    ok: true,
+    data: {
+      rating,
+      lang,
+      lens,
+      topVerseIds,
+      note,
+      noteRedacted,
+      queryText,
+    },
+  };
+}
+
 
 

@@ -9,6 +9,7 @@ export interface SemanticIndexData {
   avgDocLen: number;
   ids: string[];
   meta: number[][];
+  speakers?: number[];
   docLen: number[];
   vectorsB64: string;
   topConcepts: number[][];

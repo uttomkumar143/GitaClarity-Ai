@@ -13,7 +13,22 @@ const HELPLINES: Array<{
   region: Record<Language, string>;
   name: Record<Language, string>;
   phone: Record<Language, string>;
+  needsVerification?: boolean;
 }> = [
+  {
+    id: 'intl',
+    region: { en: 'Worldwide (Recommended)', bn: 'বিশ্বব্যাপী (প্রাথমিক)', hi: 'विश्वव्यापी (प्रमुख)' },
+    name: {
+      en: 'Official local crisis directory',
+      bn: 'আপনার দেশের সরকারি/বিশ্বস্ত সহায়তা খুঁজুন',
+      hi: 'अपने देश की आधिकारिक हेल्पलाइन खोजें',
+    },
+    phone: {
+      en: 'findahelpline.com',
+      bn: 'findahelpline.com',
+      hi: 'findahelpline.com',
+    },
+  },
   {
     id: 'bd',
     region: { en: 'Bangladesh', bn: 'বাংলাদেশ', hi: 'बांग्लादेश' },
@@ -27,6 +42,7 @@ const HELPLINES: Array<{
       bn: '+880 1779-554391 / জরুরি 999',
       hi: '+880 1779-554391 / आपातकाल 999',
     },
+    needsVerification: true,
   },
   {
     id: 'in',
@@ -41,6 +57,7 @@ const HELPLINES: Array<{
       bn: '14416 বা 1800-891-4416 / জরুরি 112',
       hi: '14416 या 1800-891-4416 / आपातकाल 112',
     },
+    needsVerification: true,
   },
   {
     id: 'us',
@@ -55,6 +72,7 @@ const HELPLINES: Array<{
       bn: 'কল বা বার্তা 988 / জরুরি 911',
       hi: 'कॉल या संदेश 988 / आपातकाल 911',
     },
+    needsVerification: true,
   },
   {
     id: 'uk',
@@ -69,20 +87,7 @@ const HELPLINES: Array<{
       bn: '116 123 / জরুরি 999',
       hi: '116 123 / आपातकाल 999',
     },
-  },
-  {
-    id: 'intl',
-    region: { en: 'International', bn: 'আন্তর্জাতিক', hi: 'अंतर्राष्ट्रीय' },
-    name: {
-      en: 'Find a local helpline',
-      bn: 'আপনার দেশের সহায়তা খুঁজুন',
-      hi: 'अपने देश की हेल्पलाइन खोजें',
-    },
-    phone: {
-      en: 'findahelpline.com',
-      bn: 'findahelpline.com',
-      hi: 'findahelpline.com',
-    },
+    needsVerification: true,
   },
 ];
 
@@ -95,6 +100,12 @@ const CATEGORY_LABELS: Record<Exclude<SafetyResult['category'], null>, Record<La
 
 export function SafetyGate({ language, safetyResult, onReturn }: SafetyGateProps) {
   const s = UI_STRINGS[language].safety;
+  const verifyNotice =
+    language === 'bn'
+      ? 'কোনো আঞ্চলিক নম্বর পরিবর্তিত হয়ে থাকলে তাৎক্ষণিকভাবে findahelpline.com অথবা আপনার দেশের সরকারি জরুরি নম্বরে যোগাযোগ করুন।'
+      : language === 'hi'
+        ? 'यदि कोई क्षेत्रीय नंबर बदल गया हो तो कृपया तुरंत findahelpline.com या अपने देश के आधिकारिक आपातकालीन नंबर पर संपर्क करें।'
+        : 'Regional helpline numbers can change—if any number is unavailable, please use findahelpline.com or your local emergency services immediately.';
 
   return (
     <section
@@ -138,13 +149,26 @@ export function SafetyGate({ language, safetyResult, onReturn }: SafetyGateProps
                   <span className="mx-2 text-[var(--ink-faint)]" aria-hidden="true">·</span>
                   <span className="text-sm text-[var(--ink-muted)]">{line.name[language]}</span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-sm font-mono-tabular text-[var(--accent)] font-medium shrink-0 sm:whitespace-nowrap">
-                  <PhoneCall className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  {line.phone[language]}
-                </span>
+                {line.id === 'intl' ? (
+                  <a
+                    href="https://findahelpline.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm font-mono-tabular text-[var(--accent)] font-semibold hover:underline shrink-0 sm:whitespace-nowrap"
+                  >
+                    <PhoneCall className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    {line.phone[language]}
+                  </a>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-sm font-mono-tabular text-[var(--accent)] font-medium shrink-0 sm:whitespace-nowrap">
+                    <PhoneCall className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    {line.phone[language]}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
+          <p className="text-xs text-[var(--ink-faint)] leading-relaxed pt-1">{verifyNotice}</p>
         </div>
 
         <div className="pt-2">

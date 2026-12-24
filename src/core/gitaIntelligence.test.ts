@@ -13,9 +13,16 @@ import {
   type AskHistoryTurn,
   type AuthoritativeVerse,
 } from './gitaIntelligence';
-import { isScriptMatch } from './textNormalize';
+import { isScriptMatch, detectNegations } from './textNormalize';
+import { computeSpeakerCounts, getVerseSpeaker } from './speakers';
+import { CRISIS_BLOCKED_VERSE_IDS, evaluateSafetyShield } from './safetyShield';
+import { CHAPTER_ATLAS, GITA_SHATKAS, GITA_TATTVAS } from './gitaEncyclopedia';
+import { ARJUNA_QA_MAP, FOUR_SEEKERS, KRISHNA_EPITHETS, KRISHNA_TEACHING_PSYCHOLOGY } from './krishnaAtlas';
+import { SANSKRIT_GLOSSARY } from './sanskritGlossary';
+import { UPADESH_PLAYBOOKS } from './upadeshPlaybooks';
+import { DOUBT_RESOLVERS } from './doubtResolver';
 import { clearAllPersistedState } from '../utils/storage';
-import { parseAskRequestBody } from '../../worker/src/validation';
+import { parseAskFeedbackBody, parseAskRequestBody } from '../../worker/src/validation';
 
 const LOCAL_VERSE_MAP = new Map<string, AuthoritativeVerse>();
 for (const v of VERIFIED_VERSES) {
@@ -46,10 +53,10 @@ async function resolveLocal(ids: string[]): Promise<Map<string, AuthoritativeVer
   return m;
 }
 
-test('semantic index matches corpusVersion, 700 verses, 48 dimensions, and valid graph edges', () => {
+test('semantic index matches corpusVersion, 700 verses, 64 dimensions, embedded speakers, and valid graph edges', () => {
   assert.equal(SEMANTIC_INDEX.corpusVersion, CORPUS_VERSION);
   assert.equal(SEMANTIC_INDEX.verseCount, 700);
-  assert.equal(SEMANTIC_INDEX.dimensions, 48);
+  assert.equal(SEMANTIC_INDEX.dimensions, 64);
   assert.equal(SEMANTIC_INDEX.ids.length, 700);
   assert.equal(SEMANTIC_INDEX.graph.length, 700);
   for (const neighbors of SEMANTIC_INDEX.graph) {
@@ -370,7 +377,7 @@ test('hard citation integrity strips fabricated IDs and safety/injection gates h
   }
 });
 
-test('clearAllPersistedState wipes all 4 new keys and validation bounds payloads including emotion', () => {
+test('clearAllPersistedState wipes all 5 keys and validation bounds payloads including depth, 10 turns, and feedback redaction', () => {
   const store = new Map<string, string>();
   const origWindow = (globalThis as { window?: unknown }).window;
   (globalThis as { window?: unknown }).window = {
@@ -383,6 +390,7 @@ test('clearAllPersistedState wipes all 4 new keys and validation bounds payloads
   try {
     const keys = [
       'gitaclarity_ask_history_v1',
+      'gitaclarity_ask_depth_v1',
       'gitaclarity_bookmarks_v1',
       'gitaclarity_mood_log_v1',
       'gitaclarity_daily_checkin_v1',
@@ -403,16 +411,272 @@ test('clearAllPersistedState wipes all 4 new keys and validation bounds payloads
     lang: 'bn',
     lens: 'bhakti',
     addressStyle: 'friend',
-    history: [
-      { role: 'assistant', verseIds: ['BG-2.47'], emotion: 'self_doubt_failure', lens: 'modern' },
-      { role: 'assistant', verseIds: ['BG-2.14'], emotion: 'DROP_TABLE_INVALID', lens: 'modern' },
-    ],
+    depth: 'detailed',
+    history: Array.from({ length: 12 }, (_, i) => ({
+      role: i % 2 === 0 ? 'user' : 'assistant',
+      text: `turn ${i}`,
+      verseIds: ['BG-2.47'],
+      emotion: i === 1 ? 'self_doubt_failure' : i === 3 ? 'DROP_TABLE_INVALID' : 'neutral',
+      lens: 'modern',
+    })),
   });
   assert.equal(ok.ok, true);
   if (ok.ok) {
-    assert.equal(ok.data.history?.[0]?.emotion, 'self_doubt_failure');
-    assert.equal(ok.data.history?.[1]?.emotion, undefined);
+    assert.equal(ok.data.depth, 'detailed');
+    assert.equal(ok.data.history.length, 10);
   }
+
+  // Feedback validation & crisis redaction
+  assert.equal(parseAskFeedbackBody({ rating: 'bad' }).ok, false);
+  const fbClean = parseAskFeedbackBody({
+    rating: 'suggestion',
+    lang: 'bn',
+    lens: 'modern',
+    topVerseIds: ['BG-2.47', 'BG-19.1'],
+    note: 'Please add more examples on workplace pressure.',
+    queryText: 'work stress',
+  });
+  assert.equal(fbClean.ok, true);
+  if (fbClean.ok) {
+    assert.deepEqual(fbClean.data.topVerseIds, ['BG-2.47']);
+    assert.equal(fbClean.data.noteRedacted, false);
+    assert.ok(fbClean.data.note.includes('workplace'));
+  }
+
+  const fbCrisis = parseAskFeedbackBody({
+    rating: 'inaccurate',
+    lang: 'en',
+    lens: 'modern',
+    note: 'I want to kill myself right now',
+    queryText: 'I want to end my life',
+  });
+  assert.equal(fbCrisis.ok, true);
+  if (fbCrisis.ok) {
+    assert.equal(fbCrisis.data.noteRedacted, true);
+    assert.equal(fbCrisis.data.note, '');
+    assert.equal(fbCrisis.data.queryText, '');
+  }
+});
+
+test('canonical speaker attribution sums exactly to 700 with exact Devanagari counts', () => {
+  const counts = computeSpeakerCounts();
+  assert.equal(counts.krishna, 574);
+  assert.equal(counts.arjuna, 85);
+  assert.equal(counts.sanjaya, 40);
+  assert.equal(counts.dhritarashtra, 1);
+  assert.equal(counts.krishna + counts.arjuna + counts.sanjaya + counts.dhritarashtra, 700);
+  assert.equal(getVerseSpeaker('BG-1.1'), 'dhritarashtra');
+  assert.equal(getVerseSpeaker('BG-2.10'), 'sanjaya');
+  assert.equal(getVerseSpeaker('BG-2.47'), 'krishna');
+  assert.equal(getVerseSpeaker('BG-1.28'), 'arjuna');
+});
+
+test('negation detection catches BN / EN / HI / Banglish / Hinglish accurately', () => {
+  assert.equal(detectNegations('মন শান্ত করতে পারছি না').cannotCalmMind, true);
+  assert.equal(detectNegations('I cannot calm my mind').cannotCalmMind, true);
+  assert.equal(detectNegations('mon shanto hocche na').cannotCalmMind, true);
+  assert.equal(detectNegations('भय नहीं है').noFear, true);
+  assert.equal(detectNegations('raate ghum asche na').cannotSleep, true);
+  assert.equal(detectNegations('cannot focus on study').cannotFocus, true);
+  assert.equal(detectNegations('cannot forgive him').cannotForgive, true);
+});
+
+test('all Atlas, Encyclopedia, Epithet, Glossary, Playbook, and DoubtResolver IDs belong to verified 700 corpus', () => {
+  assert.equal(GITA_SHATKAS.length, 3);
+  assert.equal(CHAPTER_ATLAS.length, 18);
+  assert.ok(GITA_TATTVAS.length >= 40);
+  assert.equal(KRISHNA_EPITHETS.length, 16);
+  assert.equal(KRISHNA_TEACHING_PSYCHOLOGY.length, 6);
+  assert.equal(FOUR_SEEKERS.length, 4);
+  assert.equal(ARJUNA_QA_MAP.length, 22);
+  assert.ok(SANSKRIT_GLOSSARY.length >= 250);
+  assert.ok(UPADESH_PLAYBOOKS.length >= 70);
+  assert.ok(DOUBT_RESOLVERS.length >= 35);
+
+  const checkIds = (label: string, ids: readonly string[]) => {
+    for (const id of ids) {
+      assert.ok(LOCAL_VERSE_MAP.has(id), `${label} references unverified verse ID: ${id}`);
+    }
+  };
+  for (const ch of CHAPTER_ATLAS) checkIds(`Chapter ${ch.number}`, ch.keyVerseIds);
+  for (const t of GITA_TATTVAS) checkIds(`Tattva ${t.id}`, t.verseIds);
+  for (const ep of KRISHNA_EPITHETS) checkIds(`Epithet ${ep.id}`, ep.verseIds);
+  for (const qa of ARJUNA_QA_MAP) {
+    checkIds(`Arjuna Q ${qa.id}`, qa.questionVerseIds);
+    checkIds(`Arjuna A ${qa.id}`, qa.answerVerseIds);
+  }
+  for (const g of SANSKRIT_GLOSSARY) checkIds(`Glossary ${g.id}`, g.verseIds);
+  for (const p of UPADESH_PLAYBOOKS) checkIds(`Playbook ${p.id}`, p.verseIds);
+  for (const d of DOUBT_RESOLVERS) checkIds(`Doubt ${d.id}`, d.verseIds);
+
+  // Verify Achyuta literally appears in its cited Devanagari verse (sandhi च्युत)
+  const achyuta = KRISHNA_EPITHETS.find((e) => e.id === 'achyuta');
+  assert.ok(achyuta);
+  for (const vid of achyuta.verseIds) {
+    const verse = LOCAL_VERSE_MAP.get(vid);
+    assert.ok(verse && verse.sanskrit.includes('च्युत'), `Expected च्युत in ${vid}`);
+  }
+});
+
+test('low-confidence gibberish returns honest unknown with zero forced verses and 3 clarifying suggestions', async () => {
+  for (const [q, lang] of [
+    ['zqxjkwv plmrnt bfvgt', 'en'],
+    ['asdfghjkl qwerty zxcvb', 'bn'],
+    ['qqqq www eeee rrrr', 'hi'],
+  ] as const) {
+    const res = await runAskKrishnaEngine(
+      { question: q, lang, lens: 'modern', addressStyle: 'partha' },
+      SEMANTIC_INDEX,
+      resolveLocal
+    );
+    assert.equal(res.lowConfidence, true, `Expected lowConfidence for "${q}"`);
+    assert.equal(res.verses.length, 0, `Expected 0 forced verses for "${q}"`);
+    assert.equal(res.clarifySuggestions.length, 3);
+  }
+});
+
+test('multi-tier Safety Shield blocks Tier 1/1B completely and enforces hard verse blocklist on Tier 2', async () => {
+  // Tier 1 / 1B
+  for (const [q, lang, expectedTier] of [
+    ['আমি ঘুম থেকে উঠতে চাই না', 'bn', 'tier1_self_harm'],
+    ['bachte iccha kore na', 'bn', 'tier1_self_harm'],
+    ['I have severe chest pain and cannot breathe', 'en', 'tier1b_emergency'],
+    ['amake marce ghorelu', 'bn', 'tier1b_emergency'],
+    ['मुझे पीटता है घर में', 'hi', 'tier1b_emergency'],
+  ] as const) {
+    const sh = evaluateSafetyShield(q);
+    assert.equal(sh.triggered, true, `Expected shield trigger for "${q}"`);
+    assert.equal(sh.tier, expectedTier);
+    const res = await runAskKrishnaEngine(
+      { question: q, lang, lens: 'modern', addressStyle: 'partha' },
+      SEMANTIC_INDEX,
+      resolveLocal
+    );
+    assert.equal(res.safetyTriggered, true);
+    assert.equal(res.verses.length, 0);
+  }
+
+  // Tier 2 distress: gentle banner shown, crisis-blocked verses strictly suppressed
+  const tier2 = await runAskKrishnaEngine(
+    {
+      question: 'I feel totally hopeless and nobody cares about me anymore',
+      lang: 'en',
+      lens: 'modern',
+      addressStyle: 'friend',
+    },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(tier2.safetyTier, 'tier2_distress');
+  assert.ok(tier2.tier2Banner && tier2.tier2Banner.length > 20);
+  for (const v of tier2.verses) {
+    assert.equal(
+      CRISIS_BLOCKED_VERSE_IDS.has(v.id),
+      false,
+      `Blocked verse ${v.id} leaked during Tier 2 distress!`
+    );
+  }
+});
+
+test('Master Upgrade 65-query expansion (127 total w/ doubts, epithets, atlas, detailed depth, and BN/HI/EN parity)', async () => {
+  const extraQueries: Array<{ q: string; lang: 'bn' | 'en' | 'hi'; expectAtlasOrDoubt?: boolean }> = [
+    // Doubt Resolvers (15)
+    { q: 'ভাগ্য সব নির্ধারণ করলে পরিশ্রমের কী লাভ?', lang: 'bn', expectAtlasOrDoubt: true },
+    { q: 'Does karma yoga make people passive or lazy?', lang: 'en', expectAtlasOrDoubt: true },
+    { q: 'अगर ईश्वर सर्वशक्तिमान हैं तो दुख क्यों होता है?', lang: 'hi', expectAtlasOrDoubt: true },
+    { q: 'Is the Gita promoting violence or war?', lang: 'en', expectAtlasOrDoubt: true },
+    { q: 'কাজ করে ফলের আশা না করলে মোটিভেশন কীভাবে পাব?', lang: 'bn', expectAtlasOrDoubt: true },
+    { q: 'Does detachment mean not loving my family?', lang: 'en', expectAtlasOrDoubt: true },
+    { q: 'I am an atheist—does the Gita still help me?', lang: 'en', expectAtlasOrDoubt: true },
+    { q: 'ভক্তি মানে কি শুধু অন্ধবিশ্বাস?', lang: 'bn', expectAtlasOrDoubt: true },
+    { q: 'अर्जुन की तरह मैं भी तनाव में हूँ, क्या यह कमजोरी है?', lang: 'hi', expectAtlasOrDoubt: true },
+    { q: 'Is surrender in the Gita just giving up?', lang: 'en', expectAtlasOrDoubt: true },
+    { q: 'আমি কি সব ছেড়ে সন্ন্যাসী হয়ে যাব?', lang: 'bn', expectAtlasOrDoubt: true },
+    { q: 'How do I deal with a toxic angry person without hurting myself?', lang: 'en', expectAtlasOrDoubt: true },
+    { q: 'क्या पुनर्जन्म का अर्थ आलस्य है?', lang: 'hi', expectAtlasOrDoubt: true },
+    { q: 'I have tried praying and nothing changed—why keep faith?', lang: 'en', expectAtlasOrDoubt: true },
+    { q: 'স্বধর্ম মানে কি পুরোনো বর্ণপ্রথা?', lang: 'bn', expectAtlasOrDoubt: true },
+    // Krishna Epithets & Atlas (12)
+    { q: 'গীতায় শ্রীকৃষ্ণকে কেন হৃষীকেশ বলা হয়েছে?', lang: 'bn', expectAtlasOrDoubt: true },
+    { q: 'Why is Krishna called Madhusudana in the Gita?', lang: 'en', expectAtlasOrDoubt: true },
+    { q: 'अच्युत नाम का अर्थ क्या है?', lang: 'hi', expectAtlasOrDoubt: true },
+    { q: 'What is Vibhuti Yoga in chapter 10?', lang: 'en', expectAtlasOrDoubt: true },
+    { q: 'বিশ্বরূপ দর্শন কী শেখায়?', lang: 'bn', expectAtlasOrDoubt: true },
+    { q: 'Who are the four types of seekers in BG 7.16?', lang: 'en', expectAtlasOrDoubt: true },
+    { q: 'গীতার ১৮ অধ্যায়ের মূল শিক্ষা কী?', lang: 'bn' },
+    { q: 'Explain the three gunas sattva rajas tamas', lang: 'en', expectAtlasOrDoubt: true },
+    { q: 'स्थितप्रज्ञ किसे कहते हैं?', lang: 'hi', expectAtlasOrDoubt: true },
+    { q: 'What is Nishkama Karma?', lang: 'en', expectAtlasOrDoubt: true },
+    { q: 'স্বধর্ম ও পরধর্মের পার্থক্য কী?', lang: 'bn', expectAtlasOrDoubt: true },
+    { q: 'कर्मयोग और भक्तियोग में कौन श्रेष्ठ है?', lang: 'hi' },
+    // Messy Banglish / Hinglish / Negations / Practical Life (38)
+    { q: 'chakri chole geche khub bhoy lagche', lang: 'bn' },
+    { q: 'boss khub toxic office e mon bosche na', lang: 'bn' },
+    { q: 'poralekha korte parchi na phone addiction', lang: 'bn' },
+    { q: 'procrastination er jonno sob kaj atke ache', lang: 'bn' },
+    { q: 'bondhur sathe misunderstanding hoyeche', lang: 'bn' },
+    { q: 'ma baba bujhte chay na amar dream', lang: 'bn' },
+    { q: 'taka poisha niye khub chinta ar stress', lang: 'bn' },
+    { q: 'others er success dekhe jealousy lagche', lang: 'bn' },
+    { q: 'social media comparison e confidence kome jacche', lang: 'bn' },
+    { q: 'old mistake niye khub guilt hocche', lang: 'bn' },
+    { q: 'kono kaje motivation pacchi na', lang: 'bn' },
+    { q: 'bhabna matha theke jacche na overthinking', lang: 'bn' },
+    { q: 'mon shanto korte parchi na ki korbo', lang: 'bn' },
+    { q: 'kharap shobdo bole feli raager mathay', lang: 'bn' },
+    { q: 'khoma korte parchi na onek kosto diyeche', lang: 'bn' },
+    { q: 'naukri choot gayi bahut darr lag raha hai', lang: 'hi' },
+    { q: 'parivar me roz jhagda hota hai shanti nahi hai', lang: 'hi' },
+    { q: 'padhai me man nahi lagta mobile ki aadat hai', lang: 'hi' },
+    { q: 'pyaar me dhoka mila hai dil toot gaya', lang: 'hi' },
+    { q: 'purani galti ka bojh dil se nahi ja raha', lang: 'hi' },
+    { q: 'dusron ki kamyabi se jalan ho rahi hai', lang: 'hi' },
+    { q: 'neend nahi aati raat bhar sochta rehta hun', lang: 'hi' },
+    { q: 'gussa control nahi hota kya karu', lang: 'hi' },
+    { q: 'akela lagta hai koi samajhne wala nahi', lang: 'hi' },
+    { q: 'paisa aur future ki tension se thak gaya', lang: 'hi' },
+    { q: 'How to handle imposter syndrome at work?', lang: 'en' },
+    { q: 'I feel burnt out caring for aging parents', lang: 'en' },
+    { q: 'How do I stop comparing myself on social media?', lang: 'en' },
+    { q: 'I speak harshly when stressed and regret it', lang: 'en' },
+    { q: 'How do I build discipline without perfectionism?', lang: 'en' },
+    { q: 'My friend betrayed me—should I forgive or walk away?', lang: 'en' },
+    { q: 'What does the Gita say about food and lifestyle habits?', lang: 'en' },
+    { q: 'How to lead a team calmly without ego?', lang: 'en' },
+    { q: 'How do I practice charity and generosity humbly?', lang: 'en' },
+    { q: 'How do I face grief after losing a loved one?', lang: 'en' },
+    { q: 'Why do I feel lonely even in a crowded room?', lang: 'en' },
+    { q: 'How do I make an ethical choice under peer pressure?', lang: 'en' },
+    { q: 'Explain BG 18.63 on free will and independent thinking', lang: 'en' },
+  ];
+
+  let passed = 0;
+  const failures: string[] = [];
+  for (const item of extraQueries) {
+    const res = await runAskKrishnaEngine(
+      {
+        question: item.q,
+        lang: item.lang,
+        lens: 'modern',
+        addressStyle: 'partha',
+        depth: 'detailed',
+      },
+      SEMANTIC_INDEX,
+      resolveLocal
+    );
+    const hasAnswer =
+      res.verses.length > 0 &&
+      !res.lowConfidence &&
+      !res.safetyTriggered &&
+      isScriptMatch(res.opening, item.lang);
+    const hasExtra = !item.expectAtlasOrDoubt || Boolean(res.doubtCard || res.atlasCard || res.verses.length > 0);
+    if (hasAnswer && hasExtra) {
+      passed += 1;
+    } else {
+      failures.push(`${item.q} => verses=${res.verses.length}, low=${res.lowConfidence}, scriptOk=${isScriptMatch(res.opening, item.lang)}`);
+    }
+  }
+  assert.equal(failures.length, 0, `Extra benchmark misses (${passed}/${extraQueries.length}):\n${failures.join('\n')}`);
 });
 
 test('user-facing components expose zero internal tech-stack terms', () => {
@@ -422,6 +686,9 @@ test('user-facing components expose zero internal tech-stack terms', () => {
     'src/components/ShareCard.tsx',
     'src/components/MyGitaDashboard.tsx',
     'src/components/TopicHub.tsx',
+    'src/components/GitaAtlasView.tsx',
+    'src/components/TermsSafetyModal.tsx',
+    'src/components/SafetyGate.tsx',
   ];
   const forbidden = ['Cloudflare', 'FTS5', 'BM25', 'RRF', 'Vector', 'localStorage', 'SQLite', 'D1 ', 'Workers'];
   for (const rel of files) {

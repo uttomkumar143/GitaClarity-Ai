@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
 import { VERIFIED_VERSES } from '../../data/verses';
+import { TermsSafetyModal } from '../TermsSafetyModal';
 import type { Language } from '../../types/gita';
 
 interface TrustAuthenticityProps {
@@ -11,6 +13,7 @@ interface TrustAuthenticityProps {
 
 export function TrustAuthenticity({ language, publishedCount: propCount, onOpenSources }: TrustAuthenticityProps) {
   const publishedCount = propCount ?? VERIFIED_VERSES.length;
+  const [showTermsModal, setShowTermsModal] = useState(false);
 
   const copy = {
     en: {
@@ -201,13 +204,29 @@ export function TrustAuthenticity({ language, publishedCount: propCount, onOpenS
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={onOpenSources}
-        className="text-xs font-medium text-[#F7CE68] hover:text-[#FFF2B8] underline underline-offset-4 cursor-pointer w-fit"
-      >
-        {copy.sourcesLink}
-      </button>
+      <div className="flex flex-wrap items-center gap-4">
+        <button
+          type="button"
+          onClick={onOpenSources}
+          className="text-xs font-medium text-[#F7CE68] hover:text-[#FFF2B8] underline underline-offset-4 cursor-pointer w-fit"
+        >
+          {copy.sourcesLink}
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowTermsModal(true)}
+          className="text-xs font-medium text-slate-300 hover:text-[#F7CE68] underline underline-offset-4 cursor-pointer w-fit"
+        >
+          {language === 'bn'
+            ? 'নিরাপত্তা ও সীমাবদ্ধতা'
+            : language === 'hi'
+              ? 'सुरक्षा व सीमाएँ'
+              : 'Safety & Boundaries'}
+        </button>
+      </div>
+      {showTermsModal && (
+        <TermsSafetyModal language={language} onClose={() => setShowTermsModal(false)} />
+      )}
     </motion.div>
   );
 }

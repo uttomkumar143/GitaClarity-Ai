@@ -185,6 +185,47 @@ export function deterministicHash(input: string): number {
 }
 
 /**
+ * Detects negation/inability cues across BN, EN, HI, Banglish, and Hinglish
+ * so queries like "আমি মন শান্ত রাখতে পারছি না" never invert intent or treat "শান্ত" as already calm.
+ */
+export function detectNegations(raw: string): {
+  hasNegation: boolean;
+  cannotCalmMind: boolean;
+  noFear: boolean;
+  cannotFocus: boolean;
+  cannotSleep: boolean;
+  cannotForgive: boolean;
+  noMotivation: boolean;
+} {
+  const s = normalizeQueryText(raw);
+  const rawLower = (raw || '').toLowerCase();
+  const hasNegation =
+    /\b(cant|can't|cannot|not able|unable|don't|dont|won't|wont|never|not|no|nahi|nhi|parchi na|parina|hocche na|hobe na|asche na|aseni|bose na|bosche na|chai na|nei|mat)\b/.test(s) ||
+    /(পারছি না|পারি না|হচ্ছে না|হয় না|আসছে না|মন মানছে না|নেই|নয়|না|চাই না|नहीं|नहीं हो रहा|नहीं आती|पा रहा|पा रही)/.test(rawLower);
+
+  return {
+    hasNegation,
+    cannotCalmMind:
+      hasNegation &&
+      (/(শান্ত|স্থির|মন)/.test(rawLower) || /\b(calm|peace|steady|shanto|sthir|shant)\b/.test(s)),
+    noFear:
+      /(ভয় পাচ্ছি না|ভয় নেই|ভয় নেই|ডর নেই|भय नहीं|डर नहीं|आतंक नहीं|no fear|not afraid|not scared|bhoy pabo na|bhoy nei|dar nahi)/.test(rawLower),
+    cannotFocus:
+      hasNegation &&
+      (/(মনোযোগ|একাগ্র|ধ্যান|পড়াশোনায়|মন বসে)/.test(rawLower) || /\b(focus|concentrate|meditate|study|dhyan|mon bose)\b/.test(s)),
+    cannotSleep:
+      hasNegation &&
+      (/(ঘুম|निंद|नींद)/.test(rawLower) || /\b(sleep|ghum|neend)\b/.test(s)),
+    cannotForgive:
+      hasNegation &&
+      (/(ক্ষমা|माफ|क्षमा)/.test(rawLower) || /\b(forgive|khoma|maaf)\b/.test(s)),
+    noMotivation:
+      hasNegation &&
+      (/(উৎসাহ|ইচ্ছা|আগ্রহ|प्रेरणा|उत्साह)/.test(rawLower) || /\b(motivation|energy|iccha|utsah)\b/.test(s)),
+  };
+}
+
+/**
  * Pure JS base64 encode/decode working identically in Node, Cloudflare Workers, and browsers.
  */
 const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';

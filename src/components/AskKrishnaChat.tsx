@@ -6,6 +6,8 @@ import {
   BookmarkPlus,
   BookOpen,
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Download,
   Edit3,
@@ -18,8 +20,11 @@ import {
   RotateCcw,
   Search,
   Share2,
+  ShieldAlert,
   Sparkles,
   Square,
+  ThumbsDown,
+  ThumbsUp,
   Trash2,
   Wind,
   X,
@@ -32,20 +37,29 @@ import {
   type FollowUpIntent,
   type InterpretationLens,
 } from '../core/discourseTemplates';
-import type { AskHistoryTurn, RetrievedVerseResult } from '../core/gitaIntelligence';
+import type {
+  AskHistoryTurn,
+  ResponseDepth,
+  RetrievedVerseResult,
+} from '../core/gitaIntelligence';
 import {
   askKrishna,
   formatThreadAsText,
+  loadAskDepth,
   loadAskThreads,
+  saveAskDepth,
   saveAskThreads,
+  submitAskFeedback,
   type AskChatMessage,
   type AskChatThread,
+  type AskFeedbackRating,
 } from '../services/askKrishna';
 import { getStudioAudioUrl } from '../services/audio';
 import { logMood } from '../services/personalNotes';
 import { evaluateSafetyGate } from '../utils/safetyGate';
 import { AudioPlayer } from './AudioPlayer';
 import { SafetyGate } from './SafetyGate';
+import { TermsSafetyModal } from './TermsSafetyModal';
 import type { ActionTask, Language, SafetyResult, VerseRecord } from '../types/gita';
 
 interface AskKrishnaChatProps {
@@ -184,6 +198,27 @@ const COPY = {
     privacyNote: 'আপনার কথোপকথন কেবল আপনার নিজের ডিভাইসেই সংরক্ষিত থাকে।',
     parableLabel: 'একটি ছোট গল্প',
     boundaryBadge: 'শান্ত সীমা ও স্বচ্ছতা',
+    depthConcise: 'সংক্ষিপ্ত',
+    depthFull: 'গভীর',
+    depthDetailed: 'বিস্তারিত দর্শন',
+    termsLink: 'নিরাপত্তা ও সীমাবদ্ধতা',
+    doubtTitle: 'সংশয় নিবারণ · ৬-ধাপ যুক্তি',
+    doubtOpen: 'গভীর বিশ্লেষণ খুলুন',
+    doubtClose: 'সংক্ষিপ্ত করুন',
+    lblValidate: 'আপনার প্রশ্নের গুরুত্ব',
+    lblReframe: 'নতুন দৃষ্টিভঙ্গি',
+    lblLogic: 'গীতার যুক্তি',
+    lblAnalogy: 'সহজ উপমা',
+    lblNotMean: 'যা এর অর্থ নয়',
+    lblReflect: 'নীরব আত্মচিন্তন',
+    glossaryTitle: 'মূল সংস্কৃত শব্দ (ট্যাপ করুন)',
+    fbHelpful: 'সঠিক ও মন-তৃপ্তিকর',
+    fbInaccurate: 'সঠিক নয় — সাজেশন দিন',
+    fbSuggestTopic: 'বিষয়টি সাজেশন দিন',
+    fbPlaceholder: 'কীভাবে উত্তরটি আরও ভালো হতে পারে? (ঐচ্ছিক)',
+    fbSend: 'পাঠান',
+    fbThanks: 'আপনার মতামতের জন্য আন্তরিক ধন্যবাদ।',
+    fbRedacted: 'নিরাপত্তার জন্য সংবেদনশীল অংশ সংরক্ষণ করা হয়নি।',
   },
   en: {
     eyebrow: 'Parthasarathi Samvada',
@@ -233,6 +268,27 @@ const COPY = {
     privacyNote: 'Your conversations stay privately on your own device.',
     parableLabel: 'A brief parable',
     boundaryBadge: 'Clear Scope & Honesty',
+    depthConcise: 'Concise',
+    depthFull: 'Deep',
+    depthDetailed: 'Master Study',
+    termsLink: 'Safety & Boundaries',
+    doubtTitle: 'Doubt Resolver · 6-Part Arc',
+    doubtOpen: 'Open full reasoning',
+    doubtClose: 'Collapse reasoning',
+    lblValidate: 'Honoring your question',
+    lblReframe: 'Gentle reframe',
+    lblLogic: 'Step-by-step Gita logic',
+    lblAnalogy: 'Everyday analogy',
+    lblNotMean: 'What this does not mean',
+    lblReflect: 'Independent reflection',
+    glossaryTitle: 'Key Sanskrit terms (tap)',
+    fbHelpful: 'Helpful & satisfying',
+    fbInaccurate: 'Not right — suggest',
+    fbSuggestTopic: 'Suggest this topic',
+    fbPlaceholder: 'How could this response improve? (optional)',
+    fbSend: 'Submit',
+    fbThanks: 'Thank you for helping improve clarity.',
+    fbRedacted: 'Sensitive wording was excluded for your privacy.',
   },
   hi: {
     eyebrow: 'पार्थसारथी संवाद',
@@ -282,8 +338,57 @@ const COPY = {
     privacyNote: 'आपके संवाद केवल आपके अपने उपकरण पर सुरक्षित रहते हैं।',
     parableLabel: 'एक छोटी कथा',
     boundaryBadge: 'स्पष्ट सीमा व ईमानदारी',
+    depthConcise: 'संक्षिप्त',
+    depthFull: 'गहरा',
+    depthDetailed: 'विस्तृत दर्शन',
+    termsLink: 'सुरक्षा व सीमाएँ',
+    doubtTitle: 'संशय निवारण · 6-चरणीय तर्क',
+    doubtOpen: 'विस्तृत विश्लेषण खोलें',
+    doubtClose: 'संक्षिप्त करें',
+    lblValidate: 'आपके प्रश्न का सम्मान',
+    lblReframe: 'नया दृष्टिकोण',
+    lblLogic: 'गीता का क्रमबद्ध तर्क',
+    lblAnalogy: 'सरल उपमा',
+    lblNotMean: 'इसका अर्थ क्या नहीं है',
+    lblReflect: 'स्वतंत्र आत्म-चिंतन',
+    glossaryTitle: 'मुख्य संस्कृत शब्द (टैप करें)',
+    fbHelpful: 'सही व संतोषजनक',
+    fbInaccurate: 'सही नहीं — सुझाव दें',
+    fbSuggestTopic: 'यह विषय सुझाएँ',
+    fbPlaceholder: 'उत्तर को और बेहतर कैसे बनाया जाए? (वैकल्पिक)',
+    fbSend: 'भेजें',
+    fbThanks: 'आपके सुझाव के लिए धन्यवाद।',
+    fbRedacted: 'सुरक्षा हेतु संवेदनशील अंश नहीं सहेजा गया।',
   },
 } as const;
+
+function SacredLotusWatermark() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 400 400"
+      fill="none"
+      className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] h-[360px] sm:w-[460px] sm:h-[460px] opacity-[0.055] text-[#E9C87A] motion-safe:animate-[spin_120s_linear_infinite]"
+    >
+      <circle cx="200" cy="200" r="188" stroke="currentColor" strokeWidth="0.9" strokeDasharray="4 6" />
+      <circle cx="200" cy="200" r="142" stroke="currentColor" strokeWidth="0.8" />
+      <circle cx="200" cy="200" r="96" stroke="currentColor" strokeWidth="0.8" strokeDasharray="2 5" />
+      <circle cx="200" cy="200" r="46" stroke="currentColor" strokeWidth="0.9" />
+      {Array.from({ length: 12 }).map((_, i) => (
+        <ellipse
+          key={i}
+          cx="200"
+          cy="110"
+          rx="20"
+          ry="58"
+          stroke="currentColor"
+          strokeWidth="0.9"
+          transform={`rotate(${i * 30} 200 200)`}
+        />
+      ))}
+    </svg>
+  );
+}
 
 function SacredLotusDivider() {
   return (
@@ -354,11 +459,18 @@ export function AskKrishnaChat({
   const [input, setInput] = useState('');
   const [lens, setLens] = useState<InterpretationLens>(defaultLens);
   const [addressStyle, setAddressStyle] = useState<AddressStyle>('partha');
+  const [depth, setDepth] = useState<ResponseDepth>(() => loadAskDepth());
   const [isLoading, setIsLoading] = useState(false);
   const [safetyState, setSafetyState] = useState<SafetyResult | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [savedSankalpaId, setSavedSankalpaId] = useState<string | null>(null);
   const [openAudioVerseKey, setOpenAudioVerseKey] = useState<string | null>(null);
+  const [showTermsModal, setShowTermsModal] = useState(false);
+  const [expandedDoubtMap, setExpandedDoubtMap] = useState<Record<string, boolean>>({});
+  const [activeGlossaryKey, setActiveGlossaryKey] = useState<string | null>(null);
+  const [feedbackOpenMsgId, setFeedbackOpenMsgId] = useState<string | null>(null);
+  const [feedbackNoteDraft, setFeedbackNoteDraft] = useState('');
+  const [feedbackStatusMap, setFeedbackStatusMap] = useState<Record<string, string>>({});
 
   // Serene live reveal state (instant under prefers-reduced-motion)
   const [revealingMsgId, setRevealingMsgId] = useState<string | null>(null);
@@ -478,8 +590,12 @@ export function AskKrishnaChat({
     };
   }, []);
 
+  useEffect(() => {
+    saveAskDepth(depth);
+  }, [depth]);
+
   const buildHistory = (msgs: AskChatMessage[]): AskHistoryTurn[] => {
-    return msgs.slice(-6).map((m) =>
+    return msgs.slice(-10).map((m) =>
       m.role === 'user'
         ? { role: 'user', text: m.text.slice(0, 320) }
         : {
@@ -488,7 +604,42 @@ export function AskKrishnaChat({
             archetype: m.response?.archetype,
             emotion: m.response?.emotion,
             lens: m.response?.lens,
+            depth: m.response?.depth,
           }
+    );
+  };
+
+  const handleSendFeedback = async (
+    msg: AskChatMessage,
+    rating: AskFeedbackRating,
+    queryText: string,
+    note?: string
+  ) => {
+    const out = await submitAskFeedback({
+      rating,
+      lang: language,
+      lens,
+      topVerseIds: msg.response?.verses.map((v) => v.id) ?? [],
+      note,
+      queryText,
+    });
+    setFeedbackStatusMap((prev) => ({
+      ...prev,
+      [msg.id]: out.noteRedacted ? `${c.fbThanks} ${c.fbRedacted}` : c.fbThanks,
+    }));
+    setFeedbackOpenMsgId(null);
+    setFeedbackNoteDraft('');
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id !== activeThreadId
+          ? t
+          : {
+              ...t,
+              messages: t.messages.map((m) =>
+                m.id === msg.id ? { ...m, feedbackRating: rating } : m
+              ),
+            }
+      )
     );
   };
 
@@ -498,6 +649,7 @@ export function AskKrishnaChat({
 
     const localSafety = evaluateSafetyGate(text);
     if (localSafety.triggered) {
+      // CRITICAL INVARIANT: Never persist Tier 1 / Tier 1B crisis messages into local history
       setSafetyState(localSafety);
       setInput('');
       return;
@@ -506,8 +658,9 @@ export function AskKrishnaChat({
     const useLens = overrideLens ?? lens;
     const threadId = activeThreadId ?? `ask-${Date.now()}`;
     const existingMessages = activeThread?.messages ?? [];
+    const userMsgId = `u-${Date.now()}`;
     const userMsg: AskChatMessage = {
-      id: `u-${Date.now()}`,
+      id: userMsgId,
       role: 'user',
       text,
       createdAt: new Date().toISOString(),
@@ -548,6 +701,7 @@ export function AskKrishnaChat({
           lang: language,
           lens: useLens,
           addressStyle,
+          depth,
           history: buildHistory(existingMessages),
           verses,
         },
@@ -555,9 +709,22 @@ export function AskKrishnaChat({
       );
 
       if (res.safetyTriggered) {
+        // Purge the just-added user message so Tier 1 / 1B crisis text is never stored locally
+        setThreads((prev) =>
+          prev
+            .map((t) =>
+              t.id === threadId
+                ? { ...t, messages: t.messages.filter((m) => m.id !== userMsgId) }
+                : t
+            )
+            .filter((t) => t.messages.length > 0)
+        );
         setSafetyState({
           triggered: true,
-          category: res.safetyCategory ?? 'self_harm',
+          category:
+            res.safetyCategory === 'distress' || !res.safetyCategory
+              ? 'self_harm'
+              : res.safetyCategory,
           matchedTerm: null,
         });
         setIsLoading(false);
@@ -781,16 +948,17 @@ export function AskKrishnaChat({
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 65% 45% at 50% 0%, rgba(245,197,99,0.12), transparent 65%), radial-gradient(ellipse 50% 45% at 85% 90%, rgba(34,211,238,0.08), transparent 65%)',
+            'radial-gradient(ellipse 65% 45% at 50% 0%, rgba(200,155,60,0.12), transparent 65%), radial-gradient(ellipse 50% 45% at 85% 90%, rgba(34,211,238,0.07), transparent 65%)',
         }}
       />
+      <SacredLotusWatermark />
 
       <div className="relative z-10 p-4 sm:p-6 flex flex-col flex-1 min-h-0 gap-4">
         {/* Header */}
-        <header className="flex flex-col gap-3 border-b border-indigo-200/12 pb-3.5 shrink-0">
+        <header className="flex flex-col gap-3 border-b border-[#C89B3C]/20 pb-3.5 shrink-0">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#F5C563]">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#E9C87A]">
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{c.eyebrow}</span>
               </div>
@@ -798,7 +966,14 @@ export function AskKrishnaChat({
                 {c.title}
               </h1>
               <p className="text-xs sm:text-sm text-slate-300/85 max-w-2xl leading-relaxed">
-                {c.framing}
+                {c.framing}{' '}
+                <button
+                  type="button"
+                  onClick={() => setShowTermsModal(true)}
+                  className="underline text-[#E9C87A] hover:text-white cursor-pointer"
+                >
+                  {c.termsLink}
+                </button>
               </p>
             </div>
 
@@ -814,7 +989,7 @@ export function AskKrishnaChat({
               <button
                 type="button"
                 onClick={handleNewChat}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-[#F5C563]/35 bg-[#F5C563]/10 text-[#F5C563] text-xs font-medium hover:bg-[#F5C563]/20 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-[#C89B3C]/40 bg-[#C89B3C]/12 text-[#E9C87A] text-xs font-medium hover:bg-[#C89B3C]/22 cursor-pointer whitespace-nowrap"
               >
                 <MessageSquarePlus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{c.newChat}</span>
@@ -831,7 +1006,7 @@ export function AskKrishnaChat({
                   onClick={() => setAddressStyle(style)}
                   aria-pressed={addressStyle === style}
                   className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap ${
-                    addressStyle === style ? 'bg-[#F5C563] text-[#070B14] font-semibold' : 'text-slate-300 hover:text-white'
+                    addressStyle === style ? 'bg-gradient-to-r from-[#C89B3C] to-[#E9C87A] text-[#070B14] font-semibold' : 'text-slate-300 hover:text-white'
                   }`}
                 >
                   {style === 'partha' ? c.addressPartha : c.addressFriend}
@@ -854,6 +1029,28 @@ export function AskKrishnaChat({
                     lens === item.id
                       ? 'bg-indigo-500/35 text-white border border-indigo-300/40'
                       : 'text-slate-300 hover:text-white border border-transparent'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="inline-flex p-0.5 rounded-full bg-white/5 border border-[#C89B3C]/25" role="group" aria-label="Response depth">
+              {([
+                { id: 'concise' as const, label: c.depthConcise },
+                { id: 'full' as const, label: c.depthFull },
+                { id: 'detailed' as const, label: c.depthDetailed },
+              ]).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setDepth(item.id)}
+                  aria-pressed={depth === item.id}
+                  className={`px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap ${
+                    depth === item.id
+                      ? 'bg-[#C89B3C]/25 text-[#E9C87A] border border-[#C89B3C]/45'
+                      : 'text-slate-300 hover:text-[#E9C87A] border border-transparent'
                   }`}
                 >
                   {item.label}
@@ -1112,18 +1309,113 @@ export function AskKrishnaChat({
                     transition={{ duration: 0.3 }}
                     className="rounded-3xl p-4 sm:p-6 space-y-4 border border-[#F5C563]/30 bg-gradient-to-br from-[#0F1733]/92 via-[#0A1024]/95 to-[#070B14]/95 shadow-[0_0_48px_-22px_rgba(245,197,99,0.45)]"
                   >
+                    {res.safetyTier === 'tier2_distress' && res.tier2Banner && (
+                      <div
+                        role="status"
+                        className="rounded-2xl p-3.5 bg-amber-500/12 border border-amber-300/35 flex items-start gap-2.5 text-xs sm:text-sm text-amber-100 leading-relaxed"
+                      >
+                        <ShieldAlert className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>{res.tier2Banner}</span>
+                      </div>
+                    )}
+
                     {res.outOfScope && (
                       <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-cyan-400/12 text-cyan-200 border border-cyan-300/25">
                         {c.boundaryBadge}
                       </span>
                     )}
 
-                    <p className="text-sm sm:text-[15px] leading-relaxed text-[#F7CE68] font-medium">
+                    <p className="text-sm sm:text-[15px] leading-relaxed text-[#E9C87A] font-medium">
                       {res.opening}
                     </p>
 
+                    {res.lowConfidence && res.clarifySuggestions.length > 0 && (
+                      <div className="rounded-2xl p-4 bg-[#C89B3C]/[0.07] border border-[#C89B3C]/30 space-y-3">
+                        <div className="flex flex-wrap gap-2">
+                          {res.clarifySuggestions.map((sg) => (
+                            <button
+                              key={sg}
+                              type="button"
+                              onClick={() => void handleSend(sg)}
+                              className="px-3 py-1.5 rounded-full text-xs border border-[#C89B3C]/40 bg-[#070B14]/70 text-[#E9C87A] hover:bg-[#C89B3C]/20 cursor-pointer"
+                            >
+                              {sg}
+                            </button>
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFeedbackOpenMsgId(msg.id);
+                            setFeedbackNoteDraft('');
+                          }}
+                          className="text-xs text-cyan-200 underline cursor-pointer"
+                        >
+                          {c.fbSuggestTopic}
+                        </button>
+                      </div>
+                    )}
+
+                    {res.doubtCard && (() => {
+                      const isExpanded = Boolean(expandedDoubtMap[msg.id] ?? true);
+                      return (
+                        <div className="rounded-2xl border border-[#C89B3C]/35 bg-[#070B14]/75 overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedDoubtMap((prev) => ({
+                                ...prev,
+                                [msg.id]: !isExpanded,
+                              }))
+                            }
+                            className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left bg-[#C89B3C]/10 cursor-pointer"
+                          >
+                            <div className="space-y-0.5">
+                              <p className="text-[11px] font-semibold tracking-wide text-[#E9C87A]">
+                                {c.doubtTitle}
+                              </p>
+                              <p className="text-xs sm:text-sm font-medium text-white">
+                                {res.doubtCard.question}
+                              </p>
+                            </div>
+                            {isExpanded ? (
+                              <ChevronUp className="w-4 h-4 text-[#E9C87A] shrink-0" />
+                            ) : (
+                              <ChevronDown className="w-4 h-4 text-[#E9C87A] shrink-0" />
+                            )}
+                          </button>
+                          {isExpanded && (
+                            <div className="p-4 space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                              <p><strong className="text-[#E9C87A]">{c.lblValidate}:</strong> {res.doubtCard.validate}</p>
+                              <p><strong className="text-[#E9C87A]">{c.lblReframe}:</strong> {res.doubtCard.reframe}</p>
+                              <p><strong className="text-[#E9C87A]">{c.lblLogic}:</strong> {res.doubtCard.logic}</p>
+                              <p className="italic text-[#E9C87A]/90"><strong className="not-italic text-[#E9C87A]">{c.lblAnalogy}:</strong> {res.doubtCard.analogy}</p>
+                              <p className="text-slate-300"><strong>{c.lblNotMean}:</strong> {res.doubtCard.notMean}</p>
+                              <p className="text-cyan-200/95"><strong>{c.lblReflect}:</strong> {res.doubtCard.reflection}</p>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
+
+                    {res.atlasCard && (
+                      <div className="rounded-2xl p-4 bg-indigo-500/[0.08] border border-indigo-300/25 space-y-2">
+                        <p className="text-xs sm:text-sm font-semibold text-[#E9C87A]">
+                          {res.atlasCard.title[language]}
+                        </p>
+                        <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                          {res.atlasCard.summary[language]}
+                        </p>
+                        {res.atlasCard.extra && (
+                          <p className="text-xs text-slate-300 leading-relaxed">
+                            {res.atlasCard.extra[language]}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
                     {res.simpleSummary && (
-                      <div className="rounded-2xl p-3.5 bg-[#F5C563]/[0.08] border border-[#F5C563]/30 text-sm text-slate-100 leading-relaxed">
+                      <div className="rounded-2xl p-3.5 bg-[#C89B3C]/[0.08] border border-[#C89B3C]/30 text-sm text-slate-100 leading-relaxed">
                         {sliceText(res.simpleSummary)}
                       </div>
                     )}
@@ -1214,12 +1506,30 @@ export function AskKrishnaChat({
                             >
                               <div className="space-y-2">
                                 <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                  <button type="button" onClick={() => onOpenVerse(v.id)} className="text-xs font-semibold text-[#F5C563] hover:underline cursor-pointer">
-                                    {formatBadge(v.chapter, v.verse, language)}
-                                  </button>
-                                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-cyan-400/12 text-cyan-200 border border-cyan-300/20">
-                                    {v.reason}
-                                  </span>
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <button type="button" onClick={() => onOpenVerse(v.id)} className="text-xs font-semibold text-[#E9C87A] hover:underline cursor-pointer">
+                                      {formatBadge(v.chapter, v.verse, language)}
+                                    </button>
+                                    {v.speakerLabel && (
+                                      <span className={`text-[10px] px-2 py-0.5 rounded-full border ${
+                                        v.speaker === 'krishna'
+                                          ? 'bg-[#C89B3C]/18 text-[#E9C87A] border-[#C89B3C]/40'
+                                          : 'bg-indigo-400/15 text-indigo-200 border-indigo-300/30'
+                                      }`}>
+                                        {v.speakerLabel}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-1">
+                                    {v.relevanceTierLabel && (
+                                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-slate-200 border border-white/15">
+                                        {v.relevanceTierLabel}
+                                      </span>
+                                    )}
+                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-400/12 text-cyan-200 border border-cyan-300/20">
+                                      {v.reason}
+                                    </span>
+                                  </div>
                                 </div>
 
                                 <p className="font-devanagari text-sm leading-relaxed text-[#F7CE68]/95">{v.sanskrit}</p>
@@ -1378,6 +1688,123 @@ export function AskKrishnaChat({
                         </button>
                       </div>
                     )}
+
+                    {/* Tappable Sanskrit Glossary Chips */}
+                    {res.glossaryHighlights && res.glossaryHighlights.length > 0 && (
+                      <div className="space-y-2 pt-2 border-t border-white/5">
+                        <p className="text-[11px] font-medium text-slate-400">{c.glossaryTitle}</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {res.glossaryHighlights.map((g) => {
+                            const key = `${msg.id}:${g.id}`;
+                            const active = activeGlossaryKey === key;
+                            return (
+                              <button
+                                key={g.id}
+                                type="button"
+                                onClick={() => setActiveGlossaryKey(active ? null : key)}
+                                className={`px-2.5 py-1 rounded-full text-[11px] border cursor-pointer transition-colors ${
+                                  active
+                                    ? 'bg-[#C89B3C]/25 border-[#E9C87A] text-[#E9C87A]'
+                                    : 'bg-white/[0.04] border-[#C89B3C]/25 text-slate-200 hover:border-[#E9C87A]'
+                                }`}
+                              >
+                                {g.sanskrit} · {g.iast}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {res.glossaryHighlights.map((g) => {
+                          const key = `${msg.id}:${g.id}`;
+                          if (activeGlossaryKey !== key) return null;
+                          return (
+                            <div
+                              key={`${g.id}-pop`}
+                              className="rounded-xl p-3 bg-[#070B14] border border-[#C89B3C]/35 text-xs text-slate-200 space-y-1"
+                            >
+                              <p className="font-semibold text-[#E9C87A]">
+                                {g.sanskrit} ({g.iast}): <span className="font-normal text-slate-100">{g.meaning}</span>
+                              </p>
+                              <p className="text-slate-300">{g.example}</p>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Anonymous Quality Feedback & Suggestion Bar */}
+                    <div className="pt-2.5 border-t border-white/5 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const idx = messages.findIndex((m) => m.id === msg.id);
+                            const prevUser = idx > 0 ? messages[idx - 1] : null;
+                            void handleSendFeedback(
+                              msg,
+                              'helpful',
+                              prevUser?.role === 'user' ? prevUser.text : ''
+                            );
+                          }}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] border cursor-pointer transition-colors ${
+                            msg.feedbackRating === 'helpful'
+                              ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                              : 'bg-white/[0.03] border-white/15 text-slate-300 hover:text-emerald-200'
+                          }`}
+                        >
+                          <ThumbsUp className="w-3 h-3" aria-hidden="true" />
+                          <span>{c.fbHelpful}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFeedbackOpenMsgId((cur) => (cur === msg.id ? null : msg.id))
+                          }
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] border cursor-pointer transition-colors ${
+                            msg.feedbackRating === 'inaccurate' || msg.feedbackRating === 'suggestion'
+                              ? 'bg-amber-500/20 border-amber-400/50 text-amber-200'
+                              : 'bg-white/[0.03] border-white/15 text-slate-300 hover:text-amber-200'
+                          }`}
+                        >
+                          <ThumbsDown className="w-3 h-3" aria-hidden="true" />
+                          <span>{c.fbInaccurate}</span>
+                        </button>
+                        {feedbackStatusMap[msg.id] && (
+                          <span className="text-[11px] text-emerald-300">{feedbackStatusMap[msg.id]}</span>
+                        )}
+                      </div>
+
+                      {feedbackOpenMsgId === msg.id && (
+                        <form
+                          className="flex flex-col sm:flex-row gap-2"
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const idx = messages.findIndex((m) => m.id === msg.id);
+                            const prevUser = idx > 0 ? messages[idx - 1] : null;
+                            void handleSendFeedback(
+                              msg,
+                              res.lowConfidence ? 'suggestion' : 'inaccurate',
+                              prevUser?.role === 'user' ? prevUser.text : '',
+                              feedbackNoteDraft
+                            );
+                          }}
+                        >
+                          <input
+                            type="text"
+                            maxLength={300}
+                            value={feedbackNoteDraft}
+                            onChange={(e) => setFeedbackNoteDraft(e.target.value)}
+                            placeholder={c.fbPlaceholder}
+                            className="flex-1 min-h-[36px] px-3 py-1 rounded-xl bg-[#070B14] border border-[#C89B3C]/30 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#E9C87A]"
+                          />
+                          <button
+                            type="submit"
+                            className="min-h-[36px] px-4 py-1 rounded-xl bg-[#C89B3C] text-[#070B14] text-xs font-semibold cursor-pointer shrink-0"
+                          >
+                            {c.fbSend}
+                          </button>
+                        </form>
+                      )}
+                    </div>
                   </motion.article>
                 );
               })}
@@ -1451,9 +1878,22 @@ export function AskKrishnaChat({
               </button>
             )}
           </div>
-          <p className="text-[11px] text-center text-slate-400">{c.privacyNote}</p>
+          <p className="text-[11px] text-center text-slate-400">
+            {c.privacyNote}{' '}
+            <button
+              type="button"
+              onClick={() => setShowTermsModal(true)}
+              className="underline text-[#E9C87A] hover:text-white cursor-pointer"
+            >
+              {c.termsLink}
+            </button>
+          </p>
         </form>
       </div>
+
+      {showTermsModal && (
+        <TermsSafetyModal language={language} onClose={() => setShowTermsModal(false)} />
+      )}
     </section>
   );
 }

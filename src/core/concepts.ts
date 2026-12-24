@@ -12,10 +12,10 @@ export interface ConceptDimension {
   topics: string[];
 }
 
-export const CONCEPT_COUNT = 48;
+export const CONCEPT_COUNT = 64;
 
 /**
- * 48 canonical Dharma & Psychology concept dimensions shared identically
+ * 64 canonical Dharma, Psychology, Taxonomy & Modern-Life concept dimensions shared identically
  * between the build-time semantic index generator and the runtime engine.
  * Every localized label stays strictly script-isolated (bn | en | hi).
  */
@@ -548,6 +548,182 @@ export const CONCEPT_DIMENSIONS: readonly ConceptDimension[] = [
     },
     topics: ['anxiety', 'grief'],
   },
+  {
+    index: 48,
+    id: 'sattva_clarity',
+    label: { bn: 'সত্ত্ব ও স্বচ্ছ বুদ্ধি', en: 'Sattva & Luminous Clarity', hi: 'सत्त्व और निर्मल स्पष्टता' },
+    terms: {
+      en: ['sattva', 'sattvic', 'clarity', 'luminous', 'pure mind', 'tranquil', 'lucid', 'harmony'],
+      bn: ['সত্ত্ব', 'সাত্ত্বিক', 'স্বচ্ছ', 'নির্মল', 'প্রসন্ন', 'ভারসাম্য', 'স্পষ্টতা'],
+      hi: ['सत्त्व', 'सात्त्विक', 'निर्मल', 'स्पष्टता', 'प्रकाश', 'संतुलित', 'प्रसन्न'],
+    },
+    topics: ['self_control', 'purpose'],
+  },
+  {
+    index: 49,
+    id: 'rajas_ambition',
+    label: { bn: 'রজঃ ও কর্মচঞ্চলতা', en: 'Rajas & Restless Drive', hi: 'रजस् और तीव्र कर्मवेग' },
+    terms: {
+      en: ['rajas', 'rajasic', 'restless drive', 'hustle', 'ambition', 'craving', 'intense', 'competitive'],
+      bn: ['রজঃ', 'রাজসিক', 'রজোগুণ', 'উচ্চাকাঙ্ক্ষা', 'প্রতিযোগিতা', 'ব্যস্ততা', 'তৃষ্ণা'],
+      hi: ['रजस्', 'राजसिक', 'रजोगुण', 'महत्वाकांक्षा', 'प्रतिस्पर्धा', 'व्याकुलता', 'वेग'],
+    },
+    topics: ['work', 'self_control'],
+  },
+  {
+    index: 50,
+    id: 'tamas_inertia',
+    label: { bn: 'তমঃ ও জড়তা', en: 'Tamas & Inertia', hi: 'तमस् और जड़ता' },
+    terms: {
+      en: ['tamas', 'tamasic', 'inertia', 'procrastinate', 'procrastination', 'sluggish', 'lazy', 'fog', 'heedless'],
+      bn: ['তমঃ', 'তামসিক', 'তমোগুণ', 'জড়তা', 'আলস্য', 'অলস', 'টালবাহানা', 'প্রমাদ'],
+      hi: ['तमस्', 'तामसिक', 'तमोगुण', 'जड़ता', 'आलस्य', 'टालमटोल', 'प्रमाद', 'भ्रम'],
+    },
+    topics: ['self_control', 'work'],
+  },
+  {
+    index: 51,
+    id: 'speech_communication',
+    label: { bn: 'বাক্য ও মৃদু সংলাপ', en: 'Truthful Gentle Speech', hi: 'सत्य और मधुर वाणी' },
+    terms: {
+      en: ['speech', 'words', 'tone', 'harsh words', 'talk', 'communicate', 'polite', 'gentle speech', 'dialogue'],
+      bn: ['বাক্য', 'কথা', 'মৃদু', 'কটু', 'সংলাপ', 'ভাষা', 'বচন', 'উক্তি'],
+      hi: ['वाणी', 'शब्द', 'मधुर', 'कठोर', 'संवाद', 'वचन', 'बोलना'],
+    },
+    topics: ['relationships', 'anger'],
+  },
+  {
+    index: 52,
+    id: 'charity_generosity',
+    label: { bn: 'দান ও উদারতা', en: 'Dana & Unselfish Giving', hi: 'दान और उदारता' },
+    terms: {
+      en: ['dana', 'charity', 'donate', 'generosity', 'generous', 'give', 'sharing', 'help others'],
+      bn: ['দান', 'সাত্ত্বিক দান', 'উদারতা', 'সাহায্য', 'বিতরণ', 'ত্যাগ'],
+      hi: ['दान', 'सात्त्विक दान', 'उदारता', 'सहायता', 'त्याग', 'परोपकार'],
+    },
+    topics: ['duty', 'relationships'],
+  },
+  {
+    index: 53,
+    id: 'austerity_restraint',
+    label: { bn: 'তপস্যা ও সংযম', en: 'Tapas & Gentle Restraint', hi: 'तप और संयम' },
+    terms: {
+      en: ['tapas', 'austerity', 'self restraint', 'restraint', 'penance', 'discipline body', 'moderation'],
+      bn: ['তপস্যা', 'তপ', 'সংযম', 'ইন্দ্রিয়সংযম', 'নিয়ম'],
+      hi: ['तप', 'तपस्या', 'संयम', 'इंद्रिय संयम', 'नियम'],
+    },
+    topics: ['self_control'],
+  },
+  {
+    index: 54,
+    id: 'food_lifestyle',
+    label: { bn: 'আহার ও জীবনছন্দ', en: 'Ahara & Mindful Lifestyle', hi: 'आहार और जीवनशैली' },
+    terms: {
+      en: ['ahara', 'food', 'diet', 'eating', 'meal', 'nutrition', 'fresh food', 'lifestyle'],
+      bn: ['আহার', 'খাদ্য', 'খাবার', 'সাত্ত্বিক খাদ্য', 'পুষ্টি', 'ভোজন'],
+      hi: ['आहार', 'भोजन', 'सात्त्विक भोजन', 'खानपान', 'पोषण'],
+    },
+    topics: ['self_control'],
+  },
+  {
+    index: 55,
+    id: 'free_will_choice',
+    label: { bn: 'স্বাধীন বিচার ও সিদ্ধান্ত', en: 'Agency & Free Choice', hi: 'स्वतंत्र विवेक और निर्णय' },
+    terms: {
+      en: ['free will', 'agency', 'independent choice', 'reflect', 'vimrishya', 'choose freely', 'autonomy'],
+      bn: ['স্বাধীন', 'ইচ্ছা', 'বিচারবুদ্ধি', 'বিমৃশ্য', 'পছন্দ', 'সিদ্ধান্ত স্বাধীনতা'],
+      hi: ['स्वतंत्र', 'इच्छा', 'विवेक', 'विमृश्य', 'निर्णय स्वतंत्रता', 'चयन'],
+    },
+    topics: ['purpose', 'duty'],
+  },
+  {
+    index: 56,
+    id: 'cosmic_awe_vibhuti',
+    label: { bn: 'বিভূতি ও বিশ্বরূপ বিস্ময়', en: 'Vibhuti & Cosmic Awe', hi: 'विभूति और विश्वरूप विस्मय' },
+    terms: {
+      en: ['vibhuti', 'vishwarupa', 'glory', 'glories', 'majesty', 'splendor', 'cosmic form', 'manifestation', 'epithet', 'keshava', 'vasudeva'],
+      bn: ['বিভূতি', 'বিভূতিযোগ', 'বিশ্বরূপ', 'বিরাট', 'কেশব', 'বাসুদেব', 'গোবিন্দ', 'অচ্যুত', 'যোগেশ্বর'],
+      hi: ['विभूति', 'विभूतियोग', 'विश्वरूप', 'विराट', 'केशव', 'वासुदेव', 'गोविन्द', 'अच्युत', 'योगेश्वर'],
+    },
+    topics: ['purpose'],
+  },
+  {
+    index: 57,
+    id: 'scripture_study',
+    label: { bn: 'স্বাধ্যায় ও গীতা পাঠ', en: 'Scripture Study & Inquiry', hi: 'स्वाध्याय और गीता अध्ययन' },
+    terms: {
+      en: ['study gita', 'svadhyaya', 'chapter summary', 'shloka', 'encyclopedia', 'glossary', 'meaning of', 'what is'],
+      bn: ['স্বাধ্যায়', 'অধ্যায়', 'সারসংক্ষেপ', 'শ্লোক', 'অর্থ কী', 'কাকে বলে', 'গীতার সার'],
+      hi: ['स्वाध्याय', 'अध्याय', 'सारांश', 'श्लोक', 'अर्थ क्या', 'किसे कहते', 'गीता का सार'],
+    },
+    topics: ['purpose'],
+  },
+  {
+    index: 58,
+    id: 'peer_pressure_social',
+    label: { bn: 'সামাজিক চাপ ও প্রত্যাশা', en: 'Peer & Social Pressure', hi: 'सामाजिक दबाव और अपेक्षा' },
+    terms: {
+      en: ['peer pressure', 'people pleaser', 'judgment', 'approval', 'what will people say', 'society', 'gossip', 'rumors'],
+      bn: ['লোকে কী বলবে', 'সমাজের চাপ', 'গুজব', 'বদনাম', 'বন্ধুদের চাপ', 'সমালোচনা'],
+      hi: ['लोग क्या कहेंगे', 'सामाजिक दबाव', 'अफवाह', 'आलोचना', 'दोस्तों का दबाव'],
+    },
+    topics: ['anxiety', 'relationships'],
+  },
+  {
+    index: 59,
+    id: 'money_stewardship',
+    label: { bn: 'অর্থব্যবস্থাপনা ও সংযম', en: 'Wealth & Ethical Stewardship', hi: 'धन और नैतिक संतोष' },
+    terms: {
+      en: ['money', 'wealth', 'debt', 'salary', 'prosperity', 'bhuti', 'enough', 'finance', 'earning'],
+      bn: ['টাকা', 'অর্থ', 'সম্পদ', 'বেতন', 'ঋণ', 'সমৃদ্ধি', 'উপার্জন', 'লোভ'],
+      hi: ['धन', 'पैसा', 'संपत्ति', 'वेतन', 'कर्ज', 'समृद्धि', 'कमाई', 'लोभ'],
+    },
+    topics: ['work', 'anxiety'],
+  },
+  {
+    index: 60,
+    id: 'perfectionism_grace',
+    label: { bn: 'নিখুঁত হওয়ার চাপ ও নম্র গ্রহণ', en: 'Perfectionism & Honest Effort', hi: 'पूर्णतावाद और सहज प्रयास' },
+    terms: {
+      en: ['perfection', 'perfectionism', 'flaw', 'mistake', 'imperfect', 'smoke around fire', 'good enough'],
+      bn: ['নিখুঁত', 'ত্রুটি', 'ধোঁয়া', 'অপূর্ণ', 'চাপ', 'সংশোধন'],
+      hi: ['पूर्णता', 'पूर्णतावाद', 'त्रुटि', 'अपूर्ण', 'सुधार', 'कमी'],
+    },
+    topics: ['anxiety', 'work'],
+  },
+  {
+    index: 61,
+    id: 'envy_comparison',
+    label: { bn: 'ঈর্ষা ও তুলনা', en: 'Envy & Social Comparison', hi: 'ईर्ष्या और तुलना' },
+    terms: {
+      en: ['envy', 'jealous', 'jealousy', 'comparison', 'compare', 'falling behind', 'rivalry', 'others ahead'],
+      bn: ['ঈর্ষা', 'হিংসা', 'তুলনা', 'পিছিয়ে পড়েছি', 'প্রতিদ্বন্দ্বিতা', 'পরশ্রীকাতর'],
+      hi: ['ईर्ष्या', 'जलन', 'तुलना', 'पीछे रह गया', 'प्रतिस्पर्धा'],
+    },
+    topics: ['anger', 'relationships'],
+  },
+  {
+    index: 62,
+    id: 'grief_healing_comfort',
+    label: { bn: 'শোকসন্তপ্ত মনে সান্ত্বনা', en: 'Comfort & Healing in Sorrow', hi: 'शोक में कोमल संबल' },
+    terms: {
+      en: ['comfort', 'heal', 'healing', 'tender', 'gentle', 'solace', 'soothe', 'warmth', 'hold on'],
+      bn: ['সান্ত্বনা', 'আশ্বাস', 'ক্ষত', 'সারানো', 'স্নিগ্ধ', 'শোক', 'কোমল', 'মন ভেঙেছে'],
+      hi: ['संबल', 'सांत्वना', 'मरहम', 'कोमल', 'राहत', 'दिल टूटा', 'ब्रेकअप'],
+    },
+    topics: ['grief'],
+  },
+  {
+    index: 63,
+    id: 'non_attachment_love',
+    label: { bn: 'নিঃস্বার্থ ও নির্লিপ্ত ভালোবাসা', en: 'Unclinging Compassionate Love', hi: 'अनासक्त और निर्मल प्रेम' },
+    terms: {
+      en: ['unconditional', 'let go gently', 'lotus leaf', 'padmapatra', 'warmth without control', 'non attachment'],
+      bn: ['পদ্মপাতা', 'নির্লিপ্ত', 'শর্তহীন', 'আসক্তিহীন', 'উদার ভালোবাসা'],
+      hi: ['कमलपत्र', 'निर्लिप्त', 'निस्वार्थ प्रेम', 'अनासक्त', 'उदार प्रेम'],
+    },
+    topics: ['relationships', 'purpose'],
+  },
 ];
 
 /**
@@ -769,6 +945,19 @@ export const TRANSLITERATION_LEXICON: Readonly<Record<string, { concepts: string
   'jiban': { concepts: ['purpose_svadharma', 'self_knowledge_atman'] },
   'bhabna': { concepts: ['mind_restlessness', 'clarity_wisdom'] },
   'anondo': { concepts: ['gratitude_contentment', 'equanimity_peace'] },
+  'সন্ন্যাসী': { concepts: ['karma_yoga', 'renunciation_tyaga', 'duty_action'], expand: ['renunciation', 'sannyasa', 'কর্মযোগ'] },
+  'sannyasi': { concepts: ['karma_yoga', 'renunciation_tyaga', 'duty_action'], expand: ['renunciation', 'sannyasa'] },
+  'motivation': { concepts: ['discipline_habit', 'inner_strength', 'duty_action', 'tamas_inertia'], expand: ['energy', 'action', 'purpose'] },
+  'kaje': { concepts: ['work_career', 'duty_action', 'focus_meditation'] },
+  'raager': { concepts: ['anger_control', 'speech_communication', 'equanimity_peace'] },
+  'raager mathay': { concepts: ['anger_control', 'speech_communication', 'patience_endurance'] },
+  'kharap shobdo': { concepts: ['speech_communication', 'anger_control', 'compassion_forgiveness'] },
+  'galti': { concepts: ['guilt_regret', 'compassion_forgiveness', 'hope_renewal'] },
+  'purani galti': { concepts: ['guilt_regret', 'compassion_forgiveness', 'equanimity_peace'] },
+  'bojh': { concepts: ['guilt_regret', 'burnout_fatigue', 'attachment_letting_go'] },
+  'jalan': { concepts: ['envy_comparison', 'gratitude_contentment', 'purpose_svadharma'] },
+  'kamyabi': { concepts: ['envy_comparison', 'outcome_detachment', 'purpose_svadharma'] },
+  'dusron ki kamyabi': { concepts: ['envy_comparison', 'gratitude_contentment', 'purpose_svadharma'] },
 
   // Colloquial English / Life-Dilemma Terms & Common Typos
   'career': { concepts: ['work_career', 'purpose_svadharma', 'duty_action'] },

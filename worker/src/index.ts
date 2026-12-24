@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import {
   normalizeCanonicalVerseId,
   parseAllowedOrigins,
+  parseAskFeedbackBody,
   parseAskRequestBody,
   parseAudioObjectParams,
   parseChapterQuery,
@@ -15,6 +16,7 @@ import {
   type SupportedLanguage,
 } from './validation';
 import { runAskKrishnaEngine, type AuthoritativeVerse } from '../../src/core/gitaIntelligence';
+import { containsAnyCrisisSignal } from '../../src/core/safetyShield';
 import { tokenize } from '../../src/core/textNormalize';
 import { SEMANTIC_INDEX } from '../../src/data/semanticIndex';
 
@@ -316,6 +318,7 @@ app.get('/', async (c) => {
       '/api/v1/verses?chapter=2&lang=bn',
       '/api/v1/verses/BG-2.47?lang=bn',
       '/api/v1/ask',
+      '/api/v1/ask/feedback',
       '/api/v1/audio/bn/2-47.mp3',
       '/api/v1/sync?since=0',
     ],
@@ -705,6 +708,7 @@ app.post('/api/v1/ask', async (c) => {
       lang: req.lang,
       lens: req.lens,
       addressStyle: req.addressStyle,
+      depth: req.depth,
       history: req.history,
       externalLexicalRanks,
     },
@@ -745,6 +749,91 @@ app.post('/api/v1/ask', async (c) => {
 
   c.header('Cache-Control', 'no-store');
   return c.json(response, 200);
+});
+
+// 9. Anonymous Ask Feedback & Topic Suggestions (Zero PII, Zero Raw IP, Crisis-Redacted)
+app.get('/api/v1/ask/feedback', (c) => {
+  c.header('Allow', 'POST, OPTIONS');
+  return c.json({ error: 'Method not allowed. Use POST /api/v1/ask/feedback.' }, 405);
+});
+
+app.post('/api/v1/ask/feedback', async (c) => {
+  const contentLen = Number(c.req.header('Content-Length') ?? '0');
+  if (Number.isFinite(contentLen) && contentLen > 4096) {
+    return c.json({ error: 'Request payload too large.' }, 413);
+  }
+
+  const rawMax = Number(c.env.RATE_LIMIT_MAX_REPORTS ?? '15');
+  const rawWindow = Number(c.env.RATE_LIMIT_WINDOW_SECONDS ?? '600');
+  const maxFeedback = Number.isFinite(rawMax) && rawMax > 0 ? Math.min(rawMax, 100) : 15;
+  const windowSeconds = Number.isFinite(rawWindow) && rawWindow >= 60 ? rawWindow : 600;
+
+  const ip = c.req.header('CF-Connecting-IP') ?? c.req.header('X-Forwarded-For') ?? 'local';
+  const clientHash = (await sha256Hex(`gitaclarity-feedback:${ip.split(',')[0].trim()}`)).slice(0, 24);
+
+  const allowed = await checkAndIncrementRateLimit(
+    c.env.DB,
+    clientHash,
+    maxFeedback,
+    windowSeconds,
+    'feedback'
+  );
+  if (!allowed) {
+    return c.json({ error: 'Too many feedback submissions. Please try again later.' }, 429);
+  }
+
+  let rawBody: unknown;
+  try {
+    const text = await c.req.text();
+    if (text.length > 4096) {
+      return c.json({ error: 'Request payload too large.' }, 413);
+    }
+    rawBody = JSON.parse(text);
+  } catch {
+    return c.json({ error: 'Invalid request format.' }, 400);
+  }
+
+  const parsed = parseAskFeedbackBody(rawBody);
+  if (!parsed.ok) {
+    return c.json({ error: parsed.error }, 400);
+  }
+
+  const { rating, lang, lens, topVerseIds, note, noteRedacted, queryText } = parsed.data;
+  const queryHash =
+    queryText && !containsAnyCrisisSignal(queryText)
+      ? (await sha256Hex(`gitaclarity-fbq:${queryText.toLowerCase()}`)).slice(0, 24)
+      : '';
+
+  const feedbackId = `fb-${crypto.randomUUID()}`;
+  const createdAt = new Date().toISOString();
+
+  await c.env.DB.prepare(
+    `INSERT INTO ask_feedback (id, rating, lang, lens, top_verse_ids, note, query_hash, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      feedbackId,
+      rating,
+      lang,
+      lens,
+      JSON.stringify(topVerseIds),
+      note,
+      queryHash,
+      createdAt
+    )
+    .run();
+
+  c.header('Cache-Control', 'no-store');
+  return c.json(
+    {
+      ok: true,
+      id: feedbackId,
+      rating,
+      noteRedacted,
+      createdAt,
+    },
+    201
+  );
 });
 
 export default app;
