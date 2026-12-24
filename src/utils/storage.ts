@@ -4,6 +4,17 @@ import { validateImportedBackup } from './matcher';
 
 const STORAGE_KEY = 'gitaclarity_state_v5';
 
+export const APP_STORAGE_KEYS = [
+  STORAGE_KEY,
+  'gitaclarity_ambience_v1',
+  'gitaclarity_knowledge_overlay_v1',
+  'gitaclarity_ask_history_v1',
+  'gitaclarity_ask_depth_v1',
+  'gitaclarity_bookmarks_v1',
+  'gitaclarity_mood_log_v1',
+  'gitaclarity_daily_checkin_v1',
+] as const;
+
 export function getTodayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -81,14 +92,9 @@ export function savePersistedState(state: AppPersistedState): void {
 export function clearAllPersistedState(): AppPersistedState {
   if (typeof window !== 'undefined') {
     try {
-      window.localStorage.removeItem(STORAGE_KEY);
-      window.localStorage.removeItem('gitaclarity_ambience_v1');
-      window.localStorage.removeItem('gitaclarity_knowledge_overlay_v1');
-      window.localStorage.removeItem('gitaclarity_ask_history_v1');
-      window.localStorage.removeItem('gitaclarity_ask_depth_v1');
-      window.localStorage.removeItem('gitaclarity_bookmarks_v1');
-      window.localStorage.removeItem('gitaclarity_mood_log_v1');
-      window.localStorage.removeItem('gitaclarity_daily_checkin_v1');
+      for (const key of APP_STORAGE_KEYS) {
+        window.localStorage.removeItem(key);
+      }
     } catch {
       // Ignore storage error
     }

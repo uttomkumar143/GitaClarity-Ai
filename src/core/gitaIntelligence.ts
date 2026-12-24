@@ -341,7 +341,7 @@ export function classifyFollowUpIntent(raw: string, explicitRefs: string[], hasH
   if (/(ছোট গল্প|গল্প বলো|short story|parable|tell a story|कथा सुनाओ|छोटी कहानी|कहानी सुनाओ)/.test(raw.toLowerCase())) {
     return { intent: 'give_story' };
   }
-  if (/(সহজ করে|সহজ করো|আরও সহজ করো|আরো সহজ করো|সহজে|simple|simpler|simply|simplify|easy|short|आसान|सरल|संक्षेप)/.test(raw.toLowerCase())) {
+  if (/(সহজ করে|সহজ করো|আরও সহজ করো|আরো সহজ করো|সহজ ভাষায় বলো|সহজ ভাষায় বলো|সহজ করে বুঝাও|সহজে|simple|simpler|simply|simplify|explain more simply|make it easier|in simple words|easy|short|आसान|सरल|और सरल करो|संक्षेप)/.test(raw.toLowerCase())) {
     return { intent: 'simplify' };
   }
   if (/(উদাহরণ|example|scenario|real life|উদাহরন|उदाहरण)/.test(raw.toLowerCase())) {
@@ -350,7 +350,7 @@ export function classifyFollowUpIntent(raw: string, explicitRefs: string[], hasH
   if (/(আরেকটি শ্লোক|অন্য শ্লোক|পরের শ্লোক|another verse|next verse|more verse|दूसरा श्लोक|अन्य श्लोक|अगला श्लोक)/.test(raw.toLowerCase())) {
     return { intent: 'next_verse' };
   }
-  if (/(গভীরে|আরও গভীর|যুক্তি দিয়ে বোঝাও|যুক্তি দিয়ে বোঝাও|যুক্তি দিয়ে|যুক্তি দিয়ে|go deeper|deeper|explain more|tell me more|আরো বলো|और गहरा|गहराई|विस्तार)/.test(raw.toLowerCase())) {
+  if (/(গভীরে|আরও গভীর|একটু গভীরে বুঝাও|কারণসহ ব্যাখ্যা করো|যুক্তি দিয়ে বোঝাও|যুক্তি দিয়ে বোঝাও|যুক্তি দিয়ে|যুক্তি দিয়ে|explain logically|give me the reasoning|explain why|go deeper|deeper|explain more|tell me more|আরো বলো|तर्क के साथ|और गहरा|गहराई|विस्तार से समझाओ|विस्तार)/.test(raw.toLowerCase())) {
     return { intent: 'go_deeper' };
   }
   if (hasHistory && /(আজ কী করব|কী করব|steps|action plan|what should i do|practical steps|क्या करूं|आज के कदम|उपाय)/.test(raw.toLowerCase())) {

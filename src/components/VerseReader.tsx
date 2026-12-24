@@ -21,6 +21,7 @@ import { loadSemanticIndexLazy } from '../services/askKrishna';
 import { loadBookmarkNotes, saveBookmarkNote, type BookmarkNoteEntry } from '../services/personalNotes';
 import wisdomBanner from '../assets/images/wisdom_library_banner_1797844560812.jpg';
 import { AudioPlayer } from './AudioPlayer';
+import { getVerseSpeaker, SPEAKER_LABELS } from '../core/speakers';
 import type { InterpretationLens, Language, VerseRecord } from '../types/gita';
 
 interface VerseReaderProps {
@@ -319,10 +320,27 @@ export function VerseReader({
         {/* Active Verified Verse View */}
         <article className="lg:col-span-8 rounded-xl bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] pb-5">
-            <div className="space-y-1">
-              <p className="text-sm font-mono-tabular font-medium text-[var(--accent)]">
-                {language === 'bn' ? 'ভগবদ্গীতা' : language === 'hi' ? 'भगवद्गीता' : 'Bhagavad Gita'} · {activeVerse.chapter}.{activeVerse.verse}
-              </p>
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm font-mono-tabular font-medium text-[var(--accent)]">
+                  {language === 'bn' ? 'ভগবদ্গীতা' : language === 'hi' ? 'भगवद्गीता' : 'Bhagavad Gita'} · {activeVerse.chapter}.{activeVerse.verse}
+                </p>
+                {(() => {
+                  const spk = getVerseSpeaker(activeVerse.id);
+                  const spkLabel = SPEAKER_LABELS[spk][language];
+                  return (
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
+                        spk === 'krishna'
+                          ? 'bg-[#C89B3C]/18 text-[#E9C87A] border-[#C89B3C]/40'
+                          : 'bg-indigo-400/15 text-indigo-200 border-indigo-300/30'
+                      }`}
+                    >
+                      {spkLabel}
+                    </span>
+                  );
+                })()}
+              </div>
               <p className="text-xs text-[var(--ink-faint)]">
                 {activeVerse.sourceAttribution}
               </p>
