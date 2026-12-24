@@ -5,6 +5,7 @@ import { TermsSafetyModal } from './TermsSafetyModal';
 import { EDITION_TOTAL_VERSES } from '../data/chapters';
 import { UI_STRINGS } from '../data/translations';
 import { validateImportedBackup, verifyCorpusIntegrity } from '../utils/matcher';
+import { clearAppCachesAsync } from '../utils/storage';
 import type { AppPersistedState, AppSettings, InterpretationLens, Language, ThemeMode } from '../types/gita';
 
 interface SettingsViewProps {
@@ -231,9 +232,10 @@ export function SettingsView({
                 type="button"
                 onClick={() => {
                   onDeleteAllData();
+                  void clearAppCachesAsync();
                   setConfirmingDelete(false);
                   setDeletedBanner(true);
-                  window.setTimeout(() => setDeletedBanner(false), 3000);
+                  window.setTimeout(() => setDeletedBanner(false), 4500);
                 }}
                 className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] text-sm font-medium cursor-pointer"
               >
@@ -260,7 +262,16 @@ export function SettingsView({
             {s.importError}
           </p>
         )}
-        {deletedBanner && <p className="text-xs text-[var(--sage)]">{s.deletedMsg}</p>}
+        {deletedBanner && (
+          <p role="status" className="text-xs text-[var(--sage)]">
+            {s.deletedMsg}{' '}
+            {settings.language === 'bn'
+              ? '(আগে পাঠানো কোনো বেনামি মতামত এর বাইরে আলাদা থাকে।)'
+              : settings.language === 'hi'
+                ? '(पहले भेजे गए किसी गुमनाम सुझाव को इससे अलग रखा जाता है।)'
+                : '(Any anonymous feedback sent earlier is stored separately from this device.)'}
+          </p>
+        )}
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">

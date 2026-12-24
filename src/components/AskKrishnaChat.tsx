@@ -170,6 +170,10 @@ const COPY = {
     micStart: 'কণ্ঠে প্রশ্ন করুন',
     micListening: 'শুনছি…',
     micUnsupported: 'এই ব্রাউজারে কণ্ঠ ইনপুট উপলব্ধ নয়',
+    micDisclosure: 'ভয়েস টাইপিং ব্রাউজারের নিজস্ব সেবা ব্যবহার করে (ইন্টারনেট লাগতে পারে)।',
+    lowConfBadge: 'নিশ্চিত উত্তর পাইনি',
+    provCanonical: 'তথ্যসূত্র: মূল ভগবদ্গীতা (৭০০ শ্লোক)',
+    provPuranic: 'তথ্যসূত্র: পুরাণ ও মহাভারতীয় ঐতিহ্য',
     moodTitle: 'আজ মন কেমন?',
     breathHint: '৪-৪-৬ শান্ত শ্বাস বিরতি (ঐচ্ছিক)',
     breathStart: '১ মিনিট শ্বাস নিন',
@@ -246,6 +250,10 @@ const COPY = {
     micStart: 'Speak your question',
     micListening: 'Listening…',
     micUnsupported: 'Voice dictation unavailable in this browser',
+    micDisclosure: 'Voice typing uses your browser speech service (internet may be required).',
+    lowConfBadge: 'No sufficiently verified answer found',
+    provCanonical: 'Source: Canonical Bhagavad Gita (700 verses)',
+    provPuranic: 'Source: Puranic & Mahabharata tradition',
     moodTitle: 'How is your heart today?',
     breathHint: 'Optional 4-4-6 calming breath pause',
     breathStart: '1-min breath pause',
@@ -322,6 +330,10 @@ const COPY = {
     micStart: 'बोलकर पूछें',
     micListening: 'सुन रहे हैं…',
     micUnsupported: 'इस ब्राउज़र में वॉयस इनपुट उपलब्ध नहीं है',
+    micDisclosure: 'वॉयस टाइपिंग ब्राउज़र की वाक्-सेवा का उपयोग करती है (इंटरनेट आवश्यक हो सकता है)।',
+    lowConfBadge: 'पर्याप्त प्रमाणित उत्तर नहीं मिला',
+    provCanonical: 'स्रोत: मूल भगवद्गीता (700 श्लोक)',
+    provPuranic: 'स्रोत: पुराण एवं महाभारत परंपरा',
     moodTitle: 'आज मन कैसा है?',
     breathHint: '4-4-6 शांत श्वास विराम (वैकल्पिक)',
     breathStart: '1 मिनट श्वास विराम',
@@ -1413,6 +1425,12 @@ export function AskKrishnaChat({
                       </span>
                     )}
 
+                    {res.lowConfidence && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-400/12 text-amber-200 border border-amber-300/30">
+                        {c.lowConfBadge}
+                      </span>
+                    )}
+
                     <p className="text-sm sm:text-[15px] leading-relaxed text-[#E9C87A] font-medium">
                       {res.opening}
                     </p>
@@ -1488,6 +1506,11 @@ export function AskKrishnaChat({
 
                     {res.atlasCard && (
                       <div className="rounded-2xl p-4 bg-indigo-500/[0.08] border border-indigo-300/25 space-y-2">
+                        {res.atlasCard.kind === 'factual' && res.factualProvenance && (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#F5C563]/15 text-[#F7CE68] border border-[#F5C563]/30">
+                            {res.factualProvenance === 'gita_canonical' ? c.provCanonical : c.provPuranic}
+                          </span>
+                        )}
                         <p className="text-xs sm:text-sm font-semibold text-[#E9C87A]">
                           {res.atlasCard.title[language]}
                         </p>
@@ -1918,11 +1941,13 @@ export function AskKrishnaChat({
           className="space-y-1.5 pt-2 border-t border-indigo-200/12 shrink-0 pb-1 sm:pb-0"
         >
           {voiceError && <p className="text-[11px] text-amber-300 text-center">{voiceError}</p>}
+          {isListening && <p className="text-[11px] text-cyan-200 text-center">{c.micDisclosure}</p>}
           <div className="flex items-end gap-2 rounded-2xl p-2 bg-white/[0.06] backdrop-blur-md border border-[#F5C563]/25 focus-within:border-[#F5C563]/65 transition-colors">
             <button
               type="button"
               onClick={handleToggleVoice}
               aria-label={isListening ? c.micListening : c.micStart}
+              title={c.micDisclosure}
               className={`min-w-[44px] min-h-[44px] rounded-xl inline-flex items-center justify-center cursor-pointer shrink-0 transition ${
                 isListening
                   ? 'bg-rose-500/30 border border-rose-300/50 text-rose-100 motion-safe:animate-pulse'

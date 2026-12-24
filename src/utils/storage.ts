@@ -95,6 +95,14 @@ export function clearAllPersistedState(): AppPersistedState {
       for (const key of APP_STORAGE_KEYS) {
         window.localStorage.removeItem(key);
       }
+      if (typeof window.sessionStorage !== 'undefined') {
+        const toRemove: string[] = [];
+        for (let i = 0; i < window.sessionStorage.length; i++) {
+          const k = window.sessionStorage.key(i);
+          if (k && k.startsWith('gitaclarity_')) toRemove.push(k);
+        }
+        for (const k of toRemove) window.sessionStorage.removeItem(k);
+      }
     } catch {
       // Ignore storage error
     }
@@ -109,6 +117,20 @@ export function clearAllPersistedState(): AppPersistedState {
   fresh.journalEntries = [];
   fresh.contentReports = [];
   return fresh;
+}
+
+export async function clearAppCachesAsync(): Promise<void> {
+  if (typeof window === 'undefined' || !('caches' in window)) return;
+  try {
+    const keys = await window.caches.keys();
+    await Promise.all(
+      keys
+        .filter((k) => k.startsWith('gitaclarity-'))
+        .map((k) => window.caches.delete(k))
+    );
+  } catch {
+    // Ignore cache API restrictions
+  }
 }
 
 export function exportStateAsJson(state: AppPersistedState): void {

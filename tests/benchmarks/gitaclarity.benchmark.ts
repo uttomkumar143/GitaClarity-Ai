@@ -275,8 +275,9 @@ test('v6.0 canonical integrity, speakers, atlas counts, storage isolation & cris
   assert.ok(PLAYBOOK_STATS.total >= 78);
   assert.ok(DOUBT_STATS.total >= 37);
 
-  // Storage registry deletes ONLY app-owned keys, leaves unrelated storage intact
+  // Storage registry deletes ONLY app-owned keys (localStorage + sessionStorage), leaves unrelated storage intact
   const store = new Map<string, string>();
+  const sStore = new Map<string, string>();
   const orig = (globalThis as { window?: unknown }).window;
   (globalThis as { window?: unknown }).window = {
     localStorage: {
@@ -284,13 +285,24 @@ test('v6.0 canonical integrity, speakers, atlas counts, storage isolation & cris
       setItem: (k: string, val: string) => store.set(k, val),
       removeItem: (k: string) => store.delete(k),
     },
+    sessionStorage: {
+      get length() { return sStore.size; },
+      key: (i: number) => Array.from(sStore.keys())[i] ?? null,
+      getItem: (k: string) => sStore.get(k) ?? null,
+      setItem: (k: string, val: string) => sStore.set(k, val),
+      removeItem: (k: string) => sStore.delete(k),
+    },
   };
   try {
     for (const k of APP_STORAGE_KEYS) store.set(k, '1');
     store.set('unrelated_site_key', 'keep_me');
+    sStore.set('gitaclarity_temp', 'wipe_me');
+    sStore.set('unrelated_session_key', 'keep_me');
     clearAllPersistedState();
     for (const k of APP_STORAGE_KEYS) assert.equal(store.has(k), false);
     assert.equal(store.get('unrelated_site_key'), 'keep_me');
+    assert.equal(sStore.has('gitaclarity_temp'), false);
+    assert.equal(sStore.get('unrelated_session_key'), 'keep_me');
   } finally {
     (globalThis as { window?: unknown }).window = orig;
   }
