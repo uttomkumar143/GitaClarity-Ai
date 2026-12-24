@@ -341,7 +341,7 @@ export function classifyFollowUpIntent(raw: string, explicitRefs: string[], hasH
   if (/(ছোট গল্প|গল্প বলো|short story|parable|tell a story|कथा सुनाओ|छोटी कहानी|कहानी सुनाओ)/.test(raw.toLowerCase())) {
     return { intent: 'give_story' };
   }
-  if (/(সহজ করে|সহজে|simple|simpler|simply|simplify|easy|short|आसान|सरल|संक्षेप)/.test(raw.toLowerCase())) {
+  if (/(সহজ করে|সহজ করো|আরও সহজ করো|আরো সহজ করো|সহজে|simple|simpler|simply|simplify|easy|short|आसान|सरल|संक्षेप)/.test(raw.toLowerCase())) {
     return { intent: 'simplify' };
   }
   if (/(উদাহরণ|example|scenario|real life|উদাহরন|उदाहरण)/.test(raw.toLowerCase())) {
@@ -350,7 +350,7 @@ export function classifyFollowUpIntent(raw: string, explicitRefs: string[], hasH
   if (/(আরেকটি শ্লোক|অন্য শ্লোক|পরের শ্লোক|another verse|next verse|more verse|दूसरा श्लोक|अन्य श्लोक|अगला श्लोक)/.test(raw.toLowerCase())) {
     return { intent: 'next_verse' };
   }
-  if (/(গভীরে|আরও গভীর|go deeper|deeper|explain more|tell me more|আরো বলো|और गहरा|गहराई|विस्तार)/.test(raw.toLowerCase())) {
+  if (/(গভীরে|আরও গভীর|যুক্তি দিয়ে বোঝাও|যুক্তি দিয়ে বোঝাও|যুক্তি দিয়ে|যুক্তি দিয়ে|go deeper|deeper|explain more|tell me more|আরো বলো|और गहरा|गहराई|विस्तार)/.test(raw.toLowerCase())) {
     return { intent: 'go_deeper' };
   }
   if (hasHistory && /(আজ কী করব|কী করব|steps|action plan|what should i do|practical steps|क्या करूं|आज के कदम|उपाय)/.test(raw.toLowerCase())) {
@@ -476,9 +476,11 @@ function classifyEmotion(activeConcepts: Map<string, number>, raw: string, expli
   const hasExplicitFailureWord = /(fail|failure|failed|reject|rejection|setback|worthless|ব্যর্থ|হেরে|অসফল|নিরাশা|असफल|हार|निराशा|imposter|asafal|haar)/i.test(raw);
   const hasExplicitFearWord = /(fear|anxious|anxiety|scared|panic|worry|worried|ভয়|দুশ্চিন্তা|আতঙ্ক|ভবিষ্যৎ|डर|चिंता|भय|bhoy|tension|chinta)/i.test(raw);
 
+  const neg = detectNegations(raw);
   if (c('grief_loss') >= 2.0 && c('grief_loss') >= c('betrayal_hurt')) return 'grief_loss';
   if (c('betrayal_hurt') >= 1.9) return 'betrayal_hurt';
   if (c('grief_loss') >= 2.0) return 'grief_loss';
+  if (neg.cannotCalmMind && !hasExplicitFailureWord) return 'anxiety_fear';
   if (c('self_doubt_failure') >= 1.8 && (hasExplicitFailureWord || !hasExplicitFearWord)) return 'self_doubt_failure';
   if (c('anger_control') >= 1.8) return 'anger_hurt';
   if (c('guilt_regret') >= 1.8) return 'guilt_regret';

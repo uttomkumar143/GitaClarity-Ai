@@ -679,6 +679,62 @@ test('Master Upgrade 65-query expansion (127 total w/ doubts, epithets, atlas, d
   assert.equal(failures.length, 0, `Extra benchmark misses (${passed}/${extraQueries.length}):\n${failures.join('\n')}`);
 });
 
+test('daa7ed8 follow-up phrasing patch: BN simplify/go_deeper, destiny/detachment doubts, and negation emotion', async () => {
+  const hist: AskHistoryTurn[] = [
+    { role: 'user', text: 'চাকরি ও ভবিষ্যৎ নিয়ে খুব ভয় লাগছে, মন শান্ত করতে পারছি না' },
+    { role: 'assistant', verseIds: ['BG-2.14', 'BG-2.47'], archetype: 'outcome_fear', emotion: 'anxiety_fear', lens: 'modern' },
+  ];
+
+  const rSimplify = await runAskKrishnaEngine(
+    { question: 'আরও সহজ করো', lang: 'bn', lens: 'modern', addressStyle: 'partha', history: hist },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(rSimplify.intent, 'simplify');
+
+  const rSimplifyShort = await runAskKrishnaEngine(
+    { question: 'সহজ করো', lang: 'bn', lens: 'modern', addressStyle: 'partha', history: hist },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(rSimplifyShort.intent, 'simplify');
+
+  const rDeep1 = await runAskKrishnaEngine(
+    { question: 'যুক্তি দিয়ে বোঝাও', lang: 'bn', lens: 'modern', addressStyle: 'partha', history: hist },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(rDeep1.intent, 'go_deeper');
+
+  const rDeep2 = await runAskKrishnaEngine(
+    { question: 'যুক্তি দিয়ে বোঝাও', lang: 'bn', lens: 'modern', addressStyle: 'partha', history: hist },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(rDeep2.intent, 'go_deeper');
+
+  const rDestiny = await runAskKrishnaEngine(
+    { question: 'ভাগ্য সব নির্ধারণ করলে পরিশ্রমের কী লাভ?', lang: 'bn', lens: 'modern', addressStyle: 'partha' },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(rDestiny.doubtCard?.id, 'destiny_vs_freewill');
+
+  const rDetach = await runAskKrishnaEngine(
+    { question: 'Does detachment mean not loving my family?', lang: 'en', lens: 'modern', addressStyle: 'partha' },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(rDetach.doubtCard?.id, 'is_detachment_cold');
+
+  const rNeg = await runAskKrishnaEngine(
+    { question: 'আমি মন শান্ত রাখতে পারছি না', lang: 'bn', lens: 'modern', addressStyle: 'partha' },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(rNeg.emotion, 'anxiety_fear');
+});
+
 test('user-facing components expose zero internal tech-stack terms', () => {
   const files = [
     'src/components/AskKrishnaChat.tsx',
