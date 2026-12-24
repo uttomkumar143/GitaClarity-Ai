@@ -216,6 +216,7 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     tagline: 'Ancient Wisdom. Modern Life. Clearer Decisions.',
     nav: {
       home: 'Home',
+      ask: 'Ask Krishna',
       decide: 'Decision Engine',
       daily: 'Daily 5 Verses',
       library: 'Wisdom Library',
@@ -440,6 +441,7 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     tagline: 'প্রাচীন প্রজ্ঞা। আধুনিক জীবন। স্বচ্ছ সিদ্ধান্ত।',
     nav: {
       home: 'হোম',
+      ask: 'শ্রীকৃষ্ণকে জিজ্ঞাসা করুন',
       decide: 'ডিসিশন ইঞ্জিন',
       daily: 'আজকের ৫টি শ্লোক',
       library: 'গীতা লাইব্রেরি',
@@ -664,6 +666,7 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     tagline: 'प्राचीन ज्ञान। आधुनिक जीवन। स्पष्ट निर्णय।',
     nav: {
       home: 'होम',
+      ask: 'श्रीकृष्ण से पूछें',
       decide: 'डिसीजन इंजन',
       daily: 'आज के 5 श्लोक',
       library: 'गीता लाइब्रेरी',

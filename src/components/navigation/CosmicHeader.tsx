@@ -8,6 +8,7 @@ import {
   Home,
   Layers,
   Menu,
+  MessageCircleHeart,
   Settings,
   Sparkles,
   Wind,
@@ -127,6 +128,19 @@ export function CosmicHeader({
             {route === 'home' && (
               <span className="absolute bottom-0 left-3.5 right-3.5 h-[2px] rounded-full bg-gradient-to-r from-[#F7CE68] to-[#F59E0B]" />
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleNavClick('ask')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-medium transition-all cursor-pointer whitespace-nowrap relative ${
+              route === 'ask'
+                ? 'bg-[#F5C563]/18 text-[#F7CE68] border border-[#F5C563]/45'
+                : 'text-[#F7CE68] hover:bg-[#F5C563]/10 border border-[#F5C563]/25'
+            }`}
+          >
+            <MessageCircleHeart className="w-3.5 h-3.5" aria-hidden="true" />
+            {s.nav.ask}
           </button>
 
           {/* Features Dropdown */}
@@ -291,6 +305,7 @@ export function CosmicHeader({
           <div className="grid grid-cols-2 gap-2">
             {([
               { id: 'home' as const, Icon: Home },
+              { id: 'ask' as const, Icon: MessageCircleHeart },
               { id: 'decide' as const, Icon: Compass },
               { id: 'daily' as const, Icon: Sparkles },
               { id: 'library' as const, Icon: BookOpen },

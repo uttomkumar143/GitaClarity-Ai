@@ -6,10 +6,11 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
+    "build:semantic": "tsx scripts/build-semantic-index.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/utils/logic.test.ts src/services/audio.test.ts src/services/knowledgeSync.test.ts"
+    "test": "tsx --test src/utils/logic.test.ts src/services/audio.test.ts src/services/knowledgeSync.test.ts src/core/gitaIntelligence.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

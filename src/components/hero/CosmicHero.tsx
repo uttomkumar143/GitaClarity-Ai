@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, BookOpen, Brain, CheckCircle2, Navigation, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BookOpen, Brain, CheckCircle2, MessageCircleHeart, Navigation, ShieldCheck } from 'lucide-react';
 import { CosmicLotusCanvas } from '../3d/CosmicLotusCanvas';
 import type { Language, NavRoute } from '../../types/gita';
 
@@ -7,9 +8,11 @@ interface CosmicHeroProps {
   language: Language;
   onStartClarity: () => void;
   onNavigate: (route: NavRoute) => void;
+  onQuickAsk?: (question: string) => void;
 }
 
-export function CosmicHero({ language, onStartClarity, onNavigate }: CosmicHeroProps) {
+export function CosmicHero({ language, onStartClarity, onNavigate, onQuickAsk }: CosmicHeroProps) {
+  const [quickQuestion, setQuickQuestion] = useState('');
   const copy = {
     en: {
       badge: 'Verified Wisdom',
@@ -18,6 +21,8 @@ export function CosmicHero({ language, onStartClarity, onNavigate }: CosmicHeroP
       sub1: 'Verified Bhagavad Gita Wisdom.',
       sub2: 'Practical Perspectives. Your Decision.',
       cta: 'Help Me Find Clarity',
+      quickPh: 'Ask Shri Krishna what is on your mind…',
+      quickBtn: 'Ask',
       trust: 'No judgment. No forced answers.',
       p1: { title: 'Understand', sub: 'Your Situation' },
       p2: { title: 'Explore', sub: 'Gita Wisdom' },
@@ -30,6 +35,8 @@ export function CosmicHero({ language, onStartClarity, onNavigate }: CosmicHeroP
       sub1: 'যাচাইকৃত ভগবদ্গীতার জ্ঞান।',
       sub2: 'বাস্তবসম্মত দৃষ্টিভঙ্গি। আপনার সিদ্ধান্ত।',
       cta: 'স্বচ্ছতা খুঁজতে সাহায্য করুন',
+      quickPh: 'মনের প্রশ্নটি লিখুন…',
+      quickBtn: 'জিজ্ঞাসা',
       trust: 'কোনো বিচার নয়। জোর করে উত্তর নয়।',
       p1: { title: 'পরিস্থিতি', sub: 'বুঝে নিন' },
       p2: { title: 'গীতার জ্ঞান', sub: 'অনুসন্ধান করুন' },
@@ -42,6 +49,8 @@ export function CosmicHero({ language, onStartClarity, onNavigate }: CosmicHeroP
       sub1: 'प्रमाणित भगवद्गीता ज्ञान।',
       sub2: 'व्यावहारिक दृष्टिकोण। आपका निर्णय।',
       cta: 'स्पष्टता पाने में मदद करें',
+      quickPh: 'अपने मन का प्रश्न लिखें…',
+      quickBtn: 'पूछें',
       trust: 'कोई निर्णय थोपना नहीं। कोई दबाव नहीं।',
       p1: { title: 'अपनी स्थिति', sub: 'समझें' },
       p2: { title: 'गीता ज्ञान', sub: 'जानें' },
@@ -106,13 +115,45 @@ export function CosmicHero({ language, onStartClarity, onNavigate }: CosmicHeroP
             </p>
 
             <div className="pt-2 space-y-3">
+              {/* Quick-Ask Shri Krishna Bar */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const q = quickQuestion.trim();
+                  if (q.length >= 2 && onQuickAsk) {
+                    setQuickQuestion('');
+                    onQuickAsk(q);
+                  } else {
+                    onNavigate('ask');
+                  }
+                }}
+                className="flex items-center gap-2 max-w-md p-1.5 rounded-full bg-[#0B122E]/90 border border-[#F5C563]/40 focus-within:border-[#F5C563]/80 shadow-[0_12px_36px_-18px_rgba(245,197,99,0.45)]"
+              >
+                <MessageCircleHeart className="w-4 h-4 text-[#F5C563] ml-2.5 shrink-0" aria-hidden="true" />
+                <input
+                  type="text"
+                  value={quickQuestion}
+                  onChange={(e) => setQuickQuestion(e.target.value)}
+                  maxLength={400}
+                  placeholder={copy.quickPh}
+                  aria-label={copy.quickPh}
+                  className="flex-1 min-w-0 bg-transparent px-1 py-2 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-full bg-gradient-to-r from-[#F7CE68] to-[#D99B26] text-[#070B14] text-xs font-bold hover:brightness-105 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  {copy.quickBtn}
+                </button>
+              </form>
+
               <button
                 type="button"
                 onClick={onStartClarity}
-                className="btn-gold-glow w-full sm:w-auto inline-flex items-center justify-center gap-3 min-h-[54px] px-8 py-3 rounded-full text-base font-bold cursor-pointer whitespace-nowrap"
+                className="btn-gold-glow w-full sm:w-auto inline-flex items-center justify-center gap-3 min-h-[50px] px-7 py-2.5 rounded-full text-sm sm:text-base font-bold cursor-pointer whitespace-nowrap"
               >
                 <span>{copy.cta}</span>
-                <ArrowRight className="w-5 h-5" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
 
               <p className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-300/90 pl-1">

@@ -4,6 +4,7 @@ export type ThemeMode = 'light' | 'dark';
 
 export type NavRoute =
   | 'home'
+  | 'ask'
   | 'decide'
   | 'daily'
   | 'library'

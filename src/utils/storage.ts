@@ -84,6 +84,7 @@ export function clearAllPersistedState(): AppPersistedState {
       window.localStorage.removeItem(STORAGE_KEY);
       window.localStorage.removeItem('gitaclarity_ambience_v1');
       window.localStorage.removeItem('gitaclarity_knowledge_overlay_v1');
+      window.localStorage.removeItem('gitaclarity_ask_history_v1');
     } catch {
       // Ignore storage error
     }

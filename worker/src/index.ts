@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import {
   normalizeCanonicalVerseId,
   parseAllowedOrigins,
+  parseAskRequestBody,
   parseAudioObjectParams,
   parseChapterQuery,
   parseLanguageQuery,
@@ -13,12 +14,16 @@ import {
   type InterpretationLens,
   type SupportedLanguage,
 } from './validation';
+import { runAskKrishnaEngine, type AuthoritativeVerse } from '../../src/core/gitaIntelligence';
+import { tokenize } from '../../src/core/textNormalize';
+import { SEMANTIC_INDEX } from '../../src/data/semanticIndex';
 
 export interface Env {
   DB: D1Database;
   AUDIO_BUCKET?: R2Bucket;
   ALLOWED_ORIGINS?: string;
   RATE_LIMIT_MAX_REPORTS?: string;
+  RATE_LIMIT_MAX_ASK?: string;
   RATE_LIMIT_WINDOW_SECONDS?: string;
 }
 
@@ -254,11 +259,12 @@ async function checkAndIncrementRateLimit(
   db: D1Database,
   clientHash: string,
   maxRequests: number,
-  windowSeconds: number
+  windowSeconds: number,
+  namespace = 'reports'
 ): Promise<boolean> {
   const nowSec = Math.floor(Date.now() / 1000);
   const windowStart = Math.floor(nowSec / windowSeconds) * windowSeconds;
-  const bucketKey = `reports:${clientHash}:${windowStart}`;
+  const bucketKey = `${namespace}:${clientHash}:${windowStart}`;
 
   const existing = await db
     .prepare('SELECT request_count FROM rate_limits WHERE bucket_key = ?')
@@ -309,6 +315,7 @@ app.get('/', async (c) => {
       '/api/v1/corpus/version',
       '/api/v1/verses?chapter=2&lang=bn',
       '/api/v1/verses/BG-2.47?lang=bn',
+      '/api/v1/ask',
       '/api/v1/audio/bn/2-47.mp3',
       '/api/v1/sync?since=0',
     ],
@@ -616,6 +623,123 @@ app.get('/api/v1/audio/:lang/:filename', async (c) => {
 
   headers['Content-Length'] = String(object.size);
   return c.body(object.body, 200, headers);
+});
+
+// 8. Ask Shri Krishna — Zero-External-API Custom Semantic & Discourse Endpoint
+app.post('/api/v1/ask', async (c) => {
+  const contentLen = Number(c.req.header('Content-Length') ?? '0');
+  if (Number.isFinite(contentLen) && contentLen > 16384) {
+    return c.json({ error: 'Request payload too large.' }, 413);
+  }
+
+  const rawMax = Number(c.env.RATE_LIMIT_MAX_ASK ?? '30');
+  const rawWindow = Number(c.env.RATE_LIMIT_WINDOW_SECONDS ?? '600');
+  const maxAsk = Number.isFinite(rawMax) && rawMax > 0 ? Math.min(rawMax, 120) : 30;
+  const windowSeconds = Number.isFinite(rawWindow) && rawWindow >= 60 ? rawWindow : 600;
+
+  const ip = c.req.header('CF-Connecting-IP') ?? c.req.header('X-Forwarded-For') ?? 'local';
+  const clientHash = (await sha256Hex(`gitaclarity-ask:${ip.split(',')[0].trim()}`)).slice(0, 24);
+
+  const allowed = await checkAndIncrementRateLimit(c.env.DB, clientHash, maxAsk, windowSeconds, 'ask');
+  if (!allowed) {
+    return c.json({ error: 'Too many questions. Please pause briefly and try again.' }, 429);
+  }
+
+  let rawBody: unknown;
+  try {
+    const text = await c.req.text();
+    if (text.length > 16384) {
+      return c.json({ error: 'Request payload too large.' }, 413);
+    }
+    rawBody = JSON.parse(text);
+  } catch {
+    return c.json({ error: 'Invalid request format.' }, 400);
+  }
+
+  const parsed = parseAskRequestBody(rawBody);
+  if (!parsed.ok) {
+    return c.json({ error: parsed.error }, 400);
+  }
+
+  const req = parsed.data;
+
+  // Optional D1 FTS5 lexical candidate boost (gracefully skipped if table absent or token unsupported)
+  const externalLexicalRanks = new Map<string, number>();
+  const ftsTokens = tokenize(req.question, false)
+    .map((t) => t.replace(/[^a-z0-9\u0980-\u09FF\u0900-\u097F]/gi, ''))
+    .filter((t) => t.length >= 2)
+    .slice(0, 8);
+
+  if (ftsTokens.length > 0) {
+    const matchExpr = ftsTokens.map((t) => `"${t}"`).join(' OR ');
+    try {
+      const ftsRes = await c.env.DB.prepare(
+        `SELECT verse_id, bm25(verses_fts) AS rank_score
+         FROM verses_fts
+         WHERE verses_fts MATCH ? AND lang = ?
+         ORDER BY rank_score ASC
+         LIMIT 25`
+      )
+        .bind(matchExpr, req.lang)
+        .all<{ verse_id: string; rank_score: number }>();
+
+      (ftsRes.results ?? []).forEach((row, i) => {
+        const cleanId = normalizeCanonicalVerseId(row.verse_id);
+        if (cleanId && !externalLexicalRanks.has(cleanId)) {
+          externalLexicalRanks.set(cleanId, i + 1);
+        }
+      });
+    } catch {
+      // Custom BM25 + 48-d concept vector + trigram RRF operates identically without FTS table
+    }
+  }
+
+  const response = await runAskKrishnaEngine(
+    {
+      question: req.question,
+      lang: req.lang,
+      lens: req.lens,
+      addressStyle: req.addressStyle,
+      history: req.history,
+      externalLexicalRanks,
+    },
+    SEMANTIC_INDEX,
+    async (ids: string[]) => {
+      const map = new Map<string, AuthoritativeVerse>();
+      const validIds = ids.map((id) => normalizeCanonicalVerseId(id)).filter((x): x is string => Boolean(x));
+      if (validIds.length === 0) return map;
+
+      const placeholders = validIds.map(() => '?').join(', ');
+      const vRes = await c.env.DB.prepare(
+        `SELECT * FROM verses
+         WHERE id IN (${placeholders}) AND status = 'PUBLISHED' AND withdrawn_at IS NULL`
+      )
+        .bind(...validIds)
+        .all<VerseRow>();
+
+      const hydrated = await hydrateVerses(c.env.DB, vRes.results ?? [], null);
+      for (const h of hydrated) {
+        map.set(h.id, {
+          id: h.id,
+          chapter: h.chapter,
+          verse: h.verse,
+          sanskrit: h.sanskrit,
+          transliteration: h.transliteration,
+          translation: h.translation,
+          context: h.context,
+          whyThisVerse: h.whyThisVerse,
+          whatItDoesNotMean: h.whatItDoesNotMean,
+          interpretations: h.interpretations,
+          topics: h.topics,
+          sourceAttribution: h.sourceAttribution,
+        });
+      }
+      return map;
+    }
+  );
+
+  c.header('Cache-Control', 'no-store');
+  return c.json(response, 200);
 });
 
 export default app;

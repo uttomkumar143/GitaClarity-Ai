@@ -10,7 +10,9 @@
     "db:migrate:local": "wrangler d1 execute gitaclarity-prod --local --file=./migrations/0001_schema.sql",
     "db:seed:local": "wrangler d1 execute gitaclarity-prod --local --file=./migrations/0002_seed.sql",
     "db:migrate:remote": "wrangler d1 execute gitaclarity-prod --remote --file=./migrations/0001_schema.sql",
-    "db:seed:remote": "wrangler d1 execute gitaclarity-prod --remote --file=./migrations/0002_seed.sql"
+    "db:seed:remote": "wrangler d1 execute gitaclarity-prod --remote --file=./migrations/0002_seed.sql",
+    "db:fts:local": "wrangler d1 execute gitaclarity-prod --local --file=./migrations/0003_fts.sql",
+    "db:fts:remote": "wrangler d1 execute gitaclarity-prod --remote --file=./migrations/0003_fts.sql"
   },
   "dependencies": {
     "hono": "^4.10.0"

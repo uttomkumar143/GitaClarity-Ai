@@ -6,6 +6,7 @@ import {
   GitBranch,
   Home,
   Layers,
+  MessageCircleHeart,
   Settings,
   Sparkles,
   User,
@@ -21,6 +22,7 @@ import { TrustAuthenticity } from './components/trust/TrustAuthenticity';
 import { CosmicFooter, type InfoModalId } from './components/footer/CosmicFooter';
 import { InfoModal } from './components/InfoModal';
 import { SafetyGate } from './components/SafetyGate';
+import { AskKrishnaChat } from './components/AskKrishnaChat';
 import { DailySwipeDeck } from './components/DailySwipeDeck';
 import { DailyDilemma } from './components/DailyDilemma';
 import { VerseReader } from './components/VerseReader';
@@ -61,6 +63,7 @@ import type {
 } from './types/gita';
 
 const SUB_NAV_ITEMS: Array<{ id: NavRoute; Icon: typeof Home }> = [
+  { id: 'ask', Icon: MessageCircleHeart },
   { id: 'decide', Icon: Compass },
   { id: 'daily', Icon: Sparkles },
   { id: 'library', Icon: BookOpen },
@@ -74,8 +77,8 @@ const SUB_NAV_ITEMS: Array<{ id: NavRoute; Icon: typeof Home }> = [
 
 const MOBILE_BOTTOM_TABS: Array<{ id: NavRoute; Icon: typeof Home }> = [
   { id: 'home', Icon: Home },
+  { id: 'ask', Icon: MessageCircleHeart },
   { id: 'decide', Icon: Compass },
-  { id: 'daily', Icon: Sparkles },
   { id: 'library', Icon: BookOpen },
   { id: 'mygita', Icon: User },
 ];
@@ -88,6 +91,7 @@ export default function App() {
   const [decideStarterId, setDecideStarterId] = useState<string | undefined>(undefined);
   const [decideVerseId, setDecideVerseId] = useState<string | undefined>(undefined);
   const [decideSituation, setDecideSituation] = useState<string | undefined>(undefined);
+  const [initialAskQuestion, setInitialAskQuestion] = useState<string | undefined>(undefined);
   const [selectedTopicId, setSelectedTopicId] = useState<TopicId | undefined>(undefined);
   const [shareVerse, setShareVerse] = useState<VerseRecord | null>(null);
   const [infoModal, setInfoModal] = useState<InfoModalId | null>(null);
@@ -364,6 +368,10 @@ export default function App() {
               }
             }}
             onNavigate={navigate}
+            onQuickAsk={(q) => {
+              setInitialAskQuestion(q);
+              navigate('ask');
+            }}
           />
 
           {/* SECTION 03 — Problem Discovery Section (10 Exact Cards) */}
@@ -410,7 +418,7 @@ export default function App() {
           </section>
         </main>
       ) : (
-        /* Interactive App Sub-Pages (Decision Engine, Library, Daily 5, Topics, Graph, Meditate, Actions, My Gita, Settings) */
+        /* Interactive App Sub-Pages (Ask Krishna, Decision Engine, Library, Daily 5, Topics, Graph, Meditate, Actions, My Gita, Settings) */
         <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
           {/* Compact horizontal sub-feature switcher bar */}
           <nav
@@ -445,6 +453,19 @@ export default function App() {
               );
             })}
           </nav>
+
+          {route === 'ask' && (
+            <AskKrishnaChat
+              language={lang}
+              defaultLens={state.settings.defaultLens}
+              verses={syncedVerses}
+              initialQuestion={initialAskQuestion}
+              onConsumeInitialQuestion={() => setInitialAskQuestion(undefined)}
+              onOpenVerse={openVerseInLibrary}
+              onShareVerse={setShareVerse}
+              onAddSankalpa={addSingleTask}
+            />
+          )}
 
           {route === 'decide' && (
             <DecisionEngine
@@ -614,7 +635,13 @@ export default function App() {
           {MOBILE_BOTTOM_TABS.map(({ id, Icon }) => {
             const active = route === id;
             const shortLabel =
-              id === 'decide'
+              id === 'ask'
+                ? lang === 'bn'
+                  ? 'শ্রীকৃষ্ণ'
+                  : lang === 'hi'
+                    ? 'कृष्ण'
+                    : 'Ask'
+                : id === 'decide'
                 ? lang === 'bn'
                   ? 'সিদ্ধান্ত'
                   : lang === 'hi'

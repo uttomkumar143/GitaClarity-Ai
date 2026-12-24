@@ -203,3 +203,114 @@ export function parseAudioObjectParams(
   };
 }
 
+export type AskAddressStyle = 'partha' | 'friend';
+
+export interface AskHistoryEntry {
+  role: 'user' | 'assistant';
+  text?: string;
+  verseIds?: string[];
+  archetype?:
+    | 'outcome_fear'
+    | 'heartbreak_grief'
+    | 'anger_cooling'
+    | 'career_confusion'
+    | 'relationship_boundary'
+    | 'self_doubt_failure'
+    | 'burnout_reset'
+    | 'guilt_healing'
+    | 'devotion_calm'
+    | 'inner_study';
+  lens?: InterpretationLens;
+}
+
+export interface ParsedAskRequest {
+  question: string;
+  lang: SupportedLanguage;
+  lens: InterpretationLens;
+  addressStyle: AskAddressStyle;
+  history: AskHistoryEntry[];
+}
+
+const VALID_LENSES = new Set<InterpretationLens>(['modern', 'advaita', 'bhakti']);
+const VALID_ARCHETYPES = new Set<string>([
+  'outcome_fear',
+  'heartbreak_grief',
+  'anger_cooling',
+  'career_confusion',
+  'relationship_boundary',
+  'self_doubt_failure',
+  'burnout_reset',
+  'guilt_healing',
+  'devotion_calm',
+  'inner_study',
+]);
+
+/**
+ * Strictly validates and sanitizes POST /api/v1/ask payloads.
+ * Caps question to 2-800 chars and history to 6 bounded turns.
+ */
+export function parseAskRequestBody(raw: unknown): { ok: true; data: ParsedAskRequest } | { ok: false; error: string } {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, error: 'Invalid request format.' };
+  }
+  const obj = raw as Record<string, unknown>;
+  const rawQuestion = typeof obj.question === 'string' ? obj.question : '';
+  const question = rawQuestion
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (question.length < 2 || question.length > 800) {
+    return { ok: false, error: 'Question must be between 2 and 800 characters.' };
+  }
+
+  const lang = parseLanguageQuery(typeof obj.lang === 'string' ? obj.lang : 'en') ?? 'en';
+  const lensRaw = typeof obj.lens === 'string' ? obj.lens.trim().toLowerCase() : 'modern';
+  const lens: InterpretationLens = VALID_LENSES.has(lensRaw as InterpretationLens)
+    ? (lensRaw as InterpretationLens)
+    : 'modern';
+  const addressStyle: AskAddressStyle = obj.addressStyle === 'friend' ? 'friend' : 'partha';
+
+  const history: AskHistoryEntry[] = [];
+  if (Array.isArray(obj.history)) {
+    for (const item of obj.history.slice(-6)) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      const h = item as Record<string, unknown>;
+      const role = h.role === 'user' ? 'user' : h.role === 'assistant' ? 'assistant' : null;
+      if (!role) continue;
+
+      const entry: AskHistoryEntry = { role };
+      if (typeof h.text === 'string') {
+        entry.text = h.text
+          .replace(/[\u0000-\u001F\u007F]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 400);
+      }
+      if (Array.isArray(h.verseIds)) {
+        const cleanIds: string[] = [];
+        for (const vid of h.verseIds.slice(0, 6)) {
+          if (typeof vid === 'string') {
+            const norm = normalizeCanonicalVerseId(vid);
+            if (norm && !cleanIds.includes(norm)) cleanIds.push(norm);
+          }
+        }
+        if (cleanIds.length > 0) entry.verseIds = cleanIds;
+      }
+      if (typeof h.archetype === 'string' && VALID_ARCHETYPES.has(h.archetype)) {
+        entry.archetype = h.archetype as AskHistoryEntry['archetype'];
+      }
+      if (typeof h.lens === 'string' && VALID_LENSES.has(h.lens as InterpretationLens)) {
+        entry.lens = h.lens as InterpretationLens;
+      }
+      history.push(entry);
+    }
+  }
+
+  return {
+    ok: true,
+    data: { question, lang, lens, addressStyle, history },
+  };
+}
+
+
