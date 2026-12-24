@@ -449,7 +449,13 @@ export default function App() {
         </main>
       ) : (
         /* Interactive App Sub-Pages (Ask Krishna, Decision Engine, Library, Daily 5, Topics, Graph, Meditate, Actions, My Gita, Settings) */
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <main
+          className={`flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 ${
+            route === 'ask'
+              ? 'py-3 sm:py-6 pb-20 md:pb-8 space-y-3 sm:space-y-5'
+              : 'py-6 sm:py-8 pb-24 md:pb-8 space-y-6'
+          }`}
+        >
           {/* Compact horizontal sub-feature switcher bar */}
           <nav
             aria-label="Workspace features"

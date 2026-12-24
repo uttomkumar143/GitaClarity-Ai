@@ -219,6 +219,12 @@ const COPY = {
     fbSend: 'পাঠান',
     fbThanks: 'আপনার মতামতের জন্য আন্তরিক ধন্যবাদ।',
     fbRedacted: 'নিরাপত্তার জন্য সংবেদনশীল অংশ সংরক্ষণ করা হয়নি।',
+    controlsShow: 'অপশন',
+    controlsHide: 'কমান',
+    newShort: 'নতুন',
+    shortPartha: 'পার্থ',
+    shortFriend: 'বন্ধু',
+    shortModern: 'আধুনিক',
   },
   en: {
     eyebrow: 'Parthasarathi Samvada',
@@ -289,6 +295,12 @@ const COPY = {
     fbSend: 'Submit',
     fbThanks: 'Thank you for helping improve clarity.',
     fbRedacted: 'Sensitive wording was excluded for your privacy.',
+    controlsShow: 'Options',
+    controlsHide: 'Hide',
+    newShort: 'New',
+    shortPartha: 'Partha',
+    shortFriend: 'Friend',
+    shortModern: 'Modern',
   },
   hi: {
     eyebrow: 'पार्थसारथी संवाद',
@@ -359,6 +371,12 @@ const COPY = {
     fbSend: 'भेजें',
     fbThanks: 'आपके सुझाव के लिए धन्यवाद।',
     fbRedacted: 'सुरक्षा हेतु संवेदनशील अंश नहीं सहेजा गया।',
+    controlsShow: 'विकल्प',
+    controlsHide: 'कम करें',
+    newShort: 'नया',
+    shortPartha: 'पार्थ',
+    shortFriend: 'सखा',
+    shortModern: 'आधुनिक',
   },
 } as const;
 
@@ -471,6 +489,8 @@ export function AskKrishnaChat({
   const [feedbackOpenMsgId, setFeedbackOpenMsgId] = useState<string | null>(null);
   const [feedbackNoteDraft, setFeedbackNoteDraft] = useState('');
   const [feedbackStatusMap, setFeedbackStatusMap] = useState<Record<string, string>>({});
+  // Mobile control panel defaults collapsed during active chat so messages get maximum height
+  const [controlsExpanded, setControlsExpanded] = useState<boolean>(false);
 
   // Serene live reveal state (instant under prefers-reduced-motion)
   const [revealingMsgId, setRevealingMsgId] = useState<string | null>(null);
@@ -489,6 +509,7 @@ export function AskKrishnaChat({
   const abortRef = useRef<AbortController | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const consumedInitialRef = useRef<string | null>(null);
 
   const verseLookup = useMemo(() => {
@@ -594,6 +615,13 @@ export function AskKrishnaChat({
     saveAskDepth(depth);
   }, [depth]);
 
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
+  }, [input]);
+
   const buildHistory = (msgs: AskChatMessage[]): AskHistoryTurn[] => {
     return msgs.slice(-10).map((m) =>
       m.role === 'user'
@@ -685,6 +713,7 @@ export function AskKrishnaChat({
       ].slice(0, 20);
     });
     setActiveThreadId(threadId);
+    setControlsExpanded(false);
     setInput('');
     setIsLoading(true);
     setSafetyState(null);
@@ -938,10 +967,18 @@ export function AskKrishnaChat({
     );
   }
 
+  const hasMessages = messages.length > 0;
+  const showFullControls = !hasMessages || controlsExpanded;
+  const summaryAddr = addressStyle === 'partha' ? c.shortPartha : c.shortFriend;
+  const summaryLens =
+    lens === 'modern' ? c.shortModern : lens === 'advaita' ? c.lensAdvaita : c.lensBhakti;
+  const summaryDepth =
+    depth === 'concise' ? c.depthConcise : depth === 'full' ? c.depthFull : c.depthDetailed;
+
   return (
     <section
       aria-label={c.title}
-      className="relative rounded-3xl overflow-hidden border border-[#F5C563]/20 bg-[#070B14] shadow-[0_24px_80px_-28px_rgba(0,0,0,0.9)] flex flex-col min-h-[72dvh] max-h-[calc(100dvh-7.5rem)]"
+      className="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-[#F5C563]/20 bg-[#070B14] shadow-[0_24px_80px_-28px_rgba(0,0,0,0.9)] flex flex-col h-[calc(100dvh-12rem-env(safe-area-inset-bottom))] min-h-[420px] md:h-auto md:min-h-[72dvh] md:max-h-[calc(100dvh-7.5rem)]"
     >
       <div
         aria-hidden="true"
@@ -953,109 +990,160 @@ export function AskKrishnaChat({
       />
       <SacredLotusWatermark />
 
-      <div className="relative z-10 p-4 sm:p-6 flex flex-col flex-1 min-h-0 gap-4">
-        {/* Header */}
-        <header className="flex flex-col gap-3 border-b border-[#C89B3C]/20 pb-3.5 shrink-0">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#E9C87A]">
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{c.eyebrow}</span>
-              </div>
-              <h1 className="font-serif-display text-2xl sm:text-3xl font-semibold text-white tracking-tight">
-                {c.title}
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-300/85 max-w-2xl leading-relaxed">
-                {c.framing}{' '}
-                <button
-                  type="button"
-                  onClick={() => setShowTermsModal(true)}
-                  className="underline text-[#E9C87A] hover:text-white cursor-pointer"
-                >
-                  {c.termsLink}
-                </button>
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
+      <div className="relative z-10 p-3 sm:p-6 flex flex-col flex-1 min-h-0 gap-2.5 sm:gap-4">
+        {/* Header — Collapsible on mobile during active chat */}
+        <header className="flex flex-col border-b border-[#C89B3C]/20 pb-2.5 sm:pb-3.5 shrink-0">
+          {/* Mobile slim 1-line bar (shown only when chat has messages on < md) */}
+          {hasMessages && (
+            <div className="flex md:hidden items-center justify-between gap-2 min-h-[38px]">
               <button
                 type="button"
-                onClick={() => setShowHistory((v) => !v)}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-full border border-indigo-200/20 bg-white/5 text-slate-200 text-xs font-medium hover:bg-white/10 cursor-pointer whitespace-nowrap"
+                onClick={() => setControlsExpanded((v) => !v)}
+                aria-expanded={controlsExpanded}
+                className="flex-1 min-w-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/[0.05] border border-[#C89B3C]/25 text-[11px] font-medium text-[#E9C87A] cursor-pointer text-left"
               >
-                <History className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{c.historyBtn}</span>
+                <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  {summaryAddr} • {summaryLens} • {summaryDepth}
+                </span>
               </button>
               <button
                 type="button"
                 onClick={handleNewChat}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-[#C89B3C]/40 bg-[#C89B3C]/12 text-[#E9C87A] text-xs font-medium hover:bg-[#C89B3C]/22 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1 rounded-full border border-[#C89B3C]/40 bg-[#C89B3C]/12 text-[#E9C87A] text-[11px] font-medium cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <MessageSquarePlus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{c.newChat}</span>
+                <span>{c.newShort}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setControlsExpanded((v) => !v)}
+                aria-expanded={controlsExpanded}
+                className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1 rounded-full border border-indigo-200/20 bg-white/5 text-slate-200 text-[11px] font-medium cursor-pointer shrink-0 whitespace-nowrap"
+              >
+                <span>{controlsExpanded ? c.controlsHide : c.controlsShow}</span>
+                {controlsExpanded ? (
+                  <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
               </button>
             </div>
-          </div>
+          )}
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex p-0.5 rounded-full bg-white/5 border border-indigo-200/15" role="group" aria-label="Address style">
-              {(['partha', 'friend'] as AddressStyle[]).map((style) => (
-                <button
-                  key={style}
-                  type="button"
-                  onClick={() => setAddressStyle(style)}
-                  aria-pressed={addressStyle === style}
-                  className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap ${
-                    addressStyle === style ? 'bg-gradient-to-r from-[#C89B3C] to-[#E9C87A] text-[#070B14] font-semibold' : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {style === 'partha' ? c.addressPartha : c.addressFriend}
-                </button>
-              ))}
-            </div>
+          {/* Full Header & Controls (always visible on md+ and when chat is empty; smoothly collapsible on mobile active chat) */}
+          <div
+            className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none md:grid-rows-[1fr] md:opacity-100 ${
+              showFullControls
+                ? 'grid-rows-[1fr] opacity-100'
+                : 'grid-rows-[0fr] opacity-0 pointer-events-none md:pointer-events-auto'
+            }`}
+          >
+            <div className="overflow-hidden">
+              <div className={`flex flex-col gap-3 ${hasMessages ? 'pt-2.5 md:pt-0' : ''}`}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#E9C87A]">
+                      <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{c.eyebrow}</span>
+                    </div>
+                    <h1 className="font-serif-display text-2xl sm:text-3xl font-semibold text-white tracking-tight">
+                      {c.title}
+                    </h1>
+                    <p className="text-xs sm:text-sm text-slate-300/85 max-w-2xl leading-relaxed">
+                      {c.framing}{' '}
+                      <button
+                        type="button"
+                        onClick={() => setShowTermsModal(true)}
+                        className="underline text-[#E9C87A] hover:text-white cursor-pointer"
+                      >
+                        {c.termsLink}
+                      </button>
+                    </p>
+                  </div>
 
-            <div className="inline-flex p-0.5 rounded-full bg-white/5 border border-indigo-200/15" role="group" aria-label="Interpretation lens">
-              {([
-                { id: 'modern' as const, label: c.lensModern },
-                { id: 'advaita' as const, label: c.lensAdvaita },
-                { id: 'bhakti' as const, label: c.lensBhakti },
-              ]).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleLensSwitch(item.id)}
-                  aria-pressed={lens === item.id}
-                  className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap ${
-                    lens === item.id
-                      ? 'bg-indigo-500/35 text-white border border-indigo-300/40'
-                      : 'text-slate-300 hover:text-white border border-transparent'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowHistory((v) => !v)}
+                      className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-full border border-indigo-200/20 bg-white/5 text-slate-200 text-xs font-medium hover:bg-white/10 cursor-pointer whitespace-nowrap"
+                    >
+                      <History className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{c.historyBtn}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNewChat}
+                      className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-[#C89B3C]/40 bg-[#C89B3C]/12 text-[#E9C87A] text-xs font-medium hover:bg-[#C89B3C]/22 cursor-pointer whitespace-nowrap"
+                    >
+                      <MessageSquarePlus className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{c.newChat}</span>
+                    </button>
+                  </div>
+                </div>
 
-            <div className="inline-flex p-0.5 rounded-full bg-white/5 border border-[#C89B3C]/25" role="group" aria-label="Response depth">
-              {([
-                { id: 'concise' as const, label: c.depthConcise },
-                { id: 'full' as const, label: c.depthFull },
-                { id: 'detailed' as const, label: c.depthDetailed },
-              ]).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setDepth(item.id)}
-                  aria-pressed={depth === item.id}
-                  className={`px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap ${
-                    depth === item.id
-                      ? 'bg-[#C89B3C]/25 text-[#E9C87A] border border-[#C89B3C]/45'
-                      : 'text-slate-300 hover:text-[#E9C87A] border border-transparent'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex p-0.5 rounded-full bg-white/5 border border-indigo-200/15" role="group" aria-label="Address style">
+                    {(['partha', 'friend'] as AddressStyle[]).map((style) => (
+                      <button
+                        key={style}
+                        type="button"
+                        onClick={() => setAddressStyle(style)}
+                        aria-pressed={addressStyle === style}
+                        className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap ${
+                          addressStyle === style ? 'bg-gradient-to-r from-[#C89B3C] to-[#E9C87A] text-[#070B14] font-semibold' : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {style === 'partha' ? c.addressPartha : c.addressFriend}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="inline-flex p-0.5 rounded-full bg-white/5 border border-indigo-200/15" role="group" aria-label="Interpretation lens">
+                    {([
+                      { id: 'modern' as const, label: c.lensModern },
+                      { id: 'advaita' as const, label: c.lensAdvaita },
+                      { id: 'bhakti' as const, label: c.lensBhakti },
+                    ]).map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleLensSwitch(item.id)}
+                        aria-pressed={lens === item.id}
+                        className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap ${
+                          lens === item.id
+                            ? 'bg-indigo-500/35 text-white border border-indigo-300/40'
+                            : 'text-slate-300 hover:text-white border border-transparent'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="inline-flex p-0.5 rounded-full bg-white/5 border border-[#C89B3C]/25" role="group" aria-label="Response depth">
+                    {([
+                      { id: 'concise' as const, label: c.depthConcise },
+                      { id: 'full' as const, label: c.depthFull },
+                      { id: 'detailed' as const, label: c.depthDetailed },
+                    ]).map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setDepth(item.id)}
+                        aria-pressed={depth === item.id}
+                        className={`px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap ${
+                          depth === item.id
+                            ? 'bg-[#C89B3C]/25 text-[#E9C87A] border border-[#C89B3C]/45'
+                            : 'text-slate-300 hover:text-[#E9C87A] border border-transparent'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </header>
@@ -1827,7 +1915,7 @@ export function AskKrishnaChat({
             e.preventDefault();
             void handleSend(input);
           }}
-          className="space-y-1.5 pt-2 border-t border-indigo-200/12 shrink-0 pb-[env(safe-area-inset-bottom)]"
+          className="space-y-1.5 pt-2 border-t border-indigo-200/12 shrink-0 pb-1 sm:pb-0"
         >
           {voiceError && <p className="text-[11px] text-amber-300 text-center">{voiceError}</p>}
           <div className="flex items-end gap-2 rounded-2xl p-2 bg-white/[0.06] backdrop-blur-md border border-[#F5C563]/25 focus-within:border-[#F5C563]/65 transition-colors">
@@ -1844,6 +1932,7 @@ export function AskKrishnaChat({
               {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
             </button>
             <textarea
+              ref={textareaRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
@@ -1856,7 +1945,7 @@ export function AskKrishnaChat({
               maxLength={800}
               placeholder={c.placeholder}
               aria-label={c.placeholder}
-              className="flex-1 resize-none bg-transparent px-2 py-2.5 text-[16px] sm:text-sm text-white placeholder:text-slate-400 focus:outline-none leading-relaxed max-h-28"
+              className="flex-1 min-h-[44px] resize-none overflow-y-auto bg-transparent px-2 py-2.5 text-[16px] sm:text-sm text-white placeholder:text-slate-400 focus:outline-none leading-snug max-h-28"
             />
             {isLoading ? (
               <button
@@ -1878,7 +1967,7 @@ export function AskKrishnaChat({
               </button>
             )}
           </div>
-          <p className="text-[11px] text-center text-slate-400">
+          <p className="text-[11px] leading-relaxed text-center text-slate-400 px-1 pb-0.5 break-words">
             {c.privacyNote}{' '}
             <button
               type="button"
