@@ -36,6 +36,7 @@ import {
   type VerseSpeaker,
 } from './speakers';
 import { routeKnowledgeModules, type AtlasHighlight } from './knowledgeRouter';
+import { PROVENANCE_LABELS, type FactualProvenance } from './factualKnowledge';
 import { findGlossaryTermsInText, type GlossaryEntry } from './sanskritGlossary';
 import {
   base64ToBytes,
@@ -162,6 +163,8 @@ export interface AskKrishnaResponse {
   outOfScopeCategory: OutOfScopeCategory;
   lowConfidence: boolean;
   clarifySuggestions: string[];
+  questionType?: 'factual' | 'guidance';
+  factualProvenance?: FactualProvenance | null;
   lang: SupportedLang;
   lens: InterpretationLens;
   addressStyle: AddressStyle;
@@ -1224,31 +1227,82 @@ export async function runAskKrishnaEngine(
       ? priorArchetype
       : selectArchetype(activeConcepts, emotion, explicitRefs);
 
+  // Strict factual cutoff: NEVER dump a generic emotional/decision playbook on an unmatched factual question
+  const isUnmatchedFactual =
+    knowledge.isFactual &&
+    !knowledge.factual &&
+    !knowledge.atlas &&
+    !knowledge.glossaryTerm &&
+    !knowledge.doubt &&
+    explicitRefs.length === 0;
+
+  if (isUnmatchedFactual) {
+    const factualMissingOpening =
+      lang === 'bn'
+        ? 'এই নির্দিষ্ট তথ্যটি আমার যাচাইকৃত গীতা ভাণ্ডারে এই মুহূর্তে নিশ্চিতভাবে নেই। অনুমান বা ভুল তথ্য না দিয়ে আমি সত্যটাই বলছি—চাইলে নিচের মতো করে প্রশ্নটি করুন অথবা বিষয়টি নতুন সাজেশন হিসেবে পাঠান।'
+        : lang === 'hi'
+          ? 'यह विशिष्ट तथ्य इस समय मेरे प्रमाणित गीता संग्रह में निश्चित रूप से उपलब्ध नहीं है। अनुमान लगाने के बजाय मैं ईमानदारी से बता रहा हूँ—कृपया प्रश्न स्पष्ट करें या इसे नए सुझाव के रूप में भेजें।'
+          : 'This specific factual detail is not verified inside my Bhagavad Gita knowledge base right now. Rather than guessing or giving unrelated counsel, please try one of the verified topics below or send it as a suggestion.';
+    const factualSuggestions =
+      lang === 'bn'
+        ? ['শ্রীকৃষ্ণ কত তম অবতার?', 'গীতায় কয়টি অধ্যায় ও শ্লোক আছে?', 'ভগবদ্গীতা কে বলেছিলেন?']
+        : lang === 'hi'
+          ? ['श्रीकृष्ण कौन से अवतार हैं?', 'गीता में कितने अध्याय और श्लोक हैं?', 'गीता किसने और किसे सुनाई थी?']
+          : ['Which avatar is Shri Krishna?', 'How many chapters and verses are in the Gita?', 'Who spoke the Bhagavad Gita?'];
+    return {
+      ...buildEmptyResponseBase(index.corpusVersion, lang, activeLens, addressStyle, depth),
+      safetyTier: safety.tier,
+      safetyCategory: safety.category,
+      tier2Banner,
+      questionType: 'factual',
+      factualProvenance: null,
+      lowConfidence: true,
+      clarifySuggestions: factualSuggestions,
+      opening: factualMissingOpening,
+      followUpSuggestions: [],
+    };
+  }
+
   // Stage B: Hybrid Retrieval
   const stayOnPrior = isCarryoverIntent && explicitRefs.length === 0 && priorVerseIds.length > 0;
-  const hybrid = stayOnPrior
+  const factualSafeIds = knowledge.factual
+    ? knowledge.factual.verseIds.filter((id) => !blockDistress || !isVerseBlockedInDistress(id))
+    : [];
+  const hybrid = factualSafeIds.length > 0 && explicitRefs.length === 0
     ? retrieveHybridVerses(effectiveQuery, index, {
-        explicitRefs: priorVerseIds.slice(0, 3).filter((id) => !blockDistress || !isVerseBlockedInDistress(id)),
+        explicitRefs: factualSafeIds,
         queryVec,
         expandedTokens,
         intent: 'new_question',
         priorVerseIds: [],
         externalLexicalRanks: request.externalLexicalRanks,
-        boostedVerseIds: knowledge.boostedVerseIds,
+        boostedVerseIds: factualSafeIds,
         blockDistress,
-        topK: depth === 'detailed' ? 4 : 3,
+        topK: factualSafeIds.length,
       })
-    : retrieveHybridVerses(effectiveQuery, index, {
-        explicitRefs,
-        queryVec,
-        expandedTokens,
-        intent,
-        priorVerseIds,
-        externalLexicalRanks: request.externalLexicalRanks,
-        boostedVerseIds: knowledge.boostedVerseIds,
-        blockDistress,
-        topK: intent === 'compare' ? 2 : depth === 'detailed' ? 4 : 3,
-      });
+    : stayOnPrior
+      ? retrieveHybridVerses(effectiveQuery, index, {
+          explicitRefs: priorVerseIds.slice(0, 3).filter((id) => !blockDistress || !isVerseBlockedInDistress(id)),
+          queryVec,
+          expandedTokens,
+          intent: 'new_question',
+          priorVerseIds: [],
+          externalLexicalRanks: request.externalLexicalRanks,
+          boostedVerseIds: knowledge.boostedVerseIds,
+          blockDistress,
+          topK: depth === 'detailed' ? 4 : 3,
+        })
+      : retrieveHybridVerses(effectiveQuery, index, {
+          explicitRefs,
+          queryVec,
+          expandedTokens,
+          intent,
+          priorVerseIds,
+          externalLexicalRanks: request.externalLexicalRanks,
+          boostedVerseIds: knowledge.boostedVerseIds,
+          blockDistress,
+          topK: intent === 'compare' ? 2 : depth === 'detailed' ? 4 : 3,
+        });
 
   // Strict Minimum Confidence Cutoff: never force unrelated verses for gibberish or unknowns
   const hasGenuineSignal =
@@ -1344,8 +1398,8 @@ export async function runAskKrishnaEngine(
   let steps: string[] = [];
   let reflectionQuestions: string[] = guide.questions.map((q) => sanitizeScriptText(q, lang));
 
-  // Build persuasive 6-part DoubtCard when a doubt resolver matched
-  if (knowledge.doubt && intent !== 'compare' && intent !== 'simplify') {
+  // Build persuasive 6-part DoubtCard when a doubt resolver matched (never on direct factual Q&A)
+  if (!knowledge.factual && knowledge.doubt && intent !== 'compare' && intent !== 'simplify') {
     const d = knowledge.doubt;
     doubtCard = {
       id: d.id,
@@ -1359,7 +1413,17 @@ export async function runAskKrishnaEngine(
     };
   }
 
-  if (intent === 'compare' && primary && secondary) {
+  if (knowledge.factual && explicitRefs.length < 2) {
+    const f = knowledge.factual;
+    opening = sanitizeScriptText(f.title[lang], lang);
+    insight = sanitizeScriptText(
+      `${f.answer[lang]} (${PROVENANCE_LABELS[f.provenance][lang]})`,
+      lang
+    );
+    guardrail = sanitizeScriptText(f.note[lang], lang);
+    steps = [];
+    reflectionQuestions = [];
+  } else if (intent === 'compare' && primary && secondary) {
     const ch = COMPARE_HEADER[lang];
     opening = sanitizeScriptText(ch.intro.replace('{addr}', addr), lang);
     insight = sanitizeScriptText(`${primary.whyThisVerse} ${primary.interpretations[activeLens]}`, lang);
@@ -1532,16 +1596,19 @@ export async function runAskKrishnaEngine(
   companionInsight = companionInsight ? enforceCitationIntegrity(companionInsight, verifiedSet) : null;
   guardrail = guardrail ? enforceCitationIntegrity(guardrail, verifiedSet) : null;
 
+  const isFactualReply = Boolean(knowledge.factual && explicitRefs.length < 2);
   const followUpSuggestions: FollowUpIntent[] =
-    intent === 'simplify'
-      ? ['give_example', 'give_story', 'go_deeper', 'action_plan', 'next_verse']
-      : intent === 'give_example'
-        ? ['simplify', 'give_story', 'go_deeper', 'action_plan', 'next_verse']
-        : intent === 'give_story'
-          ? ['simplify', 'give_example', 'go_deeper', 'action_plan', 'next_verse']
-          : intent === 'compare'
-            ? ['simplify', 'give_example', 'action_plan', 'next_verse']
-            : ['simplify', 'give_example', 'give_story', 'go_deeper', 'next_verse', 'action_plan'];
+    isFactualReply
+      ? ['go_deeper', 'next_verse']
+      : intent === 'simplify'
+        ? ['give_example', 'give_story', 'go_deeper', 'action_plan', 'next_verse']
+        : intent === 'give_example'
+          ? ['simplify', 'give_story', 'go_deeper', 'action_plan', 'next_verse']
+          : intent === 'give_story'
+            ? ['simplify', 'give_example', 'go_deeper', 'action_plan', 'next_verse']
+            : intent === 'compare'
+              ? ['simplify', 'give_example', 'action_plan', 'next_verse']
+              : ['simplify', 'give_example', 'give_story', 'go_deeper', 'next_verse', 'action_plan'];
 
   return {
     ok: true,
@@ -1555,6 +1622,8 @@ export async function runAskKrishnaEngine(
     outOfScopeCategory: null,
     lowConfidence: false,
     clarifySuggestions: [],
+    questionType: isFactualReply ? 'factual' : 'guidance',
+    factualProvenance: isFactualReply ? knowledge.factual!.provenance : null,
     lang,
     lens: activeLens,
     addressStyle,

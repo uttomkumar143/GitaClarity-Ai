@@ -33,6 +33,69 @@ export function normalizeQueryText(raw: string): string {
     .trim();
 }
 
+/**
+ * Search-only phonetic & common spelling variant normalization (NEVER alters canonical display text).
+ * Normalizes real-world BN / Banglish / HI / EN variants before matching factual/knowledge triggers.
+ */
+export function normalizePhoneticVariants(raw: string): string {
+  let s = normalizeQueryText(raw);
+  if (!s) return '';
+  s = s
+    // Unify decomposed Bengali nukta forms (Unicode NFC exclusions)
+    .replace(/\u09AF\u09BC/g, '\u09DF')
+    .replace(/\u09A1\u09BC/g, '\u09DC')
+    .replace(/\u09A2\u09BC/g, '\u09DD')
+    // Shri variants
+    .replace(/(^|\s)(?:শ্রি|স্রি|শ্রী)\s*/g, '$1শ্রী')
+    .replace(/(^|\s)श्री\s*/g, '$1শ্রী')
+    .replace(/\b(?:shri|sri|sree|shree)\s+/g, 'শ্রী')
+    // Krishna variants
+    .replace(/(?:কৃষ্ঞ|কৃষ্ণো|কিশ্ন|কৃষ্ণ|कृष्ण)/g, 'কৃষ্ণ')
+    .replace(/\b(?:krishno|krisna|krishna|krsna|kanha)\b/g, 'কৃষ্ণ')
+    // Fuse শ্রীকৃষ্ণ cleanly for consistent matching
+    .replace(/শ্রী\s*কৃষ্ণ/g, 'শ্রীকৃষ্ণ')
+    // Avatar variants
+    .replace(/(?:আবতার|অবতাৰ|অবতার|अवतार)/g, 'অবতার')
+    .replace(/\b(?:avatar|avtaar|avtar|incarnation)\b/g, 'অবতার')
+    // Gita variants
+    .replace(/(?:গিতা|গীতা|गीता)/g, 'গীতা')
+    .replace(/\b(?:gita|geeta)\b/g, 'গীতা')
+    // "how many / which ordinal" (কত তম / কতো তম / koto tomo -> কততম)
+    .replace(/(?:কতো|কত)\s+তম/g, 'কততম')
+    .replace(/\b(?:koto\s+tomo|kototomo|koto\s+no|koto\s+number)\b/g, 'কততম')
+    .replace(/(^|\s)কতো(?=\s|$)/g, '$1কত')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return s;
+}
+
+/**
+ * Detects factual/encyclopedic questions (who/when/where/which/how many/ordinal/price)
+ * while excluding emotional/action dilemmas ("কী করব", "ki korbo", "how do I handle").
+ */
+export function isFactualQuestion(raw: string): boolean {
+  const s = normalizeQueryText(raw);
+  const low = (raw || '').normalize('NFC').toLowerCase();
+  if (!s) return false;
+  // Do NOT classify personal distress/action-seeking dilemmas as factual trivia
+  if (/(কী করব|কি করব|কীভাবে সামলাব|কীভাবে শান্ত|how do i|what should i do|ki korbo|kya karu|kya karun|mon kharap|breakup|stress|anxiety|fear|grief|anger|hurt|fail|lonely|ভয়|ভয়|কষ্ট|দুঃখ|রাগ|ব্যর্থ|চিন্তা|অবসন্ন|একা|शांति कैसे|डर|दुख|क्रोध|असफल|आलस्य|অলসতা|পুনর্জন্ম|पुनर्जन्म)/.test(low)) {
+    return false;
+  }
+  if (/(কততম|কত তম|কয়টি|কয়টি|কতগুলো|দাম কত|কোথায়|কোথায়|কখন|জন্মস্থান|জন্মগ্রহণ|কবে জন্মে|কোথায় জন্মে|কোথায় জন্মে|মৃত্যু কবে|বাবার নাম|মায়ের নাম|মায়ের নাম|পিতা-মাতা|পিতা ও মাতা|পিতা কে|মাতা কে|বাবা কে|মা কে|বক্তা কে|রচয়িতা|রচয়িতা|লেখক|কোন যুগে|কোন স্থানে|কে ছিলেন|কার ছেলে|কার পুত্র)/.test(low)) {
+    return true;
+  }
+  if (/(?:^|\s)(?:কত|কতো|কটি|কয়টা|কয়টা)(?:\s|$)/.test(s)) {
+    return true;
+  }
+  if (/(कौन से|कितने|कहाँ|कब|जन्मस्थान|जन्म कब|जन्म कहाँ|जन्म हुआ|कब जन्मे|कहाँ जन्मे|माता-पिता|माता पिता|पिता कौन|माता कौन|पिता का नाम|माता का नाम|कौन थे|किसने|कौन सा|कीमत|दाम)/.test(low)) {
+    return true;
+  }
+  if (/\b(which avatar|what avatar|how many|who spoke|who wrote|who narrated|where was|when was|whose son|who are|birthplace|parents of|which yuga|which era|price of|cost of|koto tomo|kototomo|koyti|kothay|kokhon|kar chele|baba ma ke|kaun se|kitne)\b/.test(s)) {
+    return true;
+  }
+  return false;
+}
+
 const STOPWORDS = new Set<string>([
   // English
   'the', 'a', 'an', 'is', 'am', 'are', 'was', 'were', 'be', 'been', 'being',

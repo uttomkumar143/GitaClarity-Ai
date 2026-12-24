@@ -18,11 +18,17 @@ import {
 import { DOUBT_RESOLVERS, type DoubtResolverEntry } from './doubtResolver';
 import { UPADESH_PLAYBOOKS, type UpadeshPlaybook } from './upadeshPlaybooks';
 import { SANSKRIT_GLOSSARY, type GlossaryEntry } from './sanskritGlossary';
+import { matchFactualQA, type FactualQAEntry } from './factualKnowledge';
 import { isVerseBlockedInDistress } from './safetyShield';
-import { normalizeDigits, normalizeQueryText } from './textNormalize';
+import {
+  isFactualQuestion,
+  normalizeDigits,
+  normalizePhoneticVariants,
+  normalizeQueryText,
+} from './textNormalize';
 
 export interface AtlasHighlight {
-  kind: 'chapter' | 'tattva' | 'epithet' | 'arjuna_qa' | 'vibhuti' | 'vishwarupa' | 'teaching_psychology' | 'seekers' | 'glossary';
+  kind: 'chapter' | 'tattva' | 'epithet' | 'arjuna_qa' | 'vibhuti' | 'vishwarupa' | 'teaching_psychology' | 'seekers' | 'glossary' | 'factual';
   id: string;
   title: LangText;
   summary: LangText;
@@ -31,6 +37,8 @@ export interface AtlasHighlight {
 }
 
 export interface KnowledgeRouteResult {
+  factual: FactualQAEntry | null;
+  isFactual: boolean;
   doubt: DoubtResolverEntry | null;
   playbook: UpadeshPlaybook | null;
   atlas: AtlasHighlight | null;
@@ -42,11 +50,17 @@ export interface KnowledgeRouteResult {
 function scoreTriggers(raw: string, norm: string, triggers: readonly string[]): number {
   let score = 0;
   const rawLow = raw.toLowerCase();
+  const phon = normalizePhoneticVariants(raw);
   for (const trig of triggers) {
     const tLow = trig.toLowerCase();
     const tNorm = normalizeQueryText(trig);
+    const tPhon = normalizePhoneticVariants(trig);
     if (!tLow) continue;
-    if (rawLow.includes(tLow) || (tNorm.length >= 3 && norm.includes(tNorm))) {
+    if (
+      rawLow.includes(tLow) ||
+      (tNorm.length >= 3 && norm.includes(tNorm)) ||
+      (tPhon.length >= 3 && phon.includes(tPhon))
+    ) {
       score += tLow.includes(' ') ? 3.2 : tLow.length >= 6 ? 2.4 : 1.7;
     }
   }
@@ -64,37 +78,49 @@ export function routeKnowledgeModules(
   const norm = normalizeQueryText(rawQuery);
   const rawLow = normalizeDigits(rawQuery.normalize('NFC')).toLowerCase();
   const boostSet = new Set<string>();
+  const isFactual = isFactualQuestion(rawQuery);
 
-  // 1. Check Doubt Resolvers (37 tough objections)
+  // 0. Route Verified Factual Q&A FIRST (provenance-labeled: gita_canonical vs puranic_tradition)
+  const factual = matchFactualQA(rawQuery);
+  if (factual) {
+    for (const vid of safeFilterVerses(factual.verseIds, options.blockDistress)) boostSet.add(vid);
+  }
+
+  // 1. Check Doubt Resolvers (37 tough objections) — skip if direct factual hit already found
   let bestDoubt: DoubtResolverEntry | null = null;
   let bestDoubtScore = 0;
-  for (const d of DOUBT_RESOLVERS) {
-    if (options.blockDistress && d.suppressInCrisis) continue;
-    const sc = scoreTriggers(rawQuery, norm, d.triggers);
-    if (sc > bestDoubtScore) {
-      bestDoubtScore = sc;
-      bestDoubt = d;
+  if (!factual) {
+    for (const d of DOUBT_RESOLVERS) {
+      if (options.blockDistress && d.suppressInCrisis) continue;
+      const sc = scoreTriggers(rawQuery, norm, d.triggers);
+      if (sc > bestDoubtScore) {
+        bestDoubtScore = sc;
+        bestDoubt = d;
+      }
     }
-  }
-  if (bestDoubtScore < 1.8) bestDoubt = null;
-  if (bestDoubt) {
-    for (const vid of safeFilterVerses(bestDoubt.verseIds, options.blockDistress)) boostSet.add(vid);
+    if (bestDoubtScore < 1.8) bestDoubt = null;
+    if (bestDoubt) {
+      for (const vid of safeFilterVerses(bestDoubt.verseIds, options.blockDistress)) boostSet.add(vid);
+    }
   }
 
   // 2. Check Upadesh Playbooks (78 real-life dilemmas)
+  // NEVER trigger a generic emotional/decision playbook on a factual question!
   let bestPlaybook: UpadeshPlaybook | null = null;
   let bestPbScore = 0;
-  for (const pb of UPADESH_PLAYBOOKS) {
-    if (options.blockDistress && pb.suppressInCrisis) continue;
-    const sc = scoreTriggers(rawQuery, norm, pb.triggers);
-    if (sc > bestPbScore) {
-      bestPbScore = sc;
-      bestPlaybook = pb;
+  if (!factual && !isFactual) {
+    for (const pb of UPADESH_PLAYBOOKS) {
+      if (options.blockDistress && pb.suppressInCrisis) continue;
+      const sc = scoreTriggers(rawQuery, norm, pb.triggers);
+      if (sc > bestPbScore) {
+        bestPbScore = sc;
+        bestPlaybook = pb;
+      }
     }
-  }
-  if (bestPbScore < 1.8) bestPlaybook = null;
-  if (bestPlaybook) {
-    for (const vid of safeFilterVerses(bestPlaybook.verseIds, options.blockDistress)) boostSet.add(vid);
+    if (bestPbScore < 1.8) bestPlaybook = null;
+    if (bestPlaybook) {
+      for (const vid of safeFilterVerses(bestPlaybook.verseIds, options.blockDistress)) boostSet.add(vid);
+    }
   }
 
   // 3. Check Gita Atlas / Encyclopedia / Epithets / Chapters
@@ -278,11 +304,22 @@ export function routeKnowledgeModules(
   }
 
   return {
+    factual,
+    isFactual,
     doubt: bestDoubt,
     playbook: bestPlaybook,
-    atlas,
+    atlas: factual
+      ? {
+          kind: 'factual',
+          id: factual.id,
+          title: factual.title,
+          summary: factual.answer,
+          extra: factual.note,
+          verseIds: safeFilterVerses(factual.verseIds, options.blockDistress),
+        }
+      : atlas,
     glossaryTerm,
     boostedVerseIds: Array.from(boostSet),
-    hasStrongMatch: Boolean(bestDoubt || bestPlaybook || atlas || glossaryTerm),
+    hasStrongMatch: Boolean(factual || bestDoubt || bestPlaybook || atlas || glossaryTerm),
   };
 }

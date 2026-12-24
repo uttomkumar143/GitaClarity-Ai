@@ -16,7 +16,8 @@ import { CRISIS_BLOCKED_VERSE_IDS } from '../../src/core/safetyShield';
 import { computeSpeakerCounts, getVerseSpeaker } from '../../src/core/speakers';
 import { CHAPTER_VERSE_COUNTS, computeVerseChecksum, parseAskFeedbackBody } from '../../worker/src/validation';
 import { APP_STORAGE_KEYS, clearAllPersistedState } from '../../src/utils/storage';
-import { isScriptMatch } from '../../src/core/textNormalize';
+import { isFactualQuestion, isScriptMatch } from '../../src/core/textNormalize';
+import { FACTUAL_QA_ENTRIES, PROVENANCE_LABELS } from '../../src/core/factualKnowledge';
 import { ENCYCLOPEDIA_STATS } from '../../src/core/gitaEncyclopedia';
 import { KRISHNA_ATLAS_STATS } from '../../src/core/krishnaAtlas';
 import { GLOSSARY_STATS } from '../../src/core/sanskritGlossary';
@@ -307,5 +308,105 @@ test('v6.0 canonical integrity, speakers, atlas counts, storage isolation & cris
     assert.equal(fb.data.noteRedacted, true);
     assert.equal(fb.data.note, '');
     assert.equal(fb.data.queryText, '');
+  }
+});
+
+test('factual Q&A, spelling tolerance, provenance, boundary safety & script isolation', async () => {
+  // 1. Live screenshot regression: "শ্রি কৃষ্ণ কত তম আবতার"
+  const bnAvatar = await runAskKrishnaEngine(
+    { question: 'শ্রি কৃষ্ণ কত তম আবতার', lang: 'bn', lens: 'modern', addressStyle: 'partha', depth: 'full' },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(bnAvatar.questionType, 'factual');
+  assert.equal(bnAvatar.factualProvenance, 'puranic_tradition');
+  assert.equal(bnAvatar.atlasCard?.kind, 'factual');
+  assert.equal(bnAvatar.atlasCard?.id, 'krishna_avatar');
+  assert.equal(bnAvatar.lowConfidence, false);
+  assert.equal(bnAvatar.doubtCard, null);
+  assert.deepEqual(bnAvatar.steps, []);
+  assert.ok(bnAvatar.verses.some((v) => v.id === 'BG-4.7'));
+  assert.ok(bnAvatar.verses.some((v) => v.id === 'BG-4.8'));
+  assert.ok(bnAvatar.insight.includes('অষ্টম'));
+  assert.equal(isScriptMatch(bnAvatar.opening, 'bn'), true);
+  assert.equal(isScriptMatch(bnAvatar.insight, 'bn'), true);
+
+  // 2. Banglish / EN / HI avatar queries
+  for (const [q, lang] of [
+    ['shri krishna koto tomo avatar', 'bn'],
+    ['Which avatar is Lord Krishna?', 'en'],
+    ['श्रीकृष्ण कौन से अवतार हैं?', 'hi'],
+  ] as const) {
+    const r = await runAskKrishnaEngine(
+      { question: q, lang, lens: 'modern', addressStyle: 'partha', depth: 'full' },
+      SEMANTIC_INDEX,
+      resolveLocal
+    );
+    assert.equal(r.questionType, 'factual', q);
+    assert.equal(r.atlasCard?.id, 'krishna_avatar', q);
+    assert.equal(r.factualProvenance, 'puranic_tradition', q);
+    assert.equal(isScriptMatch(r.opening, lang), true, q);
+    assert.equal(isScriptMatch(r.insight, lang), true, q);
+  }
+
+  // 3. Canonical Gita chapter & verse count
+  const countRes = await runAskKrishnaEngine(
+    { question: 'গীতায় কয়টি অধ্যায় ও শ্লোক আছে?', lang: 'bn', lens: 'modern', addressStyle: 'partha', depth: 'full' },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(countRes.questionType, 'factual');
+  assert.equal(countRes.factualProvenance, 'gita_canonical');
+  assert.equal(countRes.atlasCard?.id, 'gita_chapter_verse_count');
+  assert.ok(countRes.insight.includes('১৮'));
+  assert.ok(countRes.insight.includes('৭০০'));
+
+  // 4. Mahabharata vs Gita must answer factually (not trigger generic compare card)
+  const mbRes = await runAskKrishnaEngine(
+    { question: 'মহাভারত ও গীতার পার্থক্য কী?', lang: 'bn', lens: 'modern', addressStyle: 'partha', depth: 'full' },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(mbRes.questionType, 'factual');
+  assert.equal(mbRes.atlasCard?.id, 'mahabharata_vs_gita');
+  assert.equal(mbRes.comparison, null);
+
+  // 5. Unmatched factual question MUST return lowConfidence: true and verses: [] (NO generic playbook!)
+  const unknownFactual = await runAskKrishnaEngine(
+    { question: 'শ্রীকৃষ্ণের প্রিয় খাবারের দাম কত?', lang: 'bn', lens: 'modern', addressStyle: 'partha', depth: 'full' },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(unknownFactual.questionType, 'factual');
+  assert.equal(unknownFactual.lowConfidence, true);
+  assert.equal(unknownFactual.verses.length, 0);
+  assert.equal(unknownFactual.clarifySuggestions.length, 3);
+  assert.equal(isScriptMatch(unknownFactual.opening, 'bn'), true);
+
+  // 6. Mid-chat factual question is NOT hijacked by prior emotional context
+  const midChatFactual = await runAskKrishnaEngine(
+    { question: 'শ্রি কৃষ্ণ কত তম আবতার', lang: 'bn', lens: 'modern', addressStyle: 'partha', depth: 'full', history: BASE_HIST },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(midChatFactual.atlasCard?.id, 'krishna_avatar');
+  assert.equal(midChatFactual.questionType, 'factual');
+
+  // 7. Boundary safety: words containing কত substring must NOT trigger factual flag
+  assert.equal(isFactualQuestion('সতর্কতা নিয়ে গীতা কী বলে?'), false);
+  assert.equal(isFactualQuestion('একতা ও শান্তি নিয়ে গীতা কী বলে?'), false);
+  assert.equal(isFactualQuestion('শ্রীকৃষ্ণ কত তম অবতার?'), true);
+  assert.equal(isFactualQuestion('breakup hoyeche khub koshto lagche ki korbo'), false);
+
+  // 8. Script isolation across ALL factualKnowledge entries and provenance labels
+  for (const lang of ['bn', 'en', 'hi'] as const) {
+    for (const prov of ['gita_canonical', 'puranic_tradition'] as const) {
+      assert.equal(isScriptMatch(PROVENANCE_LABELS[prov][lang], lang), true, `${prov}.${lang}`);
+    }
+    for (const entry of FACTUAL_QA_ENTRIES) {
+      assert.equal(isScriptMatch(entry.title[lang], lang), true, `${entry.id}.title.${lang}`);
+      assert.equal(isScriptMatch(entry.answer[lang], lang), true, `${entry.id}.answer.${lang}`);
+      assert.equal(isScriptMatch(entry.note[lang], lang), true, `${entry.id}.note.${lang}`);
+    }
   }
 });
