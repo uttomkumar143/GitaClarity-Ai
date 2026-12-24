@@ -1,17 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUp,
+  Bookmark,
+  BookmarkCheck,
   BookmarkPlus,
   BookOpen,
   Check,
   Copy,
+  Download,
+  Edit3,
   Headphones,
+  History,
   MessageSquarePlus,
+  Mic,
+  MicOff,
+  Pin,
   RotateCcw,
+  Search,
   Share2,
   Sparkles,
   Square,
   Trash2,
+  Wind,
+  X,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -24,12 +35,14 @@ import {
 import type { AskHistoryTurn, RetrievedVerseResult } from '../core/gitaIntelligence';
 import {
   askKrishna,
+  formatThreadAsText,
   loadAskThreads,
   saveAskThreads,
   type AskChatMessage,
   type AskChatThread,
 } from '../services/askKrishna';
 import { getStudioAudioUrl } from '../services/audio';
+import { logMood } from '../services/personalNotes';
 import { evaluateSafetyGate } from '../utils/safetyGate';
 import { AudioPlayer } from './AudioPlayer';
 import { SafetyGate } from './SafetyGate';
@@ -39,42 +52,85 @@ interface AskKrishnaChatProps {
   language: Language;
   defaultLens: InterpretationLens;
   verses: VerseRecord[];
+  savedVerseIds?: string[];
   initialQuestion?: string;
   onConsumeInitialQuestion?: () => void;
+  onToggleSaveVerse?: (verseId: string) => void;
   onOpenVerse: (verseId: string) => void;
-  onShareVerse: (verse: VerseRecord) => void;
+  onShareVerse: (verse: VerseRecord, counselExcerpt?: string) => void;
   onAddSankalpa: (task: ActionTask) => void;
 }
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  start: () => void;
+  stop: () => void;
+  onresult: ((event: { results: ArrayLike<{ 0: { transcript: string } }> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+}
+
+function getSpeechRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
+  if (typeof window === 'undefined') return null;
+  const w = window as unknown as {
+    SpeechRecognition?: new () => SpeechRecognitionLike;
+    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+  };
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+}
+
+const MOOD_CHIPS: Record<Language, Array<{ id: string; label: string; prompt: string }>> = {
+  bn: [
+    { id: 'anxious', label: 'দুশ্চিন্তা', prompt: 'ভবিষ্যৎ নিয়ে খুব দুশ্চিন্তা হচ্ছে, মন শান্ত করতে পারছি না' },
+    { id: 'heartbroken', label: 'মন ভেঙেছে', prompt: 'breakup hoyeche khub koshto lagche ki korbo' },
+    { id: 'angry', label: 'রাগ ও আঘাত', prompt: 'খুব রাগ আর আঘাত লাগছে, কীভাবে নিজেকে সামলাব?' },
+    { id: 'confused', label: 'দ্বিধাগ্রস্ত', prompt: 'সিদ্ধান্ত নিতে পারছি না, কোন পথটা বেছে নেব?' },
+    { id: 'burnt_out', label: 'ক্লান্ত ও অবসন্ন', prompt: 'মন ও শরীর খুব ক্লান্ত লাগছে, একটু ভারসাম্য চাই' },
+    { id: 'lonely', label: 'একাকিত্ব', prompt: 'চারপাশে মানুষ থাকলেও খুব একা লাগছে' },
+    { id: 'discipline', label: 'একাগ্রতা চাই', prompt: 'মন খুব চঞ্চল, কাজে শৃঙ্খলা ও মনোযোগ চাই' },
+    { id: 'grateful', label: 'কৃতজ্ঞ', prompt: 'আজ মনটা শান্ত ও কৃতজ্ঞ, গীতার একটি সুন্দর ভাবনা শুনতে চাই' },
+  ],
+  en: [
+    { id: 'anxious', label: 'Anxious', prompt: 'I feel anxious about what comes next and cannot calm my mind' },
+    { id: 'heartbroken', label: 'Heartbroken', prompt: 'My heart feels broken and heavy after a painful loss' },
+    { id: 'angry', label: 'Angry / Hurt', prompt: 'I feel angry and hurt—how do I stay composed?' },
+    { id: 'confused', label: 'Confused', prompt: 'I feel torn between two paths and need clarity to decide' },
+    { id: 'burnt_out', label: 'Burnt out', prompt: 'I feel exhausted and drained from carrying too much' },
+    { id: 'lonely', label: 'Lonely', prompt: 'I feel deeply lonely even around people' },
+    { id: 'discipline', label: 'Seeking focus', prompt: 'My mind is restless—how do I build steady discipline?' },
+    { id: 'grateful', label: 'Grateful', prompt: 'I feel calm and grateful today—share a verse to deepen it' },
+  ],
+  hi: [
+    { id: 'anxious', label: 'चिंतित', prompt: 'भविष्य को लेकर बहुत चिंता हो रही है, मन शांत नहीं है' },
+    { id: 'heartbroken', label: 'मन दुखी', prompt: 'दिल बहुत भारी और दुखी है, शांत कैसे होऊँ?' },
+    { id: 'angry', label: 'क्रोध व आघात', prompt: 'क्रोध और अशांति को कैसे शांत करूं?' },
+    { id: 'confused', label: 'दुविधा में', prompt: 'दो रास्तों के बीच उलझा हूँ, सही निर्णय कैसे लूँ?' },
+    { id: 'burnt_out', label: 'थकान व बोझ', prompt: 'लगातार दबाव से मन और शरीर थक गए हैं, संतुलन चाहिए' },
+    { id: 'lonely', label: 'अकेलापन', prompt: 'लोगों के बीच होकर भी बहुत अकेला महसूस कर रहा हूँ' },
+    { id: 'discipline', label: 'एकाग्रता चाहिए', prompt: 'मन बहुत चंचल है, ध्यान और अनुशासन कैसे बढ़ाऊँ?' },
+    { id: 'grateful', label: 'कृतज्ञ', prompt: 'आज मन शांत और कृतज्ञ है, गीता का कोई सुंदर विचार सुनाएँ' },
+  ],
+};
 
 const STARTER_CARDS: Record<Language, Array<{ id: string; title: string; prompt: string }>> = {
   bn: [
     { id: 'career', title: 'কর্মজীবনের দ্বিধা', prompt: 'চাকরি ও ভবিষ্যৎ নিয়ে খুব ভয় লাগছে, মন শান্ত করতে পারছি না' },
-    { id: 'heartbreak', title: 'সম্পর্ক ও বেদনা', prompt: 'ভালোবাসার মানুষটি আঘাত দিয়েছে, মনটা খুব ভারী ও অশান্ত' },
-    { id: 'anxiety', title: 'অতিরিক্ত চিন্তা', prompt: 'অতিরিক্ত চিন্তা আর অনিশ্চয়তা থেকে মনকে কীভাবে শান্ত করব?' },
-    { id: 'anger', title: 'ক্রোধ ও আঘাত', prompt: 'খুব রাগ আর অভিমান হলে নিজেকে কীভাবে সংযত রাখব?' },
+    { id: 'heartbreak', title: 'সম্পর্ক ও বেদনা', prompt: 'breakup hoyeche khub koshto lagche ki korbo' },
     { id: 'failure', title: 'ব্যর্থতা ও আত্মসন্দেহ', prompt: 'বারবার ব্যর্থ হয়ে আত্মবিশ্বাস হারিয়ে ফেলছি, এখন কী করব?' },
-    { id: 'duty', title: 'কর্তব্য বনাম বাসনা', prompt: 'নিজের ইচ্ছা আর পরিবারের দায়িত্বের মাঝে কোন পথটা বেছে নেব?' },
-    { id: 'peace', title: 'অন্তরের প্রশান্তি', prompt: 'সব কোলাহলের মাঝেও কীভাবে স্থির ও শান্ত থাকা যায়?' },
     { id: 'compare', title: 'শ্লোক তুলনা', prompt: 'গীতা ২.৪৭ এবং গীতা ১৮.৬৬ এর মধ্যে পার্থক্য ও সম্পর্ক কী?' },
   ],
   en: [
     { id: 'career', title: 'Career Confusion', prompt: 'I feel anxious about my career and future. How do I calm my mind?' },
-    { id: 'heartbreak', title: 'Relationship Pain', prompt: 'Someone I loved broke my trust and my heart feels very heavy.' },
-    { id: 'anxiety', title: 'Fear & Overthinking', prompt: 'How do I stop overthinking uncertain outcomes and find stillness?' },
-    { id: 'anger', title: 'Anger & Hurt', prompt: 'When unfairness sparks deep anger, how do I stay composed?' },
-    { id: 'failure', title: 'Failure & Self-Doubt', prompt: 'How do I handle failure and rejection without losing peace?' },
-    { id: 'duty', title: 'Duty vs Desire', prompt: 'I feel torn between my personal desires and responsibility to my family.' },
-    { id: 'peace', title: 'Inner Peace', prompt: 'How can I stay steady and peaceful inside a noisy, demanding life?' },
+    { id: 'failure', title: 'Failure & Self-Doubt', prompt: 'How do I handle failure without losing peace?' },
+    { id: 'boundaries', title: 'Healthy Boundaries', prompt: 'Someone I trusted betrayed me—how do I hold boundaries without bitterness?' },
     { id: 'compare', title: 'Compare Verses', prompt: 'BG 2.47 vs BG 18.66' },
   ],
   hi: [
     { id: 'career', title: 'करियर की दुविधा', prompt: 'करियर और भविष्य को लेकर बहुत चिंता हो रही है, मन शांत नहीं है' },
-    { id: 'heartbreak', title: 'संबंध और पीड़ा', prompt: 'किसी अपने से आघात मिला है, मन बहुत भारी और उदास है' },
-    { id: 'anxiety', title: 'अधिक चिंता व भय', prompt: 'अनिश्चितता और बार-बार सोचने से मन को कैसे शांत करूं?' },
     { id: 'anger', title: 'क्रोध और अशांति', prompt: 'क्रोध और अशांति को कैसे शांत करूं?' },
     { id: 'failure', title: 'असफलता व संदेह', prompt: 'असफलता के बाद आत्मविश्वास टूट रहा है, शांत मन से कैसे फिर उठूं?' },
-    { id: 'duty', title: 'कर्तव्य बनाम इच्छा', prompt: 'अपनी इच्छा और परिवार की जिम्मेदारी के बीच सही रास्ता कैसे चुनूं?' },
-    { id: 'peace', title: 'भीतरी शांति', prompt: 'रोज के शोर और दबाव के बीच स्थिर व शांत कैसे रहा जाए?' },
     { id: 'compare', title: 'श्लोक तुलना', prompt: 'गीता 2.47 और गीता 18.66 में क्या अंतर और संबंध है?' },
   ],
 };
@@ -90,26 +146,44 @@ const COPY = {
     lensAdvaita: 'অদ্বৈত',
     lensBhakti: 'ভক্তি',
     newChat: 'নতুন সংলাপ',
+    historyBtn: 'সংলাপ তালিকা',
+    searchPh: 'সংলাপ খুঁজুন…',
+    exportBtn: 'টেক্সট এক্সপোর্ট',
     cancel: 'থামান',
     thinking: 'শ্লোকের আলোয় ভাবা হচ্ছে…',
     placeholder: 'আপনার মনের প্রশ্ন বা দ্বিধা লিখুন…',
     send: 'প্রশ্ন পাঠান',
-    startersTitle: 'একটি ভাবনা বেছে নিয়ে শুরু করুন',
+    micStart: 'কণ্ঠে প্রশ্ন করুন',
+    micListening: 'শুনছি…',
+    micUnsupported: 'এই ব্রাউজারে কণ্ঠ ইনপুট উপলব্ধ নয়',
+    moodTitle: 'আজ মন কেমন?',
+    breathHint: '৪-৪-৬ শান্ত শ্বাস বিরতি (ঐচ্ছিক)',
+    breathStart: '১ মিনিট শ্বাস নিন',
+    breathStop: 'বিরতি বন্ধ',
+    breathIn: 'শ্বাস নিন (৪)',
+    breathHold: 'ধরে রাখুন (৪)',
+    breathOut: 'ছেড়ে দিন (৬)',
+    startersTitle: 'বা একটি ভাবনা বেছে নিন',
     stepsTitle: 'আজকের ৩টি ছোট অনুশীলন',
     addSankalpa: 'সংকল্পে যোগ করো',
     sankalpaSaved: 'সংকল্প লগে যুক্ত হয়েছে',
     questionsTitle: 'নিজেকে শান্তভাবে জিজ্ঞাসা করুন',
-    readFull: 'সম্পূর্ণ শ্লোক পড়ুন',
+    readFull: 'সম্পূর্ণ শ্লোক',
     copy: 'কপি',
     copied: 'কপি হয়েছে',
-    share: 'শেয়ার',
+    share: 'শেয়ার কার্ড',
+    save: 'সেভ',
+    saved: 'সেভ হয়েছে',
     listen: 'শুনুন',
-    hideAudio: 'অডিও বন্ধ',
-    recentChats: 'পূর্ববর্তী সংলাপ',
-    deleteThread: 'সংলাপ মুছুন',
+    hideAudio: 'বন্ধ',
+    showAll: 'পুরোটা দেখুন',
+    pinThread: 'পিন',
+    renameThread: 'নাম বদলান',
+    deleteThread: 'মুছুন',
+    noThreads: 'এখনো কোনো সংলাপ সংরক্ষিত নেই।',
     privacyNote: 'আপনার কথোপকথন কেবল আপনার নিজের ডিভাইসেই সংরক্ষিত থাকে।',
-    matchBadge: 'মিলেছে',
-    noMessagesHint: 'শান্ত মনে প্রশ্ন করুন—বাংলা, ইংরেজি, হিন্দি বা রোমান অক্ষরেও লিখতে পারেন।',
+    parableLabel: 'একটি ছোট গল্প',
+    boundaryBadge: 'শান্ত সীমা ও স্বচ্ছতা',
   },
   en: {
     eyebrow: 'Parthasarathi Samvada',
@@ -121,26 +195,44 @@ const COPY = {
     lensAdvaita: 'Advaita',
     lensBhakti: 'Bhakti',
     newChat: 'New Chat',
+    historyBtn: 'History',
+    searchPh: 'Search conversations…',
+    exportBtn: 'Export notes',
     cancel: 'Stop',
     thinking: 'Reflecting in the light of the verses…',
     placeholder: 'Share what is weighing on your mind…',
     send: 'Ask',
-    startersTitle: 'Begin with a calm prompt',
+    micStart: 'Speak your question',
+    micListening: 'Listening…',
+    micUnsupported: 'Voice dictation unavailable in this browser',
+    moodTitle: 'How is your heart today?',
+    breathHint: 'Optional 4-4-6 calming breath pause',
+    breathStart: '1-min breath pause',
+    breathStop: 'End breath',
+    breathIn: 'Inhale (4)',
+    breathHold: 'Hold (4)',
+    breathOut: 'Exhale (6)',
+    startersTitle: 'Or begin with a prompt',
     stepsTitle: 'Three gentle practices for today',
     addSankalpa: 'Add to Sankalpa',
-    sankalpaSaved: 'Saved to your Action Log',
+    sankalpaSaved: 'Saved to Action Log',
     questionsTitle: 'Quiet questions to sit with',
-    readFull: 'Open full verse',
+    readFull: 'Study verse',
     copy: 'Copy',
     copied: 'Copied',
-    share: 'Share',
+    share: 'Share card',
+    save: 'Save',
+    saved: 'Saved',
     listen: 'Listen',
-    hideAudio: 'Hide player',
-    recentChats: 'Recent conversations',
-    deleteThread: 'Delete conversation',
+    hideAudio: 'Hide',
+    showAll: 'Show all',
+    pinThread: 'Pin',
+    renameThread: 'Rename',
+    deleteThread: 'Delete',
+    noThreads: 'No saved conversations yet.',
     privacyNote: 'Your conversations stay privately on your own device.',
-    matchBadge: 'Matched',
-    noMessagesHint: 'Write naturally in English, Bangla, Hindi, Banglish, or Hinglish.',
+    parableLabel: 'A brief parable',
+    boundaryBadge: 'Clear Scope & Honesty',
   },
   hi: {
     eyebrow: 'पार्थसारथी संवाद',
@@ -152,26 +244,44 @@ const COPY = {
     lensAdvaita: 'अद्वैत',
     lensBhakti: 'भक्ति',
     newChat: 'नया संवाद',
+    historyBtn: 'संवाद सूची',
+    searchPh: 'संवाद खोजें…',
+    exportBtn: 'निर्यात करें',
     cancel: 'रोकें',
     thinking: 'श्लोकों के प्रकाश में चिंतन हो रहा है…',
     placeholder: 'अपने मन का प्रश्न या दुविधा लिखें…',
     send: 'पूछें',
-    startersTitle: 'एक विचार चुनकर आरंभ करें',
+    micStart: 'बोलकर पूछें',
+    micListening: 'सुन रहे हैं…',
+    micUnsupported: 'इस ब्राउज़र में वॉयस इनपुट उपलब्ध नहीं है',
+    moodTitle: 'आज मन कैसा है?',
+    breathHint: '4-4-6 शांत श्वास विराम (वैकल्पिक)',
+    breathStart: '1 मिनट श्वास विराम',
+    breathStop: 'रोकें',
+    breathIn: 'श्वास लें (4)',
+    breathHold: 'रोकें (4)',
+    breathOut: 'छोड़ें (6)',
+    startersTitle: 'या एक विचार चुनकर शुरू करें',
     stepsTitle: 'आज के तीन छोटे अभ्यास',
     addSankalpa: 'संकल्प में जोड़ें',
     sankalpaSaved: 'कार्य-सूची में सहेजा गया',
     questionsTitle: 'स्वयं से शांत होकर पूछें',
-    readFull: 'पूरा श्लोक पढ़ें',
+    readFull: 'पूरा श्लोक',
     copy: 'कॉपी',
     copied: 'कॉपी हुआ',
-    share: 'साझा करें',
+    share: 'कार्ड साझा करें',
+    save: 'सहेजें',
+    saved: 'सहेजा',
     listen: 'सुनें',
-    hideAudio: 'ऑडियो बंद',
-    recentChats: 'पिछले संवाद',
-    deleteThread: 'संवाद हटाएं',
+    hideAudio: 'बंद',
+    showAll: 'पूरा देखें',
+    pinThread: 'पिन',
+    renameThread: 'नाम बदलें',
+    deleteThread: 'हटाएं',
+    noThreads: 'अभी कोई संवाद सहेजा नहीं गया है।',
     privacyNote: 'आपके संवाद केवल आपके अपने उपकरण पर सुरक्षित रहते हैं।',
-    matchBadge: 'संबद्ध',
-    noMessagesHint: 'आप हिंदी, बांग्ला, अंग्रेजी या हिंग्लिश में सहजता से पूछ सकते हैं।',
+    parableLabel: 'एक छोटी कथा',
+    boundaryBadge: 'स्पष्ट सीमा व ईमानदारी',
   },
 } as const;
 
@@ -179,14 +289,7 @@ function SacredLotusDivider() {
   return (
     <div className="flex items-center justify-center gap-3 my-4 opacity-80" aria-hidden="true">
       <span className="h-px flex-1 max-w-[96px] bg-gradient-to-r from-transparent to-[#F5C563]/45" />
-      <svg
-        width="34"
-        height="20"
-        viewBox="0 0 34 20"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="text-[#F5C563]"
-      >
+      <svg width="34" height="20" viewBox="0 0 34 20" fill="none" className="text-[#F5C563]">
         <path
           d="M17 18C17 18 12.2 12.6 12.2 7.8C12.2 4.7 14.3 2.5 17 1.5C19.7 2.5 21.8 4.7 21.8 7.8C21.8 12.6 17 18 17 18Z"
           stroke="currentColor"
@@ -229,8 +332,10 @@ export function AskKrishnaChat({
   language,
   defaultLens,
   verses,
+  savedVerseIds = [],
   initialQuestion,
   onConsumeInitialQuestion,
+  onToggleSaveVerse,
   onOpenVerse,
   onShareVerse,
   onAddSankalpa,
@@ -241,6 +346,11 @@ export function AskKrishnaChat({
 
   const [threads, setThreads] = useState<AskChatThread[]>(() => loadAskThreads());
   const [activeThreadId, setActiveThreadId] = useState<string | null>(() => loadAskThreads()[0]?.id ?? null);
+  const [showHistory, setShowHistory] = useState(false);
+  const [threadSearch, setThreadSearch] = useState('');
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
+
   const [input, setInput] = useState('');
   const [lens, setLens] = useState<InterpretationLens>(defaultLens);
   const [addressStyle, setAddressStyle] = useState<AddressStyle>('partha');
@@ -250,7 +360,22 @@ export function AskKrishnaChat({
   const [savedSankalpaId, setSavedSankalpaId] = useState<string | null>(null);
   const [openAudioVerseKey, setOpenAudioVerseKey] = useState<string | null>(null);
 
+  // Serene live reveal state (instant under prefers-reduced-motion)
+  const [revealingMsgId, setRevealingMsgId] = useState<string | null>(null);
+  const [revealProgress, setRevealProgress] = useState<number>(1);
+
+  // Voice dictation state
+  const [isListening, setIsListening] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+
+  // 4-4-6 Calming breath pause state
+  const [breathActive, setBreathActive] = useState(false);
+  const [breathPhase, setBreathPhase] = useState<'in' | 'hold' | 'out'>('in');
+  const [pendingMoodPrompt, setPendingMoodPrompt] = useState<string | null>(null);
+
   const abortRef = useRef<AbortController | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const consumedInitialRef = useRef<string | null>(null);
 
@@ -265,6 +390,20 @@ export function AskKrishnaChat({
     [threads, activeThreadId]
   );
 
+  const filteredThreads = useMemo(() => {
+    const q = threadSearch.trim().toLowerCase();
+    const sorted = [...threads].sort((a, b) => {
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+      return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+    });
+    if (!q) return sorted;
+    return sorted.filter(
+      (t) =>
+        t.title.toLowerCase().includes(q) ||
+        t.messages.some((m) => m.text.toLowerCase().includes(q))
+    );
+  }, [threads, threadSearch]);
+
   const messages = activeThread?.messages ?? [];
 
   useEffect(() => {
@@ -275,9 +414,69 @@ export function AskKrishnaChat({
     saveAskThreads(threads);
   }, [threads]);
 
+  // Smart auto-scroll: only scroll down if user is near bottom
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (distanceFromBottom < 180 || isLoading) {
+      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
   }, [messages.length, isLoading]);
+
+  // Reduced-motion-safe live reveal animation for latest Krishna reply
+  useEffect(() => {
+    if (!revealingMsgId) return;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setRevealProgress(1);
+      setRevealingMsgId(null);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setRevealProgress((p) => {
+        if (p >= 1) {
+          window.clearInterval(timer);
+          setRevealingMsgId(null);
+          return 1;
+        }
+        return Math.min(1, p + 0.14);
+      });
+    }, 55);
+    return () => window.clearInterval(timer);
+  }, [revealingMsgId]);
+
+  // 4-4-6 Calming Breath Loop
+  useEffect(() => {
+    if (!breathActive) return;
+    let step = 0;
+    const phases: Array<{ p: 'in' | 'hold' | 'out'; ms: number }> = [
+      { p: 'in', ms: 4000 },
+      { p: 'hold', ms: 4000 },
+      { p: 'out', ms: 6000 },
+    ];
+    let timeoutId: number | null = null;
+    const run = () => {
+      const cur = phases[step % phases.length];
+      setBreathPhase(cur.p);
+      step += 1;
+      timeoutId = window.setTimeout(run, cur.ms);
+    };
+    run();
+    return () => {
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+    };
+  }, [breathActive]);
+
+  // Unmount cleanup for speech recognition
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.stop();
+      abortRef.current?.abort();
+    };
+  }, []);
 
   const buildHistory = (msgs: AskChatMessage[]): AskHistoryTurn[] => {
     return msgs.slice(-6).map((m) =>
@@ -287,6 +486,7 @@ export function AskKrishnaChat({
             role: 'assistant',
             verseIds: m.response?.verses.map((v) => v.id),
             archetype: m.response?.archetype,
+            emotion: m.response?.emotion,
             lens: m.response?.lens,
           }
     );
@@ -314,19 +514,28 @@ export function AskKrishnaChat({
     };
 
     const nextMessages = [...existingMessages, userMsg].slice(-40);
-    const titleText = existingMessages.length === 0 ? text.slice(0, 44) : activeThread?.title || text.slice(0, 44);
+    const titleText =
+      existingMessages.length === 0 ? text.slice(0, 44) : activeThread?.title || text.slice(0, 44);
 
     setThreads((prev) => {
+      const prevThread = prev.find((t) => t.id === threadId);
       const rest = prev.filter((t) => t.id !== threadId);
-      return [{ id: threadId, title: titleText, updatedAt: userMsg.createdAt, messages: nextMessages }, ...rest].slice(
-        0,
-        20
-      );
+      return [
+        {
+          id: threadId,
+          title: titleText,
+          pinned: prevThread?.pinned,
+          updatedAt: userMsg.createdAt,
+          messages: nextMessages,
+        },
+        ...rest,
+      ].slice(0, 20);
     });
     setActiveThreadId(threadId);
     setInput('');
     setIsLoading(true);
     setSafetyState(null);
+    setBreathActive(false);
 
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -355,13 +564,17 @@ export function AskKrishnaChat({
         return;
       }
 
+      const msgId = `a-${Date.now()}`;
       const assistantMsg: AskChatMessage = {
-        id: `a-${Date.now()}`,
+        id: msgId,
         role: 'assistant',
         text: res.opening,
         createdAt: new Date().toISOString(),
         response: res,
       };
+
+      setRevealProgress(0.18);
+      setRevealingMsgId(msgId);
 
       setThreads((prev) =>
         prev.map((t) =>
@@ -384,14 +597,69 @@ export function AskKrishnaChat({
     }
   };
 
-  // Auto-submit quick-ask prompt coming from CosmicHero
   useEffect(() => {
-    if (initialQuestion && initialQuestion.trim().length >= 2 && consumedInitialRef.current !== initialQuestion) {
+    if (
+      initialQuestion &&
+      initialQuestion.trim().length >= 2 &&
+      consumedInitialRef.current !== initialQuestion
+    ) {
       consumedInitialRef.current = initialQuestion;
       void handleSend(initialQuestion);
       onConsumeInitialQuestion?.();
     }
   }, [initialQuestion]);
+
+  const handleToggleVoice = () => {
+    setVoiceError(null);
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+    const Ctor = getSpeechRecognitionCtor();
+    if (!Ctor) {
+      setVoiceError(c.micUnsupported);
+      window.setTimeout(() => setVoiceError(null), 3000);
+      return;
+    }
+    try {
+      const rec = new Ctor();
+      rec.lang = language === 'bn' ? 'bn-BD' : language === 'hi' ? 'hi-IN' : 'en-IN';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript?.trim();
+        if (transcript) {
+          setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+        }
+      };
+      rec.onerror = () => {
+        setIsListening(false);
+      };
+      rec.onend = () => {
+        setIsListening(false);
+      };
+      recognitionRef.current = rec;
+      setIsListening(true);
+      rec.start();
+    } catch {
+      setIsListening(false);
+      setVoiceError(c.micUnsupported);
+    }
+  };
+
+  const handleExportThread = (th: AskChatThread) => {
+    const text = formatThreadAsText(th, language);
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gitaclarity-samvada-${th.id}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
 
   const handleCancel = () => {
     abortRef.current?.abort();
@@ -404,13 +672,7 @@ export function AskKrishnaChat({
     setSafetyState(null);
     setActiveThreadId(null);
     setOpenAudioVerseKey(null);
-  };
-
-  const handleDeleteThread = (id: string) => {
-    setThreads((prev) => prev.filter((t) => t.id !== id));
-    if (activeThreadId === id) {
-      setActiveThreadId(null);
-    }
+    setShowHistory(false);
   };
 
   const handleCopyVerse = async (v: RetrievedVerseResult) => {
@@ -420,11 +682,16 @@ export function AskKrishnaChat({
       setCopiedId(v.id);
       window.setTimeout(() => setCopiedId((cur) => (cur === v.id ? null : cur)), 1800);
     } catch {
-      // Ignore clipboard restriction
+      // Ignore
     }
   };
 
-  const handleSaveSankalpa = (msgId: string, title: string, duration: string, sourceVerseId: string) => {
+  const handleSaveSankalpa = (
+    msgId: string,
+    title: string,
+    duration: string,
+    sourceVerseId: string
+  ) => {
     onAddSankalpa({
       id: `sankalpa-${Date.now()}`,
       title,
@@ -440,7 +707,6 @@ export function AskKrishnaChat({
 
   const handleLensSwitch = (nextLens: InterpretationLens) => {
     setLens(nextLens);
-    // Live-reframe existing assistant messages smoothly without refetching
     setThreads((prev) =>
       prev.map((t) =>
         t.id !== activeThreadId
@@ -486,6 +752,7 @@ export function AskKrishnaChat({
   const triggerFollowUp = (intent: FollowUpIntent) => {
     if (intent === 'simplify') void handleSend(fPrompts.simplify);
     else if (intent === 'give_example') void handleSend(fPrompts.example);
+    else if (intent === 'give_story') void handleSend(fPrompts.story);
     else if (intent === 'go_deeper') void handleSend(fPrompts.deeper);
     else if (intent === 'next_verse') void handleSend(fPrompts.next);
     else if (intent === 'action_plan') void handleSend(fPrompts.action);
@@ -507,9 +774,8 @@ export function AskKrishnaChat({
   return (
     <section
       aria-label={c.title}
-      className="relative rounded-3xl overflow-hidden border border-[#F5C563]/20 bg-[#070B14] shadow-[0_24px_80px_-28px_rgba(0,0,0,0.9)]"
+      className="relative rounded-3xl overflow-hidden border border-[#F5C563]/20 bg-[#070B14] shadow-[0_24px_80px_-28px_rgba(0,0,0,0.9)] flex flex-col min-h-[72dvh] max-h-[calc(100dvh-7.5rem)]"
     >
-      {/* Subtle Cosmic Radial Aura */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -519,12 +785,12 @@ export function AskKrishnaChat({
         }}
       />
 
-      <div className="relative z-10 p-4 sm:p-6 lg:p-8 space-y-5">
-        {/* Top Sanctuary Header */}
-        <header className="flex flex-col gap-4 border-b border-indigo-200/12 pb-5">
+      <div className="relative z-10 p-4 sm:p-6 flex flex-col flex-1 min-h-0 gap-4">
+        {/* Header */}
+        <header className="flex flex-col gap-3 border-b border-indigo-200/12 pb-3.5 shrink-0">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#F5C563] uppercase">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#F5C563]">
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{c.eyebrow}</span>
               </div>
@@ -536,33 +802,36 @@ export function AskKrishnaChat({
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleNewChat}
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-2 rounded-full border border-[#F5C563]/35 bg-[#F5C563]/10 text-[#F5C563] text-xs font-medium hover:bg-[#F5C563]/20 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <MessageSquarePlus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{c.newChat}</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowHistory((v) => !v)}
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-full border border-indigo-200/20 bg-white/5 text-slate-200 text-xs font-medium hover:bg-white/10 cursor-pointer whitespace-nowrap"
+              >
+                <History className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{c.historyBtn}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleNewChat}
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-[#F5C563]/35 bg-[#F5C563]/10 text-[#F5C563] text-xs font-medium hover:bg-[#F5C563]/20 cursor-pointer whitespace-nowrap"
+              >
+                <MessageSquarePlus className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{c.newChat}</span>
+              </button>
+            </div>
           </div>
 
-          {/* Address Toggle & Live 3-Lens Switcher */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div
-              className="inline-flex p-0.5 rounded-full bg-white/5 border border-indigo-200/15"
-              role="group"
-              aria-label="Address style"
-            >
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex p-0.5 rounded-full bg-white/5 border border-indigo-200/15" role="group" aria-label="Address style">
               {(['partha', 'friend'] as AddressStyle[]).map((style) => (
                 <button
                   key={style}
                   type="button"
                   onClick={() => setAddressStyle(style)}
                   aria-pressed={addressStyle === style}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
-                    addressStyle === style
-                      ? 'bg-[#F5C563] text-[#070B14] font-semibold'
-                      : 'text-slate-300 hover:text-white'
+                  className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap ${
+                    addressStyle === style ? 'bg-[#F5C563] text-[#070B14] font-semibold' : 'text-slate-300 hover:text-white'
                   }`}
                 >
                   {style === 'partha' ? c.addressPartha : c.addressFriend}
@@ -570,11 +839,7 @@ export function AskKrishnaChat({
               ))}
             </div>
 
-            <div
-              className="inline-flex p-0.5 rounded-full bg-white/5 border border-indigo-200/15"
-              role="group"
-              aria-label="Interpretation lens"
-            >
+            <div className="inline-flex p-0.5 rounded-full bg-white/5 border border-indigo-200/15" role="group" aria-label="Interpretation lens">
               {([
                 { id: 'modern' as const, label: c.lensModern },
                 { id: 'advaita' as const, label: c.lensAdvaita },
@@ -585,7 +850,7 @@ export function AskKrishnaChat({
                   type="button"
                   onClick={() => handleLensSwitch(item.id)}
                   aria-pressed={lens === item.id}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap ${
                     lens === item.id
                       ? 'bg-indigo-500/35 text-white border border-indigo-300/40'
                       : 'text-slate-300 hover:text-white border border-transparent'
@@ -598,70 +863,219 @@ export function AskKrishnaChat({
           </div>
         </header>
 
-        {/* Recent Saved Threads (compact horizontal strip) */}
-        {threads.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            <span className="text-[11px] text-slate-400 shrink-0">{c.recentChats}:</span>
-            {threads.slice(0, 6).map((th) => {
-              const selected = th.id === activeThreadId;
-              return (
-                <div
-                  key={th.id}
-                  className={`inline-flex items-center gap-1 rounded-full border text-xs shrink-0 transition-colors ${
-                    selected
-                      ? 'border-[#F5C563]/60 bg-[#F5C563]/14 text-[#F5C563]'
-                      : 'border-indigo-200/15 bg-white/4 text-slate-300 hover:text-white'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setActiveThreadId(th.id)}
-                    className="pl-3 pr-1.5 py-1 max-w-[160px] truncate cursor-pointer"
+        {/* Thread History Drawer */}
+        {showHistory && (
+          <div className="rounded-2xl border border-indigo-200/15 bg-[#0C1329]/95 p-3.5 space-y-3 shrink-0">
+            <div className="flex items-center gap-2">
+              <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-indigo-200/15">
+                <Search className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                <input
+                  type="text"
+                  value={threadSearch}
+                  onChange={(e) => setThreadSearch(e.target.value)}
+                  placeholder={c.searchPh}
+                  className="flex-1 bg-transparent text-base sm:text-xs text-white placeholder:text-slate-400 focus:outline-none"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowHistory(false)}
+                aria-label="Close"
+                className="p-2 rounded-full text-slate-300 hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {filteredThreads.length === 0 ? (
+              <p className="text-xs text-slate-400 py-1">{c.noThreads}</p>
+            ) : (
+              <ul className="max-h-44 overflow-y-auto space-y-1.5">
+                {filteredThreads.map((th) => (
+                  <li
+                    key={th.id}
+                    className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs ${
+                      th.id === activeThreadId
+                        ? 'border-[#F5C563]/50 bg-[#F5C563]/10 text-[#F7CE68]'
+                        : 'border-indigo-200/10 bg-white/[0.03] text-slate-200'
+                    }`}
                   >
-                    {th.title}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteThread(th.id)}
-                    aria-label={c.deleteThread}
-                    className="pr-2 py-1 text-slate-400 hover:text-rose-300 cursor-pointer"
-                  >
-                    <Trash2 className="w-3 h-3" aria-hidden="true" />
-                  </button>
-                </div>
-              );
-            })}
+                    {renamingId === th.id ? (
+                      <form
+                        className="flex-1 flex items-center gap-1.5"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const clean = renameDraft.trim().slice(0, 60);
+                          if (clean) {
+                            setThreads((prev) => prev.map((x) => (x.id === th.id ? { ...x, title: clean } : x)));
+                          }
+                          setRenamingId(null);
+                        }}
+                      >
+                        <input
+                          type="text"
+                          value={renameDraft}
+                          onChange={(e) => setRenameDraft(e.target.value)}
+                          autoFocus
+                          className="flex-1 bg-black/40 border border-[#F5C563]/40 rounded px-2 py-1 text-xs text-white"
+                        />
+                        <button type="submit" className="text-emerald-300 cursor-pointer">
+                          <Check className="w-3.5 h-3.5" />
+                        </button>
+                      </form>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveThreadId(th.id);
+                          setShowHistory(false);
+                        }}
+                        className="flex-1 text-left truncate cursor-pointer flex items-center gap-1.5"
+                      >
+                        {th.pinned && <Pin className="w-3 h-3 text-[#F5C563] shrink-0" aria-hidden="true" />}
+                        <span className="truncate">{th.title}</span>
+                      </button>
+                    )}
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        aria-label={c.pinThread}
+                        onClick={() =>
+                          setThreads((prev) => prev.map((x) => (x.id === th.id ? { ...x, pinned: !x.pinned } : x)))
+                        }
+                        className={`p-1 rounded hover:bg-white/10 cursor-pointer ${th.pinned ? 'text-[#F5C563]' : 'text-slate-400'}`}
+                      >
+                        <Pin className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={c.renameThread}
+                        onClick={() => {
+                          setRenamingId(th.id);
+                          setRenameDraft(th.title);
+                        }}
+                        className="p-1 rounded text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={c.exportBtn}
+                        onClick={() => handleExportThread(th)}
+                        className="p-1 rounded text-slate-400 hover:bg-white/10 hover:text-cyan-200 cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={c.deleteThread}
+                        onClick={() => {
+                          setThreads((prev) => prev.filter((x) => x.id !== th.id));
+                          if (activeThreadId === th.id) setActiveThreadId(null);
+                        }}
+                        className="p-1 rounded text-slate-400 hover:bg-white/10 hover:text-rose-300 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
 
-        {/* Conversation Area OR 8 Dilemma Starters */}
-        <div className="min-h-[340px] max-h-[62vh] overflow-y-auto pr-1 space-y-5 scroll-smooth">
+        {/* Scrollable Message Log */}
+        <div
+          ref={scrollContainerRef}
+          role="log"
+          aria-live="polite"
+          className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-5 scroll-smooth"
+        >
           {messages.length === 0 ? (
-            <div className="space-y-5 py-3">
-              <div className="text-center space-y-1.5">
-                <p className="font-devanagari text-sm text-[#F5C563]/85">
-                  शिष्यस्तेऽहं शाधि मां त्वां प्रपन्नम् ॥
-                </p>
-                <h2 className="text-sm font-medium text-slate-200">{c.startersTitle}</h2>
-                <p className="text-xs text-slate-400">{c.noMessagesHint}</p>
+            <div className="space-y-6 py-2">
+              {/* Mood Check-In + 4-4-6 Calming Breath Ring */}
+              <div className="rounded-2xl border border-[#F5C563]/20 bg-white/[0.03] p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="space-y-0.5">
+                    <h2 className="text-sm font-semibold text-[#F7CE68]">{c.moodTitle}</h2>
+                    <p className="text-xs text-slate-400">{c.breathHint}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setBreathActive((v) => !v)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border border-cyan-300/30 bg-cyan-400/10 text-cyan-200 hover:bg-cyan-400/20 cursor-pointer"
+                  >
+                    <Wind className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{breathActive ? c.breathStop : c.breathStart}</span>
+                  </button>
+                </div>
+
+                {breathActive && (
+                  <div className="flex flex-col items-center justify-center py-3 gap-2">
+                    <div
+                      className={`w-24 h-24 rounded-full border-2 border-[#F5C563]/70 bg-[#F5C563]/10 flex items-center justify-center transition-transform duration-[3800ms] ease-in-out motion-reduce:transition-none ${
+                        breathPhase === 'in'
+                          ? 'scale-115'
+                          : breathPhase === 'hold'
+                            ? 'scale-115'
+                            : 'scale-90'
+                      }`}
+                    >
+                      <span className="text-xs font-medium text-[#F7CE68] text-center px-2">
+                        {breathPhase === 'in' ? c.breathIn : breathPhase === 'hold' ? c.breathHold : c.breathOut}
+                      </span>
+                    </div>
+                    {pendingMoodPrompt && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const p = pendingMoodPrompt;
+                          setPendingMoodPrompt(null);
+                          void handleSend(p);
+                        }}
+                        className="text-xs text-cyan-200 underline cursor-pointer"
+                      >
+                        {c.send}
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-2">
+                  {MOOD_CHIPS[language].map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => {
+                        logMood(m.id);
+                        setPendingMoodPrompt(m.prompt);
+                        void handleSend(m.prompt);
+                      }}
+                      className="px-3.5 py-2 rounded-full text-xs font-medium border border-indigo-200/20 bg-white/[0.04] hover:border-[#F5C563]/50 hover:bg-[#F5C563]/12 text-slate-100 cursor-pointer transition-colors"
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {STARTER_CARDS[language].map((card) => (
-                  <button
-                    key={card.id}
-                    type="button"
-                    onClick={() => void handleSend(card.prompt)}
-                    className="group text-left p-3.5 rounded-2xl border border-indigo-200/15 bg-white/[0.03] hover:bg-[#F5C563]/[0.07] hover:border-[#F5C563]/45 transition-all cursor-pointer space-y-1"
-                  >
-                    <p className="text-xs font-semibold text-[#F5C563] group-hover:text-[#F7CE68]">
-                      {card.title}
-                    </p>
-                    <p className="text-xs text-slate-300/85 leading-relaxed line-clamp-2">
-                      {card.prompt}
-                    </p>
-                  </button>
-                ))}
+              <div className="space-y-3">
+                <p className="text-xs font-medium text-slate-300">{c.startersTitle}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {STARTER_CARDS[language].map((card) => (
+                    <button
+                      key={card.id}
+                      type="button"
+                      onClick={() => void handleSend(card.prompt)}
+                      className="group text-left p-3.5 rounded-2xl border border-indigo-200/15 bg-white/[0.03] hover:bg-[#F5C563]/[0.07] hover:border-[#F5C563]/45 transition-all cursor-pointer space-y-1"
+                    >
+                      <p className="text-xs font-semibold text-[#F5C563]">{card.title}</p>
+                      <p className="text-xs text-slate-300/85 leading-relaxed line-clamp-2">{card.prompt}</p>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           ) : (
@@ -686,34 +1100,47 @@ export function AskKrishnaChat({
                 const res = msg.response;
                 if (!res) return null;
 
+                const isRevealing = revealingMsgId === msg.id && revealProgress < 1;
+                const sliceText = (txt: string) =>
+                  isRevealing ? txt.slice(0, Math.max(24, Math.floor(txt.length * revealProgress))) : txt;
+
                 return (
                   <motion.article
                     key={msg.id}
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.32 }}
+                    transition={{ duration: 0.3 }}
                     className="rounded-3xl p-4 sm:p-6 space-y-4 border border-[#F5C563]/30 bg-gradient-to-br from-[#0F1733]/92 via-[#0A1024]/95 to-[#070B14]/95 shadow-[0_0_48px_-22px_rgba(245,197,99,0.45)]"
                   >
-                    {/* Empathy Opening */}
+                    {res.outOfScope && (
+                      <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-cyan-400/12 text-cyan-200 border border-cyan-300/25">
+                        {c.boundaryBadge}
+                      </span>
+                    )}
+
                     <p className="text-sm sm:text-[15px] leading-relaxed text-[#F7CE68] font-medium">
                       {res.opening}
                     </p>
 
-                    {/* Simplified Analogy (when user asks to simplify) */}
                     {res.simpleSummary && (
                       <div className="rounded-2xl p-3.5 bg-[#F5C563]/[0.08] border border-[#F5C563]/30 text-sm text-slate-100 leading-relaxed">
-                        {res.simpleSummary}
+                        {sliceText(res.simpleSummary)}
                       </div>
                     )}
 
-                    {/* Modern-life Example (when user asks for an example) */}
                     {res.exampleStory && (
                       <div className="rounded-2xl p-3.5 bg-cyan-400/[0.06] border border-cyan-300/25 text-sm text-slate-100 leading-relaxed">
-                        {res.exampleStory}
+                        {sliceText(res.exampleStory)}
                       </div>
                     )}
 
-                    {/* Side-by-side Verse Comparison */}
+                    {res.storyParable && (
+                      <div className="rounded-2xl p-4 bg-violet-400/[0.07] border border-violet-300/25 space-y-1.5">
+                        <p className="text-[11px] font-semibold text-violet-200">{c.parableLabel}</p>
+                        <p className="text-sm text-slate-100 leading-relaxed italic">{sliceText(res.storyParable)}</p>
+                      </div>
+                    )}
+
                     {res.comparison && (
                       <div className="overflow-x-auto rounded-2xl border border-indigo-200/15 bg-black/25">
                         <table className="w-full text-left text-xs sm:text-sm">
@@ -728,11 +1155,7 @@ export function AskKrishnaChat({
                             {res.comparison.rows.map((row) => (
                               <tr key={row.verseId}>
                                 <td className="px-3 py-3 font-medium text-[#F5C563] whitespace-nowrap align-top">
-                                  <button
-                                    type="button"
-                                    onClick={() => onOpenVerse(row.verseId)}
-                                    className="hover:underline cursor-pointer"
-                                  >
+                                  <button type="button" onClick={() => onOpenVerse(row.verseId)} className="hover:underline cursor-pointer">
                                     {row.label}
                                   </button>
                                 </td>
@@ -742,36 +1165,39 @@ export function AskKrishnaChat({
                             ))}
                           </tbody>
                         </table>
-                        <p className="px-3 py-2.5 text-xs text-slate-300/90 border-t border-indigo-200/10">
-                          {res.comparison.summary}
-                        </p>
+                        <p className="px-3 py-2.5 text-xs text-slate-300/90 border-t border-indigo-200/10">{res.comparison.summary}</p>
                       </div>
                     )}
 
-                    {/* Core Synthesized Insight */}
                     {res.insight && (
-                      <p className="text-sm leading-relaxed text-slate-100/95">
-                        {res.insight}
-                      </p>
+                      <p className="text-sm leading-relaxed text-slate-100/95">{sliceText(res.insight)}</p>
                     )}
 
-                    {/* Companion Insight */}
+                    {isRevealing && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRevealProgress(1);
+                          setRevealingMsgId(null);
+                        }}
+                        className="text-xs text-[#F5C563] underline cursor-pointer"
+                      >
+                        {c.showAll}
+                      </button>
+                    )}
+
                     {res.companionInsight && (
                       <p className="text-sm leading-relaxed text-slate-200/90 pl-3.5 border-l-2 border-[#F5C563]/45">
                         {res.companionInsight}
                       </p>
                     )}
 
-                    {/* Gentle Guardrail */}
                     {res.guardrail && (
-                      <p className="text-xs sm:text-sm leading-relaxed text-slate-300/90 italic">
-                        {res.guardrail}
-                      </p>
+                      <p className="text-xs sm:text-sm leading-relaxed text-slate-300/90 italic">{res.guardrail}</p>
                     )}
 
                     <SacredLotusDivider />
 
-                    {/* Verified Canonical Verse Cards */}
                     {res.verses.length > 0 && (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                         {res.verses.slice(0, 2).map((v) => {
@@ -779,6 +1205,7 @@ export function AskKrishnaChat({
                           const audioKey = `${msg.id}:${v.id}`;
                           const audioAvailable = hasStudioAudioFor(v.id);
                           const showAudio = openAudioVerseKey === audioKey && Boolean(fullRecord);
+                          const isBookmarked = savedVerseIds.includes(v.id);
 
                           return (
                             <div
@@ -787,11 +1214,7 @@ export function AskKrishnaChat({
                             >
                               <div className="space-y-2">
                                 <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => onOpenVerse(v.id)}
-                                    className="text-xs font-semibold text-[#F5C563] hover:underline cursor-pointer"
-                                  >
+                                  <button type="button" onClick={() => onOpenVerse(v.id)} className="text-xs font-semibold text-[#F5C563] hover:underline cursor-pointer">
                                     {formatBadge(v.chapter, v.verse, language)}
                                   </button>
                                   <span className="text-[11px] px-2 py-0.5 rounded-full bg-cyan-400/12 text-cyan-200 border border-cyan-300/20">
@@ -799,15 +1222,9 @@ export function AskKrishnaChat({
                                   </span>
                                 </div>
 
-                                <p className="font-devanagari text-sm leading-relaxed text-[#F7CE68]/95">
-                                  {v.sanskrit}
-                                </p>
-                                <p className="text-[11px] italic text-slate-400 leading-relaxed">
-                                  {v.transliteration}
-                                </p>
-                                <p className="text-xs sm:text-sm text-slate-100 leading-relaxed">
-                                  {v.meaning}
-                                </p>
+                                <p className="font-devanagari text-sm leading-relaxed text-[#F7CE68]/95">{v.sanskrit}</p>
+                                <p className="text-[11px] italic text-slate-400 leading-relaxed">{v.transliteration}</p>
+                                <p className="text-xs sm:text-sm text-slate-100 leading-relaxed">{v.meaning}</p>
                               </div>
 
                               <div className="space-y-2">
@@ -820,22 +1237,32 @@ export function AskKrishnaChat({
                                     <BookOpen className="w-3 h-3" aria-hidden="true" />
                                     {c.readFull}
                                   </button>
+                                  {onToggleSaveVerse && (
+                                    <button
+                                      type="button"
+                                      onClick={() => onToggleSaveVerse(v.id)}
+                                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer ${
+                                        isBookmarked
+                                          ? 'bg-[#F5C563]/20 text-[#F5C563]'
+                                          : 'bg-white/5 hover:bg-white/12 text-slate-200'
+                                      }`}
+                                    >
+                                      {isBookmarked ? <BookmarkCheck className="w-3 h-3" /> : <Bookmark className="w-3 h-3" />}
+                                      {isBookmarked ? c.saved : c.save}
+                                    </button>
+                                  )}
                                   <button
                                     type="button"
                                     onClick={() => void handleCopyVerse(v)}
                                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/5 hover:bg-white/12 text-slate-200 cursor-pointer"
                                   >
-                                    {copiedId === v.id ? (
-                                      <Check className="w-3 h-3 text-emerald-300" aria-hidden="true" />
-                                    ) : (
-                                      <Copy className="w-3 h-3" aria-hidden="true" />
-                                    )}
+                                    {copiedId === v.id ? <Check className="w-3 h-3 text-emerald-300" /> : <Copy className="w-3 h-3" />}
                                     {copiedId === v.id ? c.copied : c.copy}
                                   </button>
                                   {fullRecord && (
                                     <button
                                       type="button"
-                                      onClick={() => onShareVerse(fullRecord)}
+                                      onClick={() => onShareVerse(fullRecord, res.simpleSummary || res.opening)}
                                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/5 hover:bg-white/12 text-slate-200 cursor-pointer"
                                     >
                                       <Share2 className="w-3 h-3" aria-hidden="true" />
@@ -856,12 +1283,7 @@ export function AskKrishnaChat({
 
                                 {showAudio && fullRecord && (
                                   <div className="pt-1">
-                                    <AudioPlayer
-                                      verse={fullRecord}
-                                      language={language}
-                                      scopeId={`ask-${audioKey}`}
-                                      compact
-                                    />
+                                    <AudioPlayer verse={fullRecord} language={language} scopeId={`ask-${audioKey}`} compact />
                                   </div>
                                 )}
                               </div>
@@ -871,13 +1293,10 @@ export function AskKrishnaChat({
                       </div>
                     )}
 
-                    {/* 3-Step Micro-Practice + 1-Tap Sankalpa Save */}
                     {res.steps.length > 0 && (
                       <div className="rounded-2xl p-4 bg-white/[0.03] border border-indigo-200/15 space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="text-xs font-semibold tracking-wide text-[#F5C563]">
-                            {c.stepsTitle}
-                          </h3>
+                          <h3 className="text-xs font-semibold tracking-wide text-[#F5C563]">{c.stepsTitle}</h3>
                           {res.sankalpaSuggestion && (
                             <button
                               type="button"
@@ -889,16 +1308,10 @@ export function AskKrishnaChat({
                                   res.sankalpaSuggestion!.sourceVerseId
                                 )
                               }
-                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F5C563]/15 hover:bg-[#F5C563]/25 border border-[#F5C563]/40 text-[#F5C563] cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F5C563]/15 hover:bg-[#F5C563]/25 border border-[#F5C563]/40 text-[#F5C563] cursor-pointer"
                             >
-                              {savedSankalpaId === msg.id ? (
-                                <Check className="w-3 h-3 text-emerald-300" aria-hidden="true" />
-                              ) : (
-                                <BookmarkPlus className="w-3 h-3" aria-hidden="true" />
-                              )}
-                              <span>
-                                {savedSankalpaId === msg.id ? c.sankalpaSaved : c.addSankalpa}
-                              </span>
+                              {savedSankalpaId === msg.id ? <Check className="w-3 h-3 text-emerald-300" /> : <BookmarkPlus className="w-3 h-3" />}
+                              <span>{savedSankalpaId === msg.id ? c.sankalpaSaved : c.addSankalpa}</span>
                             </button>
                           )}
                         </div>
@@ -910,12 +1323,9 @@ export function AskKrishnaChat({
                       </div>
                     )}
 
-                    {/* Socratic Reflection Questions */}
                     {res.reflectionQuestions.length > 0 && (
                       <div className="space-y-1.5">
-                        <h4 className="text-[11px] font-semibold text-cyan-200/90">
-                          {c.questionsTitle}
-                        </h4>
+                        <h4 className="text-[11px] font-semibold text-cyan-200/90">{c.questionsTitle}</h4>
                         <ul className="space-y-1 text-xs text-slate-300/90 leading-relaxed">
                           {res.reflectionQuestions.map((q, i) => (
                             <li key={i} className="flex items-start gap-2">
@@ -927,7 +1337,6 @@ export function AskKrishnaChat({
                       </div>
                     )}
 
-                    {/* Smart Follow-Up Chips */}
                     {res.followUpSuggestions.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5 pt-2">
                         {res.followUpSuggestions.map((fu) => {
@@ -936,18 +1345,20 @@ export function AskKrishnaChat({
                               ? fLabels.simplify
                               : fu === 'give_example'
                                 ? fLabels.example
-                                : fu === 'go_deeper'
-                                  ? fLabels.deeper
-                                  : fu === 'next_verse'
-                                    ? fLabels.next
-                                    : fLabels.action;
+                                : fu === 'give_story'
+                                  ? fLabels.story
+                                  : fu === 'go_deeper'
+                                    ? fLabels.deeper
+                                    : fu === 'next_verse'
+                                      ? fLabels.next
+                                      : fLabels.action;
                           return (
                             <button
                               key={fu}
                               type="button"
                               disabled={isLoading}
                               onClick={() => triggerFollowUp(fu)}
-                              className="px-3 py-1.5 rounded-full text-xs border border-[#F5C563]/30 bg-[#F5C563]/[0.06] hover:bg-[#F5C563]/18 text-[#F7CE68] transition-colors cursor-pointer disabled:opacity-50"
+                              className="px-3 py-1.5 rounded-full text-xs border border-[#F5C563]/30 bg-[#F5C563]/[0.06] hover:bg-[#F5C563]/18 text-[#F7CE68] cursor-pointer disabled:opacity-50"
                             >
                               {label}
                             </button>
@@ -960,7 +1371,7 @@ export function AskKrishnaChat({
                             const next = order[(order.indexOf(lens) + 1) % order.length];
                             handleLensSwitch(next);
                           }}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs border border-indigo-200/20 bg-white/5 hover:bg-white/12 text-slate-200 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs border border-indigo-200/20 bg-white/5 hover:bg-white/12 text-slate-200 cursor-pointer"
                         >
                           <RotateCcw className="w-3 h-3" aria-hidden="true" />
                           {fLabels.lens}
@@ -973,13 +1384,8 @@ export function AskKrishnaChat({
             </AnimatePresence>
           )}
 
-          {/* Serene Thinking Pulse (reduced-motion aware) */}
           {isLoading && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="inline-flex items-center gap-2.5 px-4 py-3 rounded-2xl border border-[#F5C563]/25 bg-[#F5C563]/[0.06] text-xs sm:text-sm text-[#F7CE68]"
-            >
+            <div role="status" aria-live="polite" className="inline-flex items-center gap-2.5 px-4 py-3 rounded-2xl border border-[#F5C563]/25 bg-[#F5C563]/[0.06] text-xs sm:text-sm text-[#F7CE68]">
               <span className="w-2.5 h-2.5 rounded-full bg-[#F5C563] motion-safe:animate-pulse" aria-hidden="true" />
               <span>{c.thinking}</span>
             </div>
@@ -988,15 +1394,28 @@ export function AskKrishnaChat({
           <div ref={endRef} />
         </div>
 
-        {/* Frosted Floating Composer Bar */}
+        {/* Frosted Composer Bar (font-size >= 16px on mobile to avoid iOS/Android auto-zoom) */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void handleSend(input);
           }}
-          className="space-y-2 pt-2 border-t border-indigo-200/12"
+          className="space-y-1.5 pt-2 border-t border-indigo-200/12 shrink-0 pb-[env(safe-area-inset-bottom)]"
         >
+          {voiceError && <p className="text-[11px] text-amber-300 text-center">{voiceError}</p>}
           <div className="flex items-end gap-2 rounded-2xl p-2 bg-white/[0.06] backdrop-blur-md border border-[#F5C563]/25 focus-within:border-[#F5C563]/65 transition-colors">
+            <button
+              type="button"
+              onClick={handleToggleVoice}
+              aria-label={isListening ? c.micListening : c.micStart}
+              className={`min-w-[44px] min-h-[44px] rounded-xl inline-flex items-center justify-center cursor-pointer shrink-0 transition ${
+                isListening
+                  ? 'bg-rose-500/30 border border-rose-300/50 text-rose-100 motion-safe:animate-pulse'
+                  : 'bg-white/5 hover:bg-white/12 text-slate-200'
+              }`}
+            >
+              {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            </button>
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -1006,11 +1425,11 @@ export function AskKrishnaChat({
                   void handleSend(input);
                 }
               }}
-              rows={2}
+              rows={1}
               maxLength={800}
               placeholder={c.placeholder}
               aria-label={c.placeholder}
-              className="flex-1 resize-none bg-transparent px-2.5 py-1.5 text-sm text-white placeholder:text-slate-400 focus:outline-none leading-relaxed"
+              className="flex-1 resize-none bg-transparent px-2 py-2.5 text-[16px] sm:text-sm text-white placeholder:text-slate-400 focus:outline-none leading-relaxed max-h-28"
             />
             {isLoading ? (
               <button

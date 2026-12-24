@@ -93,7 +93,10 @@ export default function App() {
   const [decideSituation, setDecideSituation] = useState<string | undefined>(undefined);
   const [initialAskQuestion, setInitialAskQuestion] = useState<string | undefined>(undefined);
   const [selectedTopicId, setSelectedTopicId] = useState<TopicId | undefined>(undefined);
-  const [shareVerse, setShareVerse] = useState<VerseRecord | null>(null);
+  const [sharePayload, setSharePayload] = useState<{
+    verse: VerseRecord;
+    counselExcerpt?: string;
+  } | null>(null);
   const [infoModal, setInfoModal] = useState<InfoModalId | null>(null);
   const [landingSafety, setLandingSafety] = useState<SafetyResult | null>(null);
 
@@ -147,17 +150,43 @@ export default function App() {
     }
   }, [theme, lang]);
 
+  // Dynamic localized page title per active route / verse
+  useEffect(() => {
+    if (route === 'library' && activeVerseId) {
+      const ref = activeVerseId.replace(/^BG-/, '');
+      const label = lang === 'bn' ? `গীতা ${ref}` : lang === 'hi' ? `गीता ${ref}` : `BG ${ref}`;
+      document.title = `${label} — GitaClarity AI`;
+    } else if (route === 'ask') {
+      const label =
+        lang === 'bn' ? 'পার্থসারথি সংবাদ' : lang === 'hi' ? 'पार्थसारथि संवाद' : 'Ask Shri Krishna';
+      document.title = `${label} — GitaClarity AI`;
+    } else if (route === 'home') {
+      document.title =
+        lang === 'bn'
+          ? 'GitaClarity AI — প্রাচীন প্রজ্ঞা। আধুনিক জীবন। স্বচ্ছ সিদ্ধান্ত।'
+          : lang === 'hi'
+            ? 'GitaClarity AI — प्राचीन ज्ञान। आधुनिक जीवन। स्पष्ट निर्णय।'
+            : 'GitaClarity AI — Ancient Wisdom. Modern Life. Clearer Decisions.';
+    } else {
+      document.title = `${s.nav[route]} — GitaClarity AI`;
+    }
+  }, [route, activeVerseId, lang, s.nav]);
+
   // Close overlays with Escape key
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setShareVerse(null);
+        setSharePayload(null);
         setInfoModal(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  const openShareVerse = (verse: VerseRecord, counselExcerpt?: string) => {
+    setSharePayload({ verse, counselExcerpt });
+  };
 
   const navigate = (target: NavRoute) => {
     setLandingSafety(null);
@@ -459,10 +488,12 @@ export default function App() {
               language={lang}
               defaultLens={state.settings.defaultLens}
               verses={syncedVerses}
+              savedVerseIds={state.savedVerseIds}
               initialQuestion={initialAskQuestion}
               onConsumeInitialQuestion={() => setInitialAskQuestion(undefined)}
+              onToggleSaveVerse={toggleSaveVerse}
               onOpenVerse={openVerseInLibrary}
-              onShareVerse={setShareVerse}
+              onShareVerse={openShareVerse}
               onAddSankalpa={addSingleTask}
             />
           )}
@@ -475,7 +506,7 @@ export default function App() {
               initialVerseId={decideVerseId}
               initialSituation={decideSituation}
               onOpenVerse={openVerseInLibrary}
-              onShareVerse={setShareVerse}
+              onShareVerse={openShareVerse}
               onSaveDecision={saveDecision}
               onAddActionTasks={addActionTasks}
               onOpenTopics={() => navigate('topics')}
@@ -490,7 +521,7 @@ export default function App() {
                 onToggleSave={toggleSaveVerse}
                 onReadFull={openVerseInLibrary}
                 onAskAbout={startDecisionWithVerse}
-                onShare={setShareVerse}
+                onShare={openShareVerse}
               />
               <DailyDilemma language={lang} onOpenVerse={openVerseInLibrary} />
             </div>
@@ -510,7 +541,7 @@ export default function App() {
               onToggleRead={toggleReadVerse}
               onToggleSave={toggleSaveVerse}
               onAskAbout={startDecisionWithVerse}
-              onShare={setShareVerse}
+              onShare={openShareVerse}
               onSubmitReport={submitContentReport}
               syncedVerses={syncedVerses}
             />
@@ -521,6 +552,10 @@ export default function App() {
               language={lang}
               initialTopicId={selectedTopicId}
               onOpenVerse={openVerseInLibrary}
+              onAskTopic={(prompt) => {
+                setInitialAskQuestion(prompt);
+                navigate('ask');
+              }}
             />
           )}
 
@@ -610,11 +645,12 @@ export default function App() {
       )}
 
       {/* Share Card Modal */}
-      {shareVerse && (
+      {sharePayload && (
         <ShareCard
-          verse={shareVerse}
+          verse={sharePayload.verse}
+          counselExcerpt={sharePayload.counselExcerpt}
           language={lang}
-          onClose={() => setShareVerse(null)}
+          onClose={() => setSharePayload(null)}
         />
       )}
 

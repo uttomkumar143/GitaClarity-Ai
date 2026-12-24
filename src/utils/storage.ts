@@ -85,6 +85,9 @@ export function clearAllPersistedState(): AppPersistedState {
       window.localStorage.removeItem('gitaclarity_ambience_v1');
       window.localStorage.removeItem('gitaclarity_knowledge_overlay_v1');
       window.localStorage.removeItem('gitaclarity_ask_history_v1');
+      window.localStorage.removeItem('gitaclarity_bookmarks_v1');
+      window.localStorage.removeItem('gitaclarity_mood_log_v1');
+      window.localStorage.removeItem('gitaclarity_daily_checkin_v1');
     } catch {
       // Ignore storage error
     }
@@ -102,7 +105,25 @@ export function clearAllPersistedState(): AppPersistedState {
 }
 
 export function exportStateAsJson(state: AppPersistedState): void {
-  const payload = JSON.stringify(state, null, 2);
+  let askChats: unknown = [];
+  let bookmarkNotes: unknown = {};
+  let moodLogs: unknown = [];
+  let dailyCheckIns: unknown = [];
+  if (typeof window !== 'undefined') {
+    try {
+      askChats = JSON.parse(window.localStorage.getItem('gitaclarity_ask_history_v1') || '[]');
+      bookmarkNotes = JSON.parse(window.localStorage.getItem('gitaclarity_bookmarks_v1') || '{}');
+      moodLogs = JSON.parse(window.localStorage.getItem('gitaclarity_mood_log_v1') || '[]');
+      dailyCheckIns = JSON.parse(window.localStorage.getItem('gitaclarity_daily_checkin_v1') || '[]');
+    } catch {
+      // Keep safe defaults
+    }
+  }
+  const payload = JSON.stringify(
+    { ...state, askChats, bookmarkNotes, moodLogs, dailyCheckIns },
+    null,
+    2
+  );
   const blob = new Blob([payload], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

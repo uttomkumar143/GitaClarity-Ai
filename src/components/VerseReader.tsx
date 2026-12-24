@@ -6,8 +6,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Flag,
+  Link2,
   Lock,
   MessageSquareText,
+  NotebookPen,
   Share2,
 } from 'lucide-react';
 import { CHAPTERS } from '../data/chapters';
@@ -15,6 +17,8 @@ import { loadChapterModule, type ChapterModuleData } from '../data/chapters/inde
 import { VERIFIED_VERSES, getVerifiedVerseById } from '../data/verses';
 import { UI_STRINGS } from '../data/translations';
 import { sanitizeUserText } from '../utils/matcher';
+import { loadSemanticIndexLazy } from '../services/askKrishna';
+import { loadBookmarkNotes, saveBookmarkNote, type BookmarkNoteEntry } from '../services/personalNotes';
 import wisdomBanner from '../assets/images/wisdom_library_banner_1797844560812.jpg';
 import { AudioPlayer } from './AudioPlayer';
 import type { InterpretationLens, Language, VerseRecord } from '../types/gita';
@@ -68,6 +72,10 @@ export function VerseReader({
   const mountedRef = useRef(true);
 
   const [chapterModule, setChapterModule] = useState<ChapterModuleData | null>(null);
+  const [notesMap, setNotesMap] = useState<Record<string, BookmarkNoteEntry>>(() => loadBookmarkNotes());
+  const [draftNote, setDraftNote] = useState<string>('');
+  const [noteSavedFlash, setNoteSavedFlash] = useState(false);
+  const [connectedVerseIds, setConnectedVerseIds] = useState<string[]>([]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -85,6 +93,27 @@ export function VerseReader({
     setShowReportForm(false);
     setReportReason('');
     setReportStatus('idle');
+    setDraftNote(notesMap[activeVerse.id]?.note || '');
+    setNoteSavedFlash(false);
+
+    let alive = true;
+    void loadSemanticIndexLazy()
+      .then((idx) => {
+        if (!alive) return;
+        const pos = idx.ids.indexOf(activeVerse.id);
+        if (pos >= 0) {
+          const nIds = (idx.graph[pos] ?? []).slice(0, 5).map((ni) => idx.ids[ni]).filter(Boolean);
+          setConnectedVerseIds(nIds);
+        } else {
+          setConnectedVerseIds([]);
+        }
+      })
+      .catch(() => {
+        if (alive) setConnectedVerseIds([]);
+      });
+    return () => {
+      alive = false;
+    };
   }, [activeVerse.id, activeVerse.chapter]);
 
   // Lazy-load selected chapter module on demand and cache in memory
@@ -408,6 +437,89 @@ export function VerseReader({
               </p>
             </div>
           </div>
+
+          {/* Personal Reflection Note (on-device private) */}
+          <div className="rounded-xl bg-[var(--canvas)] border border-[var(--line)] p-4 space-y-2.5">
+            <label
+              htmlFor="verse-reflection-note"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink)]"
+            >
+              <NotebookPen className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+              {language === 'bn'
+                ? 'এই শ্লোক নিয়ে ব্যক্তিগত নোট'
+                : language === 'hi'
+                  ? 'इस श्लोक पर व्यक्तिगत टिप्पणी'
+                  : 'Personal reflection note'}
+            </label>
+            <textarea
+              id="verse-reflection-note"
+              rows={2}
+              maxLength={600}
+              value={draftNote}
+              onChange={(e) => setDraftNote(e.target.value)}
+              placeholder={
+                language === 'bn'
+                  ? 'শ্লোকটি পড়ে যা মনে এলো লিখে রাখুন (শুধু আপনার ডিভাইসে সংরক্ষিত থাকবে)…'
+                  : language === 'hi'
+                    ? 'इस श्लोक से जो भाव जगा उसे लिखें (केवल आपके उपकरण पर सहेजा जाएगा)…'
+                    : 'Jot down what stood out to you (saved privately on your device)…'
+              }
+              className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:outline-none focus:border-[var(--accent)]"
+            />
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] text-[var(--sage)]">
+                {noteSavedFlash
+                  ? language === 'bn'
+                    ? 'নোট সংরক্ষিত হয়েছে'
+                    : language === 'hi'
+                      ? 'टिप्पणी सहेजी गई'
+                      : 'Note saved'
+                  : ''}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const updated = saveBookmarkNote(activeVerse.id, draftNote);
+                  setNotesMap(updated);
+                  setNoteSavedFlash(true);
+                  window.setTimeout(() => setNoteSavedFlash(false), 1800);
+                }}
+                className="min-h-[36px] px-3.5 py-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] text-xs font-medium text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+              >
+                {language === 'bn' ? 'নোট সংরক্ষণ' : language === 'hi' ? 'सहेजें' : 'Save note'}
+              </button>
+            </div>
+          </div>
+
+          {/* Connected Shlokas from 700-verse Relationship Graph */}
+          {connectedVerseIds.length > 0 && (
+            <div className="space-y-2 pt-2 border-t border-[var(--line)]">
+              <h4 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-muted)]">
+                <Link2 className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+                {language === 'bn'
+                  ? 'সম্পর্কিত শ্লোকসমূহ'
+                  : language === 'hi'
+                    ? 'जुड़े हुए श्लोक'
+                    : 'Connected verses'}
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {connectedVerseIds.map((cid) => {
+                  const cv = getVerifiedVerseById(cid);
+                  if (!cv) return null;
+                  return (
+                    <button
+                      key={cid}
+                      type="button"
+                      onClick={() => onSelectVerse(cid)}
+                      className="px-3 py-1.5 rounded-full text-xs font-mono-tabular border border-[var(--line)] bg-[var(--canvas)] hover:border-[var(--accent)] text-[var(--ink)] cursor-pointer transition-colors"
+                    >
+                      {language === 'bn' ? `গীতা ${cv.chapter}.${cv.verse}` : language === 'hi' ? `गीता ${cv.chapter}.${cv.verse}` : `BG ${cv.chapter}.${cv.verse}`}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Footer actions */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--line)]">

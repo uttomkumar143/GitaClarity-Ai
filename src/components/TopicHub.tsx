@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, MessageCircleHeart } from 'lucide-react';
 import { TOPIC_HUBS } from '../data/starters';
 import { getVerifiedVerseById } from '../data/verses';
 import { UI_STRINGS } from '../data/translations';
@@ -9,9 +9,10 @@ interface TopicHubProps {
   language: Language;
   initialTopicId?: TopicId;
   onOpenVerse: (verseId: string) => void;
+  onAskTopic?: (prompt: string) => void;
 }
 
-export function TopicHub({ language, initialTopicId, onOpenVerse }: TopicHubProps) {
+export function TopicHub({ language, initialTopicId, onOpenVerse, onAskTopic }: TopicHubProps) {
   const s = UI_STRINGS[language].topics;
   const [activeTopic, setActiveTopic] = useState<TopicId>(initialTopicId || 'anxiety');
 
@@ -22,6 +23,20 @@ export function TopicHub({ language, initialTopicId, onOpenVerse }: TopicHubProp
   }, [initialTopicId]);
 
   const selected = TOPIC_HUBS.find((t) => t.id === activeTopic) || TOPIC_HUBS[0];
+
+  const buildTopicPrompt = () => {
+    const title = selected.title[language];
+    if (language === 'bn') return `${title} নিয়ে গীতার আলোকে আমাকে শান্ত ও স্পষ্ট পথনির্দেশ দিন।`;
+    if (language === 'hi') return `${title} के विषय में गीता के आलोक में मुझे शांत और स्पष्ट मार्गदर्शन दें।`;
+    return `Guide me clearly using the Bhagavad Gita on ${title}.`;
+  };
+
+  const askLabel =
+    language === 'bn'
+      ? 'এই বিষয়ে কৃষ্ণকে জিজ্ঞাসা করুন'
+      : language === 'hi'
+        ? 'इस विषय पर कृष्ण से पूछें'
+        : 'Ask Krishna about this theme';
 
   return (
     <div className="space-y-6 animate-gentle-rise">
@@ -63,13 +78,25 @@ export function TopicHub({ language, initialTopicId, onOpenVerse }: TopicHubProp
 
       {/* Selected Topic Collection */}
       <section className="rounded-xl bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 space-y-6">
-        <div className="space-y-1.5 border-b border-[var(--line)] pb-4">
-          <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
-            {selected.title[language]}
-          </h2>
-          <p className="text-sm text-[var(--ink-muted)] max-w-2xl">
-            {selected.description[language]}
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--line)] pb-4">
+          <div className="space-y-1.5">
+            <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
+              {selected.title[language]}
+            </h2>
+            <p className="text-sm text-[var(--ink-muted)] max-w-2xl">
+              {selected.description[language]}
+            </p>
+          </div>
+          {onAskTopic && (
+            <button
+              type="button"
+              onClick={() => onAskTopic(buildTopicPrompt())}
+              className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs sm:text-sm font-semibold hover:bg-[var(--accent-hover)] cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              <MessageCircleHeart className="w-4 h-4" aria-hidden="true" />
+              {askLabel}
+            </button>
+          )}
         </div>
 
         {(() => {

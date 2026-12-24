@@ -1,7 +1,14 @@
-import { ArrowRight, Bookmark, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowRight, Bookmark, Check, NotebookPen, Sparkles, Trash2 } from 'lucide-react';
 import { EDITION_TOTAL_VERSES } from '../data/chapters';
 import { VERIFIED_VERSES, getVerifiedVerseById } from '../data/verses';
 import { UI_STRINGS } from '../data/translations';
+import {
+  loadBookmarkNotes,
+  loadDailyCheckIns,
+  saveDailyCheckIn,
+  type DailyCheckInEntry,
+} from '../services/personalNotes';
 import type { DecisionRecord, Language } from '../types/gita';
 
 interface MyGitaDashboardProps {
@@ -38,9 +45,67 @@ export function MyGitaDashboard({
   const ringC = 2 * Math.PI * ringR;
   const ringDashOffset = ringC * (1 - Math.max(readVerseIds.length / EDITION_TOTAL_VERSES, readVerseIds.length > 0 ? 0.015 : 0));
 
+  const chaptersExplored = useMemo(() => {
+    const chSet = new Set<number>();
+    for (const id of readVerseIds) {
+      const m = /^BG-(\d+)\.\d+$/.exec(id);
+      if (m) chSet.add(Number(m[1]));
+    }
+    return chSet.size;
+  }, [readVerseIds]);
+
+  const bookmarkNotes = useMemo(() => loadBookmarkNotes(), [savedVerseIds]);
+  const [checkIns, setCheckIns] = useState<DailyCheckInEntry[]>(() => loadDailyCheckIns());
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayEntry = checkIns.find((c) => c.date === todayIso);
+  const [checkInDraft, setCheckInDraft] = useState<string>(todayEntry?.reflection || '');
+  const [checkInSaved, setCheckInSaved] = useState(false);
+
+  const handleSaveCheckIn = () => {
+    const trimmed = checkInDraft.trim();
+    if (!trimmed) return;
+    const updated = saveDailyCheckIn(lastVerse.id, trimmed);
+    setCheckIns(updated);
+    setCheckInSaved(true);
+    window.setTimeout(() => setCheckInSaved(false), 1800);
+  };
+
   const optionWord = language === 'bn' ? 'বিকল্প' : language === 'hi' ? 'विकल्प' : 'Option';
   const defaultDecLabel =
     language === 'bn' ? 'সিদ্ধান্ত ভাবনা' : language === 'hi' ? 'निर्णय चिंतन' : 'Decision reflection';
+
+  const chaptersLabel =
+    language === 'bn'
+      ? `${chaptersExplored} / 18 অধ্যায় স্পর্শ করেছেন`
+      : language === 'hi'
+        ? `${chaptersExplored} / 18 अध्याय देखे गए`
+        : `${chaptersExplored} / 18 chapters explored`;
+
+  const noteBadgeLabel =
+    language === 'bn' ? 'ব্যক্তিগত নোট' : language === 'hi' ? 'निजी टिप्पणी' : 'Personal note';
+
+  const checkInTitle =
+    language === 'bn'
+      ? 'আজকের সান্ধ্য আত্মচিন্তন'
+      : language === 'hi'
+        ? 'आज का संध्या आत्मचिंतन'
+        : 'Daily Evening Reflection';
+  const checkInPrompt =
+    language === 'bn'
+      ? 'আজ কোন মুহূর্তে আপনি শান্ত থাকতে পেরেছেন, অথবা কোন চিন্তাটা ছেড়ে দিতে চান?'
+      : language === 'hi'
+        ? 'आज किस क्षण में आप शांत रह सके, या किस चिंता को जाने देना चाहते हैं?'
+        : 'Where did you stay steady today, or what weight are you ready to let go tonight?';
+  const checkInPlaceholder =
+    language === 'bn'
+      ? 'এক বা দুই লাইনে নিজের মতো লিখুন… (শুধু আপনার যন্ত্রেই সংরক্ষিত থাকে)'
+      : language === 'hi'
+        ? 'एक-दो पंक्तियों में अपने विचार लिखें… (केवल आपके उपकरण में सुरक्षित)'
+        : 'Write a calm line or two… (kept strictly on this device)';
+  const saveLabel =
+    language === 'bn' ? 'সংরক্ষণ' : language === 'hi' ? 'सहेजें' : 'Save Reflection';
+  const savedLabel =
+    language === 'bn' ? 'সংরক্ষিত' : language === 'hi' ? 'सहेजा गया' : 'Saved';
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 animate-gentle-rise">
@@ -93,9 +158,13 @@ export function MyGitaDashboard({
                 </span>
               </p>
               <p className="text-sm text-[var(--ink-muted)]">{s.progressLabel}</p>
-              <p className="text-xs font-mono-tabular text-[var(--ink-faint)]">
-                {VERIFIED_VERSES.length} {s.verifiedCountLabel}
-              </p>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1 text-xs font-mono-tabular text-[var(--ink-faint)]">
+                <span>
+                  {VERIFIED_VERSES.length} {s.verifiedCountLabel}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="text-[var(--accent)]">{chaptersLabel}</span>
+              </div>
             </div>
           </div>
 
@@ -147,6 +216,41 @@ export function MyGitaDashboard({
         </button>
       </section>
 
+      {/* Daily Evening Reflection Check-In (Optional, Strictly On-Device) */}
+      <section className="glass-cosmic rounded-2xl p-6 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[var(--accent)]">
+            <Sparkles className="w-4 h-4" aria-hidden="true" />
+            <h2 className="text-sm font-semibold">{checkInTitle}</h2>
+          </div>
+          {todayEntry && (
+            <span className="text-[11px] font-mono-tabular text-[var(--ink-faint)]">
+              {todayIso}
+            </span>
+          )}
+        </div>
+        <p className="text-sm text-[var(--ink-muted)] leading-relaxed">{checkInPrompt}</p>
+        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+          <textarea
+            value={checkInDraft}
+            onChange={(e) => setCheckInDraft(e.target.value)}
+            rows={2}
+            maxLength={500}
+            placeholder={checkInPlaceholder}
+            className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-[16px] sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:outline-none focus:border-[var(--accent)] resize-none"
+          />
+          <button
+            type="button"
+            onClick={handleSaveCheckIn}
+            disabled={!checkInDraft.trim()}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl border border-[var(--accent)]/60 bg-[var(--accent-soft)]/50 text-xs sm:text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] disabled:opacity-45 cursor-pointer shrink-0"
+          >
+            {checkInSaved ? <Check className="w-4 h-4" aria-hidden="true" /> : <NotebookPen className="w-4 h-4" aria-hidden="true" />}
+            {checkInSaved ? savedLabel : saveLabel}
+          </button>
+        </div>
+      </section>
+
       {/* Saved Verses & Recent Decisions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <section className="glass-cosmic rounded-2xl p-6 space-y-4">
@@ -160,12 +264,13 @@ export function MyGitaDashboard({
               {savedVerseIds.map((vid) => {
                 const v = getVerifiedVerseById(vid);
                 if (!v) return null;
+                const note = bookmarkNotes[vid]?.note;
                 return (
                   <li key={vid} className="py-3.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
                     <button
                       type="button"
                       onClick={() => onOpenVerse(v.id)}
-                      className="text-left space-y-1 cursor-pointer group flex-1"
+                      className="text-left space-y-1.5 cursor-pointer group flex-1"
                     >
                       <p className="text-xs font-mono-tabular text-[var(--accent)] group-hover:underline">
                         {language === 'bn'
@@ -177,6 +282,12 @@ export function MyGitaDashboard({
                       <p className="text-sm text-[var(--ink)] line-clamp-2 leading-relaxed">
                         {v.translation[language]}
                       </p>
+                      {note && (
+                        <p className="text-xs text-[var(--ink-muted)] bg-[var(--surface-subtle)] border border-[var(--line)] rounded-lg px-2.5 py-1.5 line-clamp-2">
+                          <span className="font-semibold text-[var(--accent)]">{noteBadgeLabel}: </span>
+                          {note}
+                        </p>
+                      )}
                     </button>
                     <button
                       type="button"

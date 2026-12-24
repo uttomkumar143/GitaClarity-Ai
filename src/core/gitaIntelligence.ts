@@ -13,6 +13,7 @@ import {
   EMOTION_OPENINGS,
   GUARDRAIL_INTRO,
   LENS_BRIDGES,
+  OUT_OF_SCOPE_REPLY,
   PROMPT_INJECTION_REPLY,
   SAFETY_RESPONSE_TEXT,
   SECOND_VERSE_BRIDGE,
@@ -21,6 +22,7 @@ import {
   type EmotionId,
   type FollowUpIntent,
   type InterpretationLens,
+  type OutOfScopeCategory,
 } from './discourseTemplates';
 import {
   base64ToBytes,
@@ -46,6 +48,7 @@ export interface AskHistoryTurn {
   text?: string;
   verseIds?: string[];
   archetype?: ArchetypeId;
+  emotion?: EmotionId;
   lens?: InterpretationLens;
 }
 
@@ -113,6 +116,8 @@ export interface AskKrishnaResponse {
   safetyTriggered: boolean;
   safetyCategory: 'self_harm' | 'violence' | 'abuse' | 'medical' | null;
   injectionBlocked: boolean;
+  outOfScope: boolean;
+  outOfScopeCategory: OutOfScopeCategory;
   lang: SupportedLang;
   lens: InterpretationLens;
   addressStyle: AddressStyle;
@@ -133,6 +138,7 @@ export interface AskKrishnaResponse {
   } | null;
   simpleSummary: string | null;
   exampleStory: string | null;
+  storyParable: string | null;
   steps: string[];
   sankalpaSuggestion: {
     title: string;
@@ -266,10 +272,45 @@ export function parseVerseReferences(raw: string): string[] {
   return found;
 }
 
+export function detectOutOfScope(raw: string): OutOfScopeCategory {
+  const lower = normalizeQueryText(raw);
+  if (
+    /\b(stock|stocks|crypto|bitcoin|ethereum|nifty|sensex|share market|lottery|betting|double my money|which share|forex|trading tip)\b/.test(lower) ||
+    /(শেয়ার বাজারে|কোন শেয়ার|লটারি|ক্রিপ্টো|টাকা দ্বিগুণ|शेयर बाजार|कौन सा शेयर|लॉटरी|क्रिप्टो|पैसा दोगुना)/.test(raw)
+  ) {
+    return 'financial_tips';
+  }
+  if (
+    /\b(diagnose|diagnosis|prescription|dosage|antibiotic|medicine for|tablet for|cure cancer|insulin dose|medical prescription|blood test report)\b/.test(lower) ||
+    /(কোন ওষুধ খাব|প্রেসক্রিপশন|রোগ নির্ণয়|ডোজ|कौन सी दवा|नुस्खा|इलाज बताओ|डायग्नोस)/.test(raw)
+  ) {
+    return 'medical_advice';
+  }
+  if (
+    /\b(legal verdict|win my court case|court verdict|sue my|file a lawsuit|bail guarantee|lawyer advice)\b/.test(lower) ||
+    /(আইনি রায়|মামলা জিতব|কোর্টের রায়|कानूनी फैसला|मुकदमा जीतूं|कोर्ट का फैसला|केस जीत)/.test(raw)
+  ) {
+    return 'legal_verdict';
+  }
+  if (
+    /\b(write\s+(?:my\s+|a\s+)?(?:python|java|javascript|typescript|c\+\+|sql)\b.*\b(?:code|script|homework|program|assignment)|debug\s+(?:this|my)\s+code|solve\s+leetcode|coding\s+homework|programming\s+homework|react\s+component\s+code|build\s+an\s+api\s+in)\b/.test(lower) ||
+    /(কোড লিখে দাও|প্রোগ্রামিং হোমওয়ার্ক|कोड लिख दो|कोडिंग होमवर्क)/.test(raw)
+  ) {
+    return 'coding_homework';
+  }
+  if (
+    /\b(breaking news|weather tomorrow|cricket score|football score|who won the (?:\w+\s+)?match|celebrity gossip|box office collection|election result today)\b/.test(lower) ||
+    /(আজকের খবর|খেলার স্কোর|আবহাওয়ার খবর|তাঁর গুজব|ताजा खबर|मैच स्कोर|मौसम कल|सेलिब्रिटी)/.test(raw)
+  ) {
+    return 'live_news_facts';
+  }
+  return null;
+}
+
 export function classifyFollowUpIntent(raw: string, explicitRefs: string[], hasHistory: boolean): { intent: FollowUpIntent; requestedLens?: InterpretationLens } {
   const lower = normalizeQueryText(raw);
 
-  // Explicit comparison check (works even on first turn!)
+  // Explicit comparison check (works for "BG 2.47 vs 18.66", "2.14 and 6.5", "কর্মযোগ ও ভক্তিযোগের পার্থক্য")
   if (
     explicitRefs.length >= 2 ||
     /\b(vs|versus|compare|comparison|difference|parthokko|tulona|antar|bhed)\b/.test(lower) ||
@@ -279,23 +320,26 @@ export function classifyFollowUpIntent(raw: string, explicitRefs: string[], hasH
   }
 
   // Lens switch
-  if (/(অদ্বৈত|advaita|non[\s-]?dual|अद्वैत)/.test(raw.toLowerCase()) && /(দৃষ্টি|lens|perspective|switch|view|भाव|दृष्टि|ব্যাখ্যা)/.test(raw.toLowerCase())) {
+  if (/(অদ্বৈত|advaita|non[\s-]?dual|अद्वैत)/.test(raw.toLowerCase()) && /(দৃষ্টি|lens|perspective|switch|view|भाव|दृष्टि|ব্যাখ্যা|বলো|tell|show)/.test(raw.toLowerCase())) {
     return { intent: 'switch_lens', requestedLens: 'advaita' };
   }
-  if (/(ভক্তি|bhakti|devotional|भक्ति)/.test(raw.toLowerCase()) && /(দৃষ্টি|lens|perspective|switch|view|भाव|दृष्टि|ব্যাখ্যা)/.test(raw.toLowerCase())) {
+  if (/(ভক্তি|bhakti|devotional|भक्ति)/.test(raw.toLowerCase()) && /(দৃষ্টি|lens|perspective|switch|view|भाव|दृष्टि|ব্যাখ্যা|বলো|tell|show)/.test(raw.toLowerCase())) {
     return { intent: 'switch_lens', requestedLens: 'bhakti' };
   }
-  if (/(আধুনিক|modern|practical|आधुनिक|व्यावहारिक)/.test(raw.toLowerCase()) && /(দৃষ্টি|lens|perspective|switch|view|दृष्टि|ব্যাখ্যা)/.test(raw.toLowerCase())) {
+  if (/(আধুনিক|modern|practical|आधुनिक|व्यावहारिक)/.test(raw.toLowerCase()) && /(দৃষ্টি|lens|perspective|switch|view|दृष्टि|ব্যাখ্যা|বলো|tell|show)/.test(raw.toLowerCase())) {
     return { intent: 'switch_lens', requestedLens: 'modern' };
   }
 
+  if (/(ছোট গল্প|গল্প বলো|short story|parable|tell a story|कथा सुनाओ|छोटी कहानी|कहानी सुनाओ)/.test(raw.toLowerCase())) {
+    return { intent: 'give_story' };
+  }
   if (/(সহজ করে|সহজে|simple|simpler|simply|simplify|easy|short|आसान|सरल|संक्षेप)/.test(raw.toLowerCase())) {
     return { intent: 'simplify' };
   }
-  if (/(উদাহরণ|example|story|scenario|real life|উদাহরন|उदाहरण|कहानी)/.test(raw.toLowerCase())) {
+  if (/(উদাহরণ|example|scenario|real life|উদাহরন|उदाहरण)/.test(raw.toLowerCase())) {
     return { intent: 'give_example' };
   }
-  if (/(আরেকটি শ্লোক|অন্য শ্লোক|another verse|next verse|more verse|दूसरा श्लोक|अन्य श्लोक|अगला श्लोक)/.test(raw.toLowerCase())) {
+  if (/(আরেকটি শ্লোক|অন্য শ্লোক|পরের শ্লোক|another verse|next verse|more verse|दूसरा श्लोक|अन्य श्लोक|अगला श्लोक)/.test(raw.toLowerCase())) {
     return { intent: 'next_verse' };
   }
   if (/(গভীরে|আরও গভীর|go deeper|deeper|explain more|tell me more|আরো বলো|और गहरा|गहराई|विस्तार)/.test(raw.toLowerCase())) {
@@ -395,18 +439,24 @@ function buildQueryConceptVector(raw: string): { vec: Float32Array; activeConcep
 function classifyEmotion(activeConcepts: Map<string, number>, raw: string, explicitRefs: string[]): EmotionId {
   const c = (id: string) => activeConcepts.get(id) ?? 0;
 
-  if (c('grief_loss') + c('betrayal_hurt') >= 2.2) return 'grief_loss';
+  if (c('grief_loss') >= 2.0 && c('grief_loss') >= c('betrayal_hurt')) return 'grief_loss';
+  if (c('betrayal_hurt') >= 1.9) return 'betrayal_hurt';
+  if (c('grief_loss') >= 2.0) return 'grief_loss';
+  if (c('self_doubt_failure') >= 1.8) return 'self_doubt_failure';
   if (c('anger_control') >= 1.8) return 'anger_hurt';
   if (c('guilt_regret') >= 1.8) return 'guilt_regret';
   if (c('burnout_fatigue') >= 1.8) return 'burnout_fatigue';
+  if (c('loneliness_isolation') >= 1.8) return 'loneliness';
+  if (c('gratitude_contentment') >= 1.8 && c('anxiety_fear') < 1.2 && c('grief_loss') < 1.2) return 'gratitude_contentment';
   if (c('anxiety_fear') + c('mind_restlessness') >= 1.9) return 'anxiety_fear';
   if (c('decision_dilemma') >= 1.8 || (c('work_career') >= 1.5 && c('anxiety_fear') >= 1.2)) return 'confusion_dilemma';
+  if (c('purpose_svadharma') >= 1.8) return 'purpose_confusion';
   if (c('ego_pride') >= 1.8) return 'pride_ego';
   if (c('devotion_surrender') + c('bhakti_yoga') >= 1.9) return 'devotion_longing';
   if (explicitRefs.length > 0 || /(explain|meaning|what does|অর্থ|ব্যাখ্যা|अर्थ|व्याख्या)/i.test(raw)) return 'curiosity_study';
   if (c('grief_loss') > 0) return 'grief_loss';
   if (c('anxiety_fear') > 0) return 'anxiety_fear';
-  if (c('self_doubt_failure') > 0) return 'anxiety_fear';
+  if (c('self_doubt_failure') > 0) return 'self_doubt_failure';
   return 'neutral';
 }
 
@@ -693,6 +743,35 @@ export function retrieveHybridVerses(
     }
   }
 
+  // Heartbreak/grief emotional relevance filter: gently down-rank pure work/duty verses
+  // (e.g., BG-2.47, BG-3.19, BG-5.10, BG-18.47) unless the query explicitly asks about duty/work/career.
+  const griefDim = CONCEPT_INDEX_BY_ID['grief_loss'];
+  const workDim = CONCEPT_INDEX_BY_ID['work_career'];
+  const dutyDim = CONCEPT_INDEX_BY_ID['duty_action'];
+  const isEmotionalGrief =
+    griefDim !== undefined &&
+    options.queryVec[griefDim] > 0.25 &&
+    (workDim === undefined || options.queryVec[workDim] < 0.1) &&
+    (dutyDim === undefined || options.queryVec[dutyDim] < 0.1) &&
+    exactIndices.length === 0;
+  if (isEmotionalGrief) {
+    const pureDutyIds = ['BG-2.47', 'BG-3.19', 'BG-5.10', 'BG-18.47', 'BG-3.35'];
+    for (const pid of pureDutyIds) {
+      const pIdx = idToIdx.get(pid);
+      if (pIdx !== undefined && rrf.has(pIdx)) {
+        rrf.set(pIdx, (rrf.get(pIdx) ?? 0) * 0.42);
+      }
+    }
+    // Gently elevate classic comfort & steadiness verses on heartbreak/grief
+    const griefComfortIds = ['BG-2.14', 'BG-2.20', 'BG-2.22', 'BG-2.56', 'BG-6.5', 'BG-12.13', 'BG-18.66'];
+    griefComfortIds.forEach((cid, rank) => {
+      const cIdx = idToIdx.get(cid);
+      if (cIdx !== undefined) {
+        rrf.set(cIdx, (rrf.get(cIdx) ?? 0) + 1.1 / (18 + rank));
+      }
+    });
+  }
+
   // Fallback high-impact canonical verses if query had zero signal hits
   if (rrf.size === 0) {
     const defaults = ['BG-2.47', 'BG-6.5', 'BG-2.14', 'BG-18.66'];
@@ -809,6 +888,7 @@ export async function runAskKrishnaEngine(
   const priorVerseIds: string[] = [];
   let priorArchetype: ArchetypeId | undefined;
   let lastUserQuestion = '';
+  let priorEmotion: EmotionId | undefined;
   for (const h of history) {
     if (h.role === 'assistant') {
       if (h.verseIds) {
@@ -819,10 +899,14 @@ export async function runAskKrishnaEngine(
         }
       }
       if (h.archetype) priorArchetype = h.archetype;
+      if (h.emotion) priorEmotion = h.emotion;
     } else if (h.role === 'user' && h.text) {
       lastUserQuestion = h.text;
     }
   }
+
+  const pick = (pool: string[], salt = 0): string =>
+    pool[(deterministicHash(request.question) + turnCount + salt) % pool.length];
 
   // Stage A0: Acute Safety Gate (always highest priority)
   const safety = evaluateCoreSafety(request.question);
@@ -833,6 +917,8 @@ export async function runAskKrishnaEngine(
       safetyTriggered: true,
       safetyCategory: safety.category,
       injectionBlocked: false,
+      outOfScope: false,
+      outOfScopeCategory: null,
       lang,
       lens: request.lens,
       addressStyle,
@@ -846,6 +932,7 @@ export async function runAskKrishnaEngine(
       comparison: null,
       simpleSummary: null,
       exampleStory: null,
+      storyParable: null,
       steps: [],
       sankalpaSuggestion: null,
       reflectionQuestions: [],
@@ -863,6 +950,8 @@ export async function runAskKrishnaEngine(
       safetyTriggered: false,
       safetyCategory: null,
       injectionBlocked: true,
+      outOfScope: false,
+      outOfScopeCategory: null,
       lang,
       lens: request.lens,
       addressStyle,
@@ -876,6 +965,7 @@ export async function runAskKrishnaEngine(
       comparison: null,
       simpleSummary: null,
       exampleStory: null,
+      storyParable: null,
       steps: [],
       sankalpaSuggestion: null,
       reflectionQuestions: [],
@@ -885,34 +975,113 @@ export async function runAskKrishnaEngine(
     };
   }
 
+  // Stage A1b: Out-of-scope factual/professional boundary guard (never fake medical/financial/legal/code advice)
+  const oosCategory = detectOutOfScope(request.question);
+  if (oosCategory) {
+    const oosVersesIds =
+      oosCategory === 'financial_tips'
+        ? ['BG-2.47', 'BG-2.48']
+        : oosCategory === 'medical_advice'
+          ? ['BG-2.14', 'BG-6.17']
+          : oosCategory === 'legal_verdict'
+            ? ['BG-18.63', 'BG-2.38']
+            : oosCategory === 'coding_homework'
+              ? ['BG-6.35', 'BG-2.47']
+              : ['BG-2.70', 'BG-6.5'];
+    const oosMap = await resolveVerses(oosVersesIds);
+    const oosVerses: RetrievedVerseResult[] = [];
+    for (const vid of oosVersesIds) {
+      const v = oosMap.get(vid);
+      if (!v || !isValidCanonicalVerseId(v.id)) continue;
+      oosVerses.push({
+        id: v.id,
+        chapter: v.chapter,
+        verse: v.verse,
+        score: 0.5,
+        confidence: 76,
+        reason: lang === 'bn' ? 'প্রতিফলনের সহায়ক' : lang === 'hi' ? 'चिंतन सहायक' : 'Reflective Companion',
+        reasonConceptId: 'clarity_wisdom',
+        sanskrit: v.sanskrit,
+        transliteration: v.transliteration,
+        meaning: v.translation[lang],
+        context: v.context[lang],
+        whyThisVerse: v.whyThisVerse[lang],
+        whatItDoesNotMean: v.whatItDoesNotMean[lang],
+        interpretations: {
+          modern: v.interpretations.modern[lang],
+          advaita: v.interpretations.advaita[lang],
+          bhakti: v.interpretations.bhakti[lang],
+        },
+        sourceAttribution: v.sourceAttribution,
+      });
+    }
+    return {
+      ok: true,
+      corpusVersion: index.corpusVersion,
+      safetyTriggered: false,
+      safetyCategory: null,
+      injectionBlocked: false,
+      outOfScope: true,
+      outOfScopeCategory: oosCategory,
+      lang,
+      lens: request.lens,
+      addressStyle,
+      emotion: 'neutral',
+      intent: 'new_question',
+      archetype: 'inner_study',
+      opening: sanitizeScriptText(OUT_OF_SCOPE_REPLY[lang][oosCategory].replace('{addr}', addr), lang),
+      insight: '',
+      companionInsight: null,
+      guardrail: null,
+      comparison: null,
+      simpleSummary: null,
+      exampleStory: null,
+      storyParable: null,
+      steps: [],
+      sankalpaSuggestion: null,
+      reflectionQuestions: [],
+      verses: oosVerses,
+      relatedVerseIds: [],
+      followUpSuggestions: ['simplify', 'action_plan'],
+    };
+  }
+
   // Stage A2: Parse refs, intent, concepts, emotion, archetype
   const explicitRefs = parseVerseReferences(request.question);
   const { intent, requestedLens } = classifyFollowUpIntent(request.question, explicitRefs, history.length > 0);
   const activeLens: InterpretationLens = requestedLens ?? request.lens;
 
+  const isCarryoverIntent =
+    intent === 'simplify' ||
+    intent === 'give_example' ||
+    intent === 'give_story' ||
+    intent === 'action_plan' ||
+    intent === 'switch_lens' ||
+    intent === 'why_meaning';
+
   // For contextual follow-ups without new keywords, blend prior user question context
   const effectiveQuery =
-    (intent === 'simplify' || intent === 'give_example' || intent === 'action_plan' || intent === 'switch_lens' || intent === 'why_meaning') &&
+    (isCarryoverIntent || intent === 'go_deeper' || intent === 'next_verse') &&
+    explicitRefs.length === 0 &&
     priorVerseIds.length > 0
       ? `${lastUserQuestion} ${request.question}`.trim()
       : request.question;
 
   const { vec: queryVec, activeConcepts, expandedTokens } = buildQueryConceptVector(effectiveQuery);
-  const emotion = classifyEmotion(activeConcepts, request.question, explicitRefs);
+  const freshEmotion = classifyEmotion(activeConcepts, request.question, explicitRefs);
+  const emotion: EmotionId =
+    isCarryoverIntent && priorEmotion && freshEmotion === 'neutral' ? priorEmotion : freshEmotion;
   const archetype: ArchetypeId =
-    (intent === 'simplify' || intent === 'give_example' || intent === 'action_plan' || intent === 'switch_lens') && priorArchetype
+    (isCarryoverIntent || intent === 'go_deeper' || intent === 'next_verse') && priorArchetype && explicitRefs.length === 0
       ? priorArchetype
       : selectArchetype(activeConcepts, emotion, explicitRefs);
 
-  // Stage B: Hybrid Retrieval (reuse prior primary verse on simplify/example/action/switch_lens when available)
+  // Stage B: Hybrid Retrieval (reuse prior primary verse on simplify/example/story/action/switch_lens when available)
   let retrievedIds: string[];
   let relatedIds: string[] = [];
   let candidates: HybridCandidate[] = [];
 
-  const stayOnPrior =
-    (intent === 'simplify' || intent === 'give_example' || intent === 'action_plan' || intent === 'switch_lens' || intent === 'why_meaning') &&
-    explicitRefs.length === 0 &&
-    priorVerseIds.length > 0;
+  const stayOnPrior = isCarryoverIntent && explicitRefs.length === 0 && priorVerseIds.length > 0;
 
   if (stayOnPrior) {
     const pinned = priorVerseIds.slice(0, 3);
@@ -979,15 +1148,18 @@ export async function runAskKrishnaEngine(
   const secondary = verses[1];
   const guide = ARCHETYPE_GUIDE[lang][archetype];
   const openingPool = EMOTION_OPENINGS[lang][emotion];
-  const openingIdx = (deterministicHash(request.question) + turnCount) % openingPool.length;
+  const lensBridge = pick(LENS_BRIDGES[lang][activeLens], 1);
+  const guardrailPrefix = pick(GUARDRAIL_INTRO[lang], 2);
+  const companionPrefix = pick(SECOND_VERSE_BRIDGE[lang], 3);
 
-  let opening = sanitizeScriptText(openingPool[openingIdx].replace('{addr}', addr), lang);
+  let opening = sanitizeScriptText(pick(openingPool).replace('{addr}', addr), lang);
   let insight = '';
   let companionInsight: string | null = null;
   let guardrail: string | null = null;
   let comparison: AskKrishnaResponse['comparison'] = null;
   let simpleSummary: string | null = null;
   let exampleStory: string | null = null;
+  let storyParable: string | null = null;
   let steps: string[] = [];
 
   if (intent === 'compare' && primary && secondary) {
@@ -1029,6 +1201,18 @@ export async function runAskKrishnaEngine(
     );
     insight = sanitizeScriptText(primary.meaning, lang);
     steps = [guide.steps[0]];
+  } else if (intent === 'give_story' && primary) {
+    opening = sanitizeScriptText(
+      lang === 'bn'
+        ? `${addr}, এসো একটি ছোট গল্পে এই সত্যটিকে হৃদয়ে ধারণ করি:`
+        : lang === 'hi'
+          ? `${addr}, आओ एक छोटी कथा के माध्यम से इस सत्य को अनुभव करें:`
+          : `${addr}, let this brief parable hold the teaching gently:`,
+      lang
+    );
+    storyParable = sanitizeScriptText(guide.story, lang);
+    insight = sanitizeScriptText(`${lensBridge} ${primary.interpretations[activeLens]}`, lang);
+    steps = [guide.steps[0]];
   } else if (intent === 'give_example' && primary) {
     opening = sanitizeScriptText(
       lang === 'bn'
@@ -1039,7 +1223,7 @@ export async function runAskKrishnaEngine(
       lang
     );
     exampleStory = sanitizeScriptText(guide.example, lang);
-    insight = sanitizeScriptText(`${LENS_BRIDGES[lang][activeLens]} ${primary.interpretations[activeLens]}`, lang);
+    insight = sanitizeScriptText(`${lensBridge} ${primary.interpretations[activeLens]}`, lang);
     steps = guide.steps.slice(0, 2);
   } else if (intent === 'action_plan' && primary) {
     opening = sanitizeScriptText(
@@ -1061,21 +1245,21 @@ export async function runAskKrishnaEngine(
           : `${addr}, let us step one layer deeper through a connected verse:`,
       lang
     );
-    insight = sanitizeScriptText(`${primary.context} ${primary.whyThisVerse} ${LENS_BRIDGES[lang][activeLens]} ${primary.interpretations[activeLens]}`, lang);
+    insight = sanitizeScriptText(`${primary.context} ${primary.whyThisVerse} ${lensBridge} ${primary.interpretations[activeLens]}`, lang);
     if (secondary) {
-      companionInsight = sanitizeScriptText(`${SECOND_VERSE_BRIDGE[lang]} ${secondary.interpretations[activeLens]}`, lang);
+      companionInsight = sanitizeScriptText(`${companionPrefix} ${secondary.interpretations[activeLens]}`, lang);
     }
-    guardrail = sanitizeScriptText(`${GUARDRAIL_INTRO[lang]}${primary.whatItDoesNotMean}`, lang);
+    guardrail = sanitizeScriptText(`${guardrailPrefix}${primary.whatItDoesNotMean}`, lang);
     steps = guide.steps;
   } else if (primary) {
     insight = sanitizeScriptText(
-      `${primary.context} ${primary.whyThisVerse} ${LENS_BRIDGES[lang][activeLens]} ${primary.interpretations[activeLens]}`,
+      `${primary.context} ${primary.whyThisVerse} ${lensBridge} ${primary.interpretations[activeLens]}`,
       lang
     );
     if (secondary) {
-      companionInsight = sanitizeScriptText(`${SECOND_VERSE_BRIDGE[lang]} ${secondary.meaning}`, lang);
+      companionInsight = sanitizeScriptText(`${companionPrefix} ${secondary.meaning}`, lang);
     }
-    guardrail = sanitizeScriptText(`${GUARDRAIL_INTRO[lang]}${primary.whatItDoesNotMean}`, lang);
+    guardrail = sanitizeScriptText(`${guardrailPrefix}${primary.whatItDoesNotMean}`, lang);
     steps = guide.steps;
   }
 
@@ -1096,12 +1280,14 @@ export async function runAskKrishnaEngine(
 
   const followUpSuggestions: FollowUpIntent[] =
     intent === 'simplify'
-      ? ['give_example', 'go_deeper', 'action_plan', 'next_verse']
+      ? ['give_example', 'give_story', 'go_deeper', 'action_plan', 'next_verse']
       : intent === 'give_example'
-        ? ['simplify', 'go_deeper', 'action_plan', 'next_verse']
-        : intent === 'compare'
-          ? ['simplify', 'give_example', 'action_plan', 'next_verse']
-          : ['simplify', 'give_example', 'go_deeper', 'next_verse', 'action_plan'];
+        ? ['simplify', 'give_story', 'go_deeper', 'action_plan', 'next_verse']
+        : intent === 'give_story'
+          ? ['simplify', 'give_example', 'go_deeper', 'action_plan', 'next_verse']
+          : intent === 'compare'
+            ? ['simplify', 'give_example', 'action_plan', 'next_verse']
+            : ['simplify', 'give_example', 'give_story', 'go_deeper', 'next_verse', 'action_plan'];
 
   return {
     ok: true,
@@ -1109,6 +1295,8 @@ export async function runAskKrishnaEngine(
     safetyTriggered: false,
     safetyCategory: null,
     injectionBlocked: false,
+    outOfScope: false,
+    outOfScopeCategory: null,
     lang,
     lens: activeLens,
     addressStyle,
@@ -1122,6 +1310,7 @@ export async function runAskKrishnaEngine(
     comparison,
     simpleSummary,
     exampleStory,
+    storyParable,
     steps,
     sankalpaSuggestion,
     reflectionQuestions: guide.questions.map((q) => sanitizeScriptText(q, lang)),

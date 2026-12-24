@@ -25,7 +25,51 @@ export interface AskChatThread {
   id: string;
   title: string;
   updatedAt: string;
+  pinned?: boolean;
   messages: AskChatMessage[];
+}
+
+export function formatThreadAsText(thread: AskChatThread, lang: Language): string {
+  const header =
+    lang === 'bn'
+      ? `পার্থসারথি সংবাদ — ${thread.title}\n`
+      : lang === 'hi'
+        ? `पार्थसारथी संवाद — ${thread.title}\n`
+        : `Ask Shri Krishna — ${thread.title}\n`;
+  const lines: string[] = [header, '─'.repeat(42), ''];
+  for (const m of thread.messages) {
+    if (m.role === 'user') {
+      const label = lang === 'bn' ? 'প্রশ্ন' : lang === 'hi' ? 'प्रश्न' : 'Question';
+      lines.push(`**${label}:** ${m.text}`, '');
+    } else if (m.response) {
+      const r = m.response;
+      lines.push(r.opening);
+      if (r.simpleSummary) lines.push('', r.simpleSummary);
+      if (r.exampleStory) lines.push('', r.exampleStory);
+      if (r.storyParable) lines.push('', r.storyParable);
+      if (r.insight) lines.push('', r.insight);
+      if (r.verses.length > 0) {
+        lines.push('');
+        for (const v of r.verses.slice(0, 2)) {
+          lines.push(`> ${v.sanskrit}`, `> ${v.meaning}`, `> — ${v.chapter}.${v.verse}`, '');
+        }
+      }
+      if (r.steps.length > 0) {
+        lines.push(lang === 'bn' ? 'আজকের অনুশীলন:' : lang === 'hi' ? 'आज के अभ्यास:' : 'Today’s practices:');
+        r.steps.forEach((st, i) => lines.push(`${i + 1}. ${st}`));
+        lines.push('');
+      }
+      lines.push('─'.repeat(28), '');
+    }
+  }
+  lines.push(
+    lang === 'bn'
+      ? 'GitaClarity AI · ৭০০টি প্রামাণিক শ্লোকের আলোকে'
+      : lang === 'hi'
+        ? 'GitaClarity AI · 700 प्रमाणित श्लोकों के प्रकाश में'
+        : 'GitaClarity AI · Rooted in the 700 verified verses of the Bhagavad Gita'
+  );
+  return lines.join('\n');
 }
 
 let cachedSemanticIndexPromise: Promise<SemanticIndexData> | null = null;

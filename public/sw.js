@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gitaclarity-core-v6';
+const CACHE_NAME = 'gitaclarity-core-v7';
 const CORE_ASSETS = [
   '/',
   '/index.html',

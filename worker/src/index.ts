@@ -626,6 +626,11 @@ app.get('/api/v1/audio/:lang/:filename', async (c) => {
 });
 
 // 8. Ask Shri Krishna — Zero-External-API Custom Semantic & Discourse Endpoint
+app.get('/api/v1/ask', (c) => {
+  c.header('Allow', 'POST, OPTIONS');
+  return c.json({ error: 'Method not allowed. Use POST /api/v1/ask with a JSON question.' }, 405);
+});
+
 app.post('/api/v1/ask', async (c) => {
   const contentLen = Number(c.req.header('Content-Length') ?? '0');
   if (Number.isFinite(contentLen) && contentLen > 16384) {

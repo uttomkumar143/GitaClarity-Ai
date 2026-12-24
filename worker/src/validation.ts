@@ -220,6 +220,22 @@ export interface AskHistoryEntry {
     | 'guilt_healing'
     | 'devotion_calm'
     | 'inner_study';
+  emotion?:
+    | 'anxiety_fear'
+    | 'grief_loss'
+    | 'anger_hurt'
+    | 'guilt_regret'
+    | 'burnout_fatigue'
+    | 'confusion_dilemma'
+    | 'self_doubt_failure'
+    | 'loneliness'
+    | 'betrayal_hurt'
+    | 'gratitude_contentment'
+    | 'purpose_confusion'
+    | 'pride_ego'
+    | 'devotion_longing'
+    | 'curiosity_study'
+    | 'neutral';
   lens?: InterpretationLens;
 }
 
@@ -232,6 +248,23 @@ export interface ParsedAskRequest {
 }
 
 const VALID_LENSES = new Set<InterpretationLens>(['modern', 'advaita', 'bhakti']);
+const VALID_EMOTIONS = new Set<string>([
+  'anxiety_fear',
+  'grief_loss',
+  'anger_hurt',
+  'guilt_regret',
+  'burnout_fatigue',
+  'confusion_dilemma',
+  'self_doubt_failure',
+  'loneliness',
+  'betrayal_hurt',
+  'gratitude_contentment',
+  'purpose_confusion',
+  'pride_ego',
+  'devotion_longing',
+  'curiosity_study',
+  'neutral',
+]);
 const VALID_ARCHETYPES = new Set<string>([
   'outcome_fear',
   'heartbreak_grief',
@@ -299,6 +332,9 @@ export function parseAskRequestBody(raw: unknown): { ok: true; data: ParsedAskRe
       }
       if (typeof h.archetype === 'string' && VALID_ARCHETYPES.has(h.archetype)) {
         entry.archetype = h.archetype as AskHistoryEntry['archetype'];
+      }
+      if (typeof h.emotion === 'string' && VALID_EMOTIONS.has(h.emotion)) {
+        entry.emotion = h.emotion as AskHistoryEntry['emotion'];
       }
       if (typeof h.lens === 'string' && VALID_LENSES.has(h.lens as InterpretationLens)) {
         entry.lens = h.lens as InterpretationLens;
