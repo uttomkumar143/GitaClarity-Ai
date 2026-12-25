@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Semantic Index, Typecheck, Tests, Benchmarks & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            worker/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Install worker dependencies
+        working-directory: worker
+        run: npm ci
+
+      - name: Rebuild semantic index
+        run: npm run build:semantic
+
+      - name: Typecheck frontend
+        run: npx tsc --noEmit
+
+      - name: Typecheck worker
+        working-directory: worker
+        run: npx tsc --noEmit
+
+      - name: Run frontend and security regression tests
+        run: npm test
+
+      - name: Run canonical benchmark & red-team suite
+        run: npx tsx --test tests/benchmarks/gitaclarity.benchmark.ts
+
+      - name: Verify production frontend build
+        env:
+          VITE_API_BASE_URL: https://gitaclarity-api.uttombarmon45.workers.dev
+        run: npm run build
+
+      - name: Check production dependencies for known vulnerabilities
+        run: |
+          npm audit --omit=dev --audit-level=high
+          (cd worker && npm audit --omit=dev --audit-level=high)
+
+      - name: Scan build output for accidental secret patterns
+        run: |
+          if grep -rnE "cfat_|AIzaSy|sk-proj-|OPENAI_API_KEY|GEMINI_API_KEY" dist/; then
+            echo "Secret pattern detected in dist/"
+            exit 1
+          fi
+          echo "Build output clean."

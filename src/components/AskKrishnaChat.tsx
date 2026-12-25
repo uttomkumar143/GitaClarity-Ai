@@ -995,7 +995,7 @@ export function AskKrishnaChat({
   return (
     <section
       aria-label={c.title}
-      className="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-[#F5C563]/20 bg-[#070B14] shadow-[0_24px_80px_-28px_rgba(0,0,0,0.9)] flex flex-col h-[calc(100dvh-12rem-env(safe-area-inset-bottom))] min-h-[420px] md:h-auto md:min-h-[72dvh] md:max-h-[calc(100dvh-7.5rem)]"
+      className="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-[#F5C563]/20 bg-[#070B14] shadow-[0_24px_80px_-28px_rgba(0,0,0,0.9)] flex flex-col h-[calc(100dvh-13.5rem-env(safe-area-inset-bottom))] min-h-[420px] md:h-auto md:min-h-[72dvh] md:max-h-[calc(100dvh-7.5rem)]"
     >
       <div
         aria-hidden="true"
@@ -1344,7 +1344,7 @@ export function AskKrishnaChat({
                     width={1280}
                     height={720}
                     decoding="async"
-                    className="w-full h-44 sm:h-56 md:h-64 object-cover object-[64%_22%]"
+                    className="w-full h-44 sm:h-56 md:h-64 object-cover object-[64%_14%] sm:object-[64%_22%]"
                   />
                 </picture>
                 <div

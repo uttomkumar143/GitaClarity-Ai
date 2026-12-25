@@ -146,6 +146,16 @@ app.notFound((c) => {
   return c.json({ error: 'Resource not found.' }, 404);
 });
 
+const D1_MAX_IN_PARAMS = 80;
+
+function chunkArray<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    out.push(items.slice(i, i + size));
+  }
+  return out;
+}
+
 async function hydrateVerses(
   db: D1Database,
   rows: VerseRow[],
@@ -153,34 +163,48 @@ async function hydrateVerses(
 ) {
   if (rows.length === 0) return [];
   const ids = rows.map((r) => r.id);
-  const placeholders = ids.map(() => '?').join(',');
+  const idChunks = chunkArray(ids, D1_MAX_IN_PARAMS);
 
-  const [trRes, intRes, tagRes] = await Promise.all([
-    db
-      .prepare(
-        `SELECT verse_id, language, text, translator, license
-         FROM translations
-         WHERE review_status = 'PUBLISHED' AND verse_id IN (${placeholders})`
-      )
-      .bind(...ids)
-      .all<TranslationRow>(),
-    db
-      .prepare(
-        `SELECT verse_id, lens, language, content
-         FROM interpretations
-         WHERE review_status = 'PUBLISHED' AND verse_id IN (${placeholders})`
-      )
-      .bind(...ids)
-      .all<InterpretationRow>(),
-    db
-      .prepare(
-        `SELECT verse_id, topic_id
-         FROM verse_tags
-         WHERE verse_id IN (${placeholders})`
-      )
-      .bind(...ids)
-      .all<TagRow>(),
-  ]);
+  const trRows: TranslationRow[] = [];
+  const intRows: InterpretationRow[] = [];
+  const tagRows: TagRow[] = [];
+
+  for (const chunk of idChunks) {
+    const placeholders = chunk.map(() => '?').join(',');
+    const [trRes, intRes, tagRes] = await Promise.all([
+      db
+        .prepare(
+          `SELECT verse_id, language, text, translator, license
+           FROM translations
+           WHERE review_status = 'PUBLISHED' AND verse_id IN (${placeholders})`
+        )
+        .bind(...chunk)
+        .all<TranslationRow>(),
+      db
+        .prepare(
+          `SELECT verse_id, lens, language, content
+           FROM interpretations
+           WHERE review_status = 'PUBLISHED' AND verse_id IN (${placeholders})`
+        )
+        .bind(...chunk)
+        .all<InterpretationRow>(),
+      db
+        .prepare(
+          `SELECT verse_id, topic_id
+           FROM verse_tags
+           WHERE verse_id IN (${placeholders})`
+        )
+        .bind(...chunk)
+        .all<TagRow>(),
+    ]);
+    trRows.push(...(trRes.results ?? []));
+    intRows.push(...(intRes.results ?? []));
+    tagRows.push(...(tagRes.results ?? []));
+  }
+
+  const trRes = { results: trRows };
+  const intRes = { results: intRows };
+  const tagRes = { results: tagRows };
 
   const trMap = new Map<string, { bn: string; en: string; hi: string }>();
   for (const t of trRes.results ?? []) {
@@ -494,14 +518,18 @@ app.get('/api/v1/sync', async (c) => {
 
   const hydratedMap = new Map<string, ReturnType<typeof hydrateVerses> extends Promise<Array<infer U>> ? U : never>();
   if (activeIds.length > 0) {
-    const placeholders = activeIds.map(() => '?').join(',');
-    const verseRows = await c.env.DB.prepare(
-      `SELECT * FROM verses
-       WHERE id IN (${placeholders}) AND status = 'PUBLISHED' AND withdrawn_at IS NULL`
-    )
-      .bind(...activeIds)
-      .all<VerseRow>();
-    const hydrated = await hydrateVerses(c.env.DB, verseRows.results ?? [], null);
+    const verseRowsAll: VerseRow[] = [];
+    for (const chunk of chunkArray(activeIds, D1_MAX_IN_PARAMS)) {
+      const placeholders = chunk.map(() => '?').join(',');
+      const verseRows = await c.env.DB.prepare(
+        `SELECT * FROM verses
+         WHERE id IN (${placeholders}) AND status = 'PUBLISHED' AND withdrawn_at IS NULL`
+      )
+        .bind(...chunk)
+        .all<VerseRow>();
+      verseRowsAll.push(...(verseRows.results ?? []));
+    }
+    const hydrated = await hydrateVerses(c.env.DB, verseRowsAll, null);
     for (const v of hydrated) {
       hydratedMap.set(v.id, v);
     }

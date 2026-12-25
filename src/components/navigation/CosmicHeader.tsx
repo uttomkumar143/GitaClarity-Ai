@@ -60,6 +60,11 @@ export function CosmicHeader({
     };
   }, []);
 
+  useEffect(() => {
+    setOpenMenu(null);
+    setMobileOpen(false);
+  }, [route]);
+
   const featureItems: Array<{ id: NavRoute; Icon: typeof Home; desc: string }> = [
     { id: 'decide', Icon: Compass, desc: language === 'bn' ? '৭-ধাপের শান্ত বিশ্লেষণ' : language === 'hi' ? '7-चरणीय शांत चिंतन' : '7-step guided clarity' },
     { id: 'daily', Icon: Sparkles, desc: language === 'bn' ? 'সোয়াইপ ও সেভ করুন' : language === 'hi' ? 'स्वाइप करें व सहेजें' : 'Swipe & save daily' },

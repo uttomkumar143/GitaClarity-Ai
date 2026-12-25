@@ -90,17 +90,19 @@ export function GitaAtlasView({
   const [namesFilter, setNamesFilter] = useState<'all' | 'gita_canonical' | 'puranic_tradition'>('all');
 
   const filteredNames108 = useMemo(() => {
-    const q = namesQuery.trim().toLowerCase();
+    const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const q = fold(namesQuery.trim());
     return KRISHNA_108_NAMES.filter((n) => {
       if (namesFilter !== 'all' && n.provenance !== namesFilter) return false;
       if (!q) return true;
       return (
         String(n.serial) === q ||
+        n.id.toLowerCase().includes(q) ||
         n.bengali.toLowerCase().includes(q) ||
         n.sanskrit.toLowerCase().includes(q) ||
-        n.iast.toLowerCase().includes(q) ||
-        n.meaning[language].toLowerCase().includes(q) ||
-        n.aliases.some((a) => a.toLowerCase().includes(q))
+        fold(n.iast).includes(q) ||
+        fold(n.meaning[language]).includes(q) ||
+        n.aliases.some((a) => fold(a).includes(q))
       );
     });
   }, [namesFilter, namesQuery, language]);

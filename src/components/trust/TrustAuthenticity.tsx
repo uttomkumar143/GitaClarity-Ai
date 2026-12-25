@@ -94,6 +94,7 @@ export function TrustAuthenticity({ language, publishedCount: propCount, onOpenS
             className="shrink-0 mx-auto sm:mx-0 group cursor-pointer focus:outline-none"
           >
             <svg
+              aria-hidden="true"
               width="126"
               height="126"
               viewBox="0 0 140 140"
