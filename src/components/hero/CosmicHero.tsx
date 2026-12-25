@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, BookOpen, Brain, CheckCircle2, MessageCircleHeart, Navigation, ShieldCheck } from 'lucide-react';
-import { CosmicLotusCanvas } from '../3d/CosmicLotusCanvas';
 import type { Language, NavRoute } from '../../types/gita';
+
+const CosmicLotusCanvas = lazy(() =>
+  import('../3d/CosmicLotusCanvas').then((m) => ({ default: m.CosmicLotusCanvas }))
+);
 
 interface CosmicHeroProps {
   language: Language;
@@ -13,6 +16,23 @@ interface CosmicHeroProps {
 
 export function CosmicHero({ language, onStartClarity, onNavigate, onQuickAsk }: CosmicHeroProps) {
   const [quickQuestion, setQuickQuestion] = useState('');
+  const [mountCanvas, setMountCanvas] = useState(false);
+
+  useEffect(() => {
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(() => setMountCanvas(true), { timeout: 2200 });
+      return () => {
+        if (typeof win.cancelIdleCallback === 'function') win.cancelIdleCallback(id);
+      };
+    }
+    const timer = window.setTimeout(() => setMountCanvas(true), 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const copy = {
     en: {
       badge: 'Verified Wisdom',
@@ -72,8 +92,12 @@ export function CosmicHero({ language, onStartClarity, onNavigate, onQuickAsk }:
         }}
       />
 
-      {/* Interactive 3D Three.js Starfield, Orbital Rings & Multi-Layer Lotus Core */}
-      <CosmicLotusCanvas className="absolute inset-0 w-full h-full opacity-75" />
+      {/* Interactive 3D Three.js Starfield, Orbital Rings & Multi-Layer Lotus Core (deferred after first paint) */}
+      {mountCanvas && (
+        <Suspense fallback={null}>
+          <CosmicLotusCanvas className="absolute inset-0 w-full h-full opacity-75" />
+        </Suspense>
+      )}
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-12 lg:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
@@ -179,12 +203,19 @@ export function CosmicHero({ language, onStartClarity, onNavigate, onQuickAsk }:
                   'radial-gradient(ellipse 50% 50% at 50% 50%, black 50%, rgba(0,0,0,0.82) 68%, transparent 99%)',
               }}
             >
-              <img
-                src="/assets/crops/hero_krishna_arjuna.jpg"
-                alt="Krishna and Arjuna beside a glowing golden lotus beneath a cosmic violet halo and illuminated tree"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
+              <picture>
+                <source srcSet="/assets/crops/hero_krishna_arjuna.webp" type="image/webp" />
+                <img
+                  src="/assets/crops/hero_krishna_arjuna.jpg"
+                  alt="Krishna and Arjuna beside a glowing golden lotus beneath a cosmic violet halo and illuminated tree"
+                  width={376}
+                  height={382}
+                  fetchPriority="high"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </picture>
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"
