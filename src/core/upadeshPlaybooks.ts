@@ -546,7 +546,7 @@ const RAW_PLAYBOOKS: readonly CompactPlaybook[] = [
 
   ['decision_paralysis', 'confusion_dilemma',
     ['cant decide', 'two options', 'decision paralysis', 'সিদ্ধান্ত নিতে পারছি না', 'দ্বিধা', 'निर्णय नहीं ले पा रहा'],
-    ['BG-2.7', 'BG-18.30', 'BG-18.63'],
+    ['BG-18.63', 'BG-18.30', 'BG-2.7'],
     ['সিদ্ধান্তহীনতা ও স্পষ্ট বিচার', 'Resolving Decision Paralysis', 'निर्णयहीनता और स्पष्ट विवेक'],
     ['পার্থ, দুটি পথই ঝাপসা লাগলে ভয় নিয়ে নয়—মূল্যবোধ ও দীর্ঘমেয়াদি শান্তির মাপকাঠিতে বিচার করো।', 'Partha, when options blur together, step above panic and weigh both against integrity and lasting calm.', 'पार्थ, जब दोनों रास्ते धुंधले हों, तब डर से नहीं बल्कि मूल्यों और दीर्घकालिक शांति से तौलो।'],
     ['জল স্থির হলে তবেই পুকুরের তলায় পড়ে থাকা মুদ্রা দেখা যায়; তাড়াহুড়োয় নয়।', 'You see the coin at the bottom of a pond only after stopping the stirring.', 'पानी शांत होने पर ही तल में स्पष्ट दिखता है, हड़बड़ी में नहीं।'],

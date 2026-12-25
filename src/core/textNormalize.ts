@@ -33,18 +33,18 @@ export function normalizeQueryText(raw: string): string {
     .trim();
 }
 
+export function normalizeBnNukta(raw: string): string {
+  return (raw || '').normalize('NFC');
+}
+
 /**
  * Search-only phonetic & common spelling variant normalization (NEVER alters canonical display text).
  * Normalizes real-world BN / Banglish / HI / EN variants before matching factual/knowledge triggers.
  */
 export function normalizePhoneticVariants(raw: string): string {
-  let s = normalizeQueryText(raw);
+  let s = normalizeQueryText(normalizeBnNukta(raw));
   if (!s) return '';
   s = s
-    // Unify decomposed Bengali nukta forms (Unicode NFC exclusions)
-    .replace(/\u09AF\u09BC/g, '\u09DF')
-    .replace(/\u09A1\u09BC/g, '\u09DC')
-    .replace(/\u09A2\u09BC/g, '\u09DD')
     // Shri variants
     .replace(/(^|\s)(?:শ্রি|স্রি|শ্রী)\s*/g, '$1শ্রী')
     .replace(/(^|\s)श्री\s*/g, '$1শ্রী')
@@ -57,9 +57,23 @@ export function normalizePhoneticVariants(raw: string): string {
     // Avatar variants
     .replace(/(?:আবতার|অবতাৰ|অবতার|अवतार)/g, 'অবতার')
     .replace(/\b(?:avatar|avtaar|avtar|incarnation)\b/g, 'অবতার')
+    // Mahabharat vs Gita compound phrases (must run BEFORE single-word gita replacement)
+    .replace(/\bmahabharat(?:a)?\s+(?:ar|aur|and|o|vs)\s+(?:gita|gitar|geeta|geetar|গীতা)\b/g, 'মহাভারত ও গীতা')
     // Gita variants
     .replace(/(?:গিতা|গীতা|गीता)/g, 'গীতা')
-    .replace(/\b(?:gita|geeta)\b/g, 'গীতা')
+    .replace(/\b(?:gita|gitar|geeta|geetar)\b/g, 'গীতা')
+    // Banglish / Hinglish factual vocabulary
+    .replace(/\b(?:baba\s+ma|ma\s+baba|mata\s+pita|pita\s+mata)\b/g, 'পিতা মাতা')
+    .replace(/\b(?:oddhay|odhyay|adhyaya|adhyay)\b/g, 'অধ্যায়')
+    .replace(/\b(?:shlok|slok|shloka|sloka)\b/g, 'শ্লোক')
+    .replace(/\b(?:koyta|koyti|koyta|kitne|kitni)\b/g, 'কয়টি')
+    .replace(/\b(?:jonmo|janm|janma)\b/g, 'জন্ম')
+    .replace(/\b(?:kothay|kaha|kahan)\b/g, 'কোথায়')
+    .replace(/\b(?:mahabharat|mahabharata)\b/g, 'মহাভারত')
+    .replace(/\b(?:parthokko|parthokya)\b/g, 'পার্থক্য')
+    .replace(/\b(?:konsa|kon\s+sa|kaun\s+se|kaun\s+sa)\b/g, 'কোন')
+    .replace(/\b(?:yug|yuga)\b/g, 'যুগ')
+    .replace(/\b(?:kisne\s+sunai|kisne\s+kaha|kisne\s+bola)\b/g, 'কে বলেছিলেন')
     // "how many / which ordinal" (কত তম / কতো তম / koto tomo -> কততম)
     .replace(/(?:কতো|কত)\s+তম/g, 'কততম')
     .replace(/\b(?:koto\s+tomo|kototomo|koto\s+no|koto\s+number)\b/g, 'কততম')
@@ -70,27 +84,28 @@ export function normalizePhoneticVariants(raw: string): string {
 }
 
 /**
- * Detects factual/encyclopedic questions (who/when/where/which/how many/ordinal/price)
+ * Detects factual/encyclopedic questions (who/when/where/which/how many/ordinal/price/height/age/capital)
  * while excluding emotional/action dilemmas ("কী করব", "ki korbo", "how do I handle").
  */
 export function isFactualQuestion(raw: string): boolean {
-  const s = normalizeQueryText(raw);
-  const low = (raw || '').normalize('NFC').toLowerCase();
+  const cleanRaw = normalizeBnNukta(raw);
+  const s = normalizeQueryText(cleanRaw);
+  const low = cleanRaw.toLowerCase();
   if (!s) return false;
   // Do NOT classify personal distress/action-seeking dilemmas as factual trivia
-  if (/(কী করব|কি করব|কীভাবে সামলাব|কীভাবে শান্ত|how do i|what should i do|ki korbo|kya karu|kya karun|mon kharap|breakup|stress|anxiety|fear|grief|anger|hurt|fail|lonely|ভয়|ভয়|কষ্ট|দুঃখ|রাগ|ব্যর্থ|চিন্তা|অবসন্ন|একা|शांति कैसे|डर|दुख|क्रोध|असफल|आलस्य|অলসতা|পুনর্জন্ম|पुनर्जन्म)/.test(low)) {
+  if (/(কী করব|কি করব|কীভাবে সামলাব|কীভাবে শান্ত|how do i|what should i do|ki korbo|kya karu|kya karun|mon kharap|breakup|stress|anxiety|fear|grief|anger|hurt|fail|lonely|ভয়|কষ্ট|দুঃখ|রাগ|ব্যর্থ|চিন্তা|অবসন্ন|একা|शांति कैसे|डर|दुख|क्रोध|असफल|आलस्य|অলসতা|পুনর্জন্ম|पुनर्जन्म)/.test(low)) {
     return false;
   }
-  if (/(কততম|কত তম|কয়টি|কয়টি|কতগুলো|দাম কত|কোথায়|কোথায়|কখন|জন্মস্থান|জন্মগ্রহণ|কবে জন্মে|কোথায় জন্মে|কোথায় জন্মে|মৃত্যু কবে|বাবার নাম|মায়ের নাম|মায়ের নাম|পিতা-মাতা|পিতা ও মাতা|পিতা কে|মাতা কে|বাবা কে|মা কে|বক্তা কে|রচয়িতা|রচয়িতা|লেখক|কোন যুগে|কোন স্থানে|কে ছিলেন|কার ছেলে|কার পুত্র)/.test(low)) {
+  if (/(কততম|কত তম|কয়টি|কতগুলো|কতজন|কত জন|দাম কত|বয়স|উচ্চতা|কোথায়|কখন|জন্মস্থান|জন্মগ্রহণ|কবে জন্মে|কোথায় জন্মে|মৃত্যু কবে|বাবার নাম|মায়ের নাম|পিতা-মাতা|পিতা ও মাতা|পিতা কে|মাতা কে|বাবা কে|মা কে|বক্তা কে|রচয়িতা|লেখক|কোন যুগে|কোন স্থানে|কে ছিলেন|কে ছিল|কার ছেলে|কার পুত্র)/.test(low)) {
     return true;
   }
-  if (/(?:^|\s)(?:কত|কতো|কটি|কয়টা|কয়টা)(?:\s|$)/.test(s)) {
+  if (/(?:^|\s)(?:কত|কতো|কটি|কয়টা)(?:\s|$)/.test(s)) {
     return true;
   }
-  if (/(कौन से|कितने|कहाँ|कब|जन्मस्थान|जन्म कब|जन्म कहाँ|जन्म हुआ|कब जन्मे|कहाँ जन्मे|माता-पिता|माता पिता|पिता कौन|माता कौन|पिता का नाम|माता का नाम|कौन थे|किसने|कौन सा|कीमत|दाम)/.test(low)) {
+  if (/(कौन से|कितने|कितनी|उम्र|ऊंचाई|कहाँ|कब|जन्मस्थान|जन्म कब|जन्म कहाँ|जन्म हुआ|कब जन्मे|कहाँ जन्मे|माता-पिता|माता पिता|पिता कौन|माता कौन|पिता का नाम|माता का नाम|कौन थे|कौन था|कौन थी|किसने|कौन सा|कीमत|दाम|राजधानी)/.test(low)) {
     return true;
   }
-  if (/\b(which avatar|what avatar|how many|who spoke|who wrote|who narrated|where was|when was|whose son|who are|birthplace|parents of|which yuga|which era|price of|cost of|koto tomo|kototomo|koyti|kothay|kokhon|kar chele|baba ma ke|kaun se|kitne)\b/.test(s)) {
+  if (/\b(which avatar|what avatar|how many|how tall|how old|height of|age of|weight of|capital of|prime minister|president of|who invented|population of|who spoke|who wrote|who narrated|where was|when was|whose son|who are|birthplace|parents of|which yuga|which era|price of|cost of|koto tomo|kototomo|koyti|koyta|kothay|kokhon|kar chele|baba ma|mata pita|kaun se|kaun tha|kaun thi|kitne|kitni|jonmo|janm|kisne|sunai|height)\b/.test(s)) {
     return true;
   }
   return false;
@@ -261,7 +276,7 @@ export function detectNegations(raw: string): {
   noMotivation: boolean;
 } {
   const s = normalizeQueryText(raw);
-  const rawLower = (raw || '').toLowerCase();
+  const rawLower = normalizeBnNukta(raw).toLowerCase();
   const hasNegation =
     /\b(cant|can't|cannot|not able|unable|don't|dont|won't|wont|never|not|no|nahi|nhi|parchi na|parina|hocche na|hobe na|asche na|aseni|bose na|bosche na|chai na|nei|mat)\b/.test(s) ||
     /(পারছি না|পারি না|হচ্ছে না|হয় না|আসছে না|মন মানছে না|নেই|নয়|না|চাই না|नहीं|नहीं हो रहा|नहीं आती|पा रहा|पा रही)/.test(rawLower);
@@ -272,7 +287,7 @@ export function detectNegations(raw: string): {
       hasNegation &&
       (/(শান্ত|স্থির|মন)/.test(rawLower) || /\b(calm|peace|steady|shanto|sthir|shant)\b/.test(s)),
     noFear:
-      /(ভয় পাচ্ছি না|ভয় নেই|ভয় নেই|ডর নেই|भय नहीं|डर नहीं|आतंक नहीं|no fear|not afraid|not scared|bhoy pabo na|bhoy nei|dar nahi)/.test(rawLower),
+      /(ভয় পাচ্ছি না|ভয় নেই|ডর নেই|भय नहीं|डर नहीं|आतंक नहीं|no fear|not afraid|not scared|bhoy pabo na|bhoy nei|dar nahi)/.test(rawLower),
     cannotFocus:
       hasNegation &&
       (/(মনোযোগ|একাগ্র|ধ্যান|পড়াশোনায়|মন বসে)/.test(rawLower) || /\b(focus|concentrate|meditate|study|dhyan|mon bose)\b/.test(s)),

@@ -119,7 +119,7 @@ const RAW_DOUBTS: readonly RawDoubt[] = [
 
   ['ambition_wealth_wrong',
     ['টাকা বা উচ্চাকাঙ্ক্ষা পাপ', 'ambition wrong', 'earning money sin', 'धन और महत्वाकांक्षा पाप', 'সম্পদ কি পাপ'],
-    ['BG-18.78', 'BG-10.34', 'BG-16.21'],
+    ['BG-10.34', 'BG-18.78', 'BG-16.21'],
     ['টাকা, সাফল্য বা উচ্চাকাঙ্ক্ষা রাখা কি গীতায় পাপ?', 'Is ambition or earning wealth wrong in the Gita?', 'क्या धन कमाना या महत्वाकांक्षी होना गीता में गलत है?'],
     ['পার্থ, খুব গুরুত্বপূর্ণ সংশয়! অনেকেই আধ্যাত্মিকতা মানেই দরিদ্রতা বা স্বপ্নহীনতা ভেবে নেন।', 'Partha, thank you for questioning that myth—spirituality often gets falsely painted as hating success.', 'पार्थ, बहुत सुंदर प्रश्न है—अक्सर आध्यात्मिकता को गलती से गरीबी या बिना सपनों के जोड़ दिया जाता है।'],
     ['গীতার শেষ শ্লোকে (১৮.৭৮) “শ্রী”, “বিজয়” ও “ভূতি” (কল্যাণ ও সমৃদ্ধি)-কে শুভ ফল হিসেবেই উদযাপন করা হয়েছে।', 'In fact, the Gita’s closing verse (BG-18.78) explicitly honors prosperity (Bhuti), grace (Sri), and victory (Vijaya) paired with ethics.', 'गीता का अंतिम श्लोक (18.78) स्वयं श्री, विजय और समृद्धि (भूति) को नीति के साथ शुभ मानता है।'],
@@ -132,7 +132,7 @@ const RAW_DOUBTS: readonly RawDoubt[] = [
 
   ['restless_mind_meditation',
     ['মন থামে না ধ্যান', 'mind wont stop', 'can not meditate', 'मन नहीं रुकता ध्यान', 'মন চঞ্চল ধ্যান'],
-    ['BG-6.34', 'BG-6.35', 'BG-6.26'],
+    ['BG-6.35', 'BG-6.34', 'BG-6.26'],
     ['মন এত চঞ্চল — কোনোভাবেই থামে না, ধ্যান কীভাবে করব?', 'My mind never stops racing—how can anyone meditate?', 'मन इतना चंचल है कि रुकता ही नहीं—ध्यान कैसे संभव है?'],
     ['প্রিয় বন্ধু, স্বয়ং অর্জুনও ঠিক একই অভিযোগ করেছিলেন—“মন বাতাসের মতো অদম্য!” তুমি একা নও।', 'Dear friend, Arjuna made the exact same complaint—comparing the mind to wrestling the wind!', 'प्रिय मित्र, स्वयं अर्जुन ने भी यही शिकायत की थी कि मन वायु जैसा अदम्य है!'],
     ['শ্রীকৃষ্ণ বলেননি যে মন এক দিনে থেমে যাবে। তিনি স্বীকার করেছেন যে এটি কঠিন, কিন্তু দুটি অভ্যাসে সম্ভব।', 'Krishna never expects an instant blank mind; he agrees it is tough, yet totally trainable.', 'श्रीकृष्ण एक दिन में मन रुकने का दावा नहीं करते—वे कहते हैं यह कठिन है, पर अभ्यास से साध्य है।'],
@@ -197,7 +197,7 @@ const RAW_DOUBTS: readonly RawDoubt[] = [
 
   ['formless_vs_personal_god',
     ['নিরাকার নাকি সাকার', 'অদ্বৈত না ভক্তি', 'advaita vs bhakti', 'formless or personal', 'सगुण या निर्गुण', 'अद्वैत या भक्ति'],
-    ['BG-12.1', 'BG-12.2', 'BG-12.5'],
+    ['BG-12.2', 'BG-12.1', 'BG-12.5'],
     ['ঈশ্বর নিরাকার নাকি সাকার — অদ্বৈত না ভক্তি, কোনটা সত্য?', 'Is truth formless (Advaita) or personal (Bhakti)?', 'ईश्वर निराकार हैं या सगुण—अद्वैत श्रेष्ठ है या भक्ति?'],
     ['পার্থ, ঠিক এই প্রশ্নটিই অর্জুন অধ্যায় ১২-এর একদম প্রথম শ্লোকে শ্রীকৃষ্ণকে জিজ্ঞাসা করেছিলেন!', 'Partha, Arjuna opened Chapter 12 with that exact question!', 'पार्थ, अर्जुन ने अध्याय 12 की शुरुआत ठीक इसी प्रश्न से की थी!'],
     ['গীতা কোনো গোষ্ঠীগত ঝগড়ায় যায় না—শ্রীকৃষ্ণ বলেন, দুটি পথই একই সত্য ও শান্তিতে পৌঁছায়।', 'The Gita refuses sectarian division—both paths honor the very same truth and reach the same peace.', 'गीता किसी पंथगत विवाद में नहीं पड़ती—दोनों मार्ग एक ही सत्य और शांति तक ले जाते हैं।'],

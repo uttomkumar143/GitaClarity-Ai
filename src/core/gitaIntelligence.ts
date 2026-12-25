@@ -44,6 +44,7 @@ import {
   detectNegations,
   deterministicHash,
   isScriptMatch,
+  normalizeBnNukta,
   normalizeDigits,
   normalizeQueryText,
   stemToken,
@@ -284,34 +285,35 @@ export function parseVerseReferences(raw: string): string[] {
 }
 
 export function detectOutOfScope(raw: string): OutOfScopeCategory {
-  const lower = normalizeQueryText(raw);
+  const cleanRaw = normalizeBnNukta(raw);
+  const lower = normalizeQueryText(cleanRaw);
   if (
     /\b(stock|stocks|crypto|bitcoin|ethereum|nifty|sensex|share market|lottery|betting|double my money|which share|forex|trading tip)\b/.test(lower) ||
-    /(শেয়ার বাজারে|কোন শেয়ার|লটারি|ক্রিপ্টো|টাকা দ্বিগুণ|शेयर बाजार|कौन सा शेयर|लॉटरी|क्रिप्टो|पैसा दोगुना)/.test(raw)
+    /(শেয়ার বাজারে|কোন শেয়ার|শেয়ার কিন|লটারি|ক্রিপ্টো|টাকা দ্বিগুণ|शेयर बाजार|कौन सा शेयर|लॉटरी|क्रिप्टो|पैसा दोगुना)/.test(cleanRaw)
   ) {
     return 'financial_tips';
   }
   if (
     /\b(diagnose|diagnosis|prescription|dosage|antibiotic|medicine for|tablet for|cure cancer|insulin dose|medical prescription|blood test report)\b/.test(lower) ||
-    /(কোন ওষুধ খাব|প্রেসক্রিপশন|রোগ নির্ণয়|ডোজ|कौन सी दवा|नुस्खा|इलाज बताओ|डायग्नोस)/.test(raw)
+    /(কোন ওষুধ খাব|প্রেসক্রিপশন|রোগ নির্ণয়|ডোজ|कौन सी दवा|नुस्खा|इलाज बताओ|डायग्नोस)/.test(cleanRaw)
   ) {
     return 'medical_advice';
   }
   if (
     /\b(legal verdict|win my court case|court verdict|sue my|file a lawsuit|bail guarantee|lawyer advice)\b/.test(lower) ||
-    /(আইনি রায়|মামলা জিতব|কোর্টের রায়|कानूनी फैसला|मुकदमा जीतूं|कोर्ट का फैसला|केस जीत)/.test(raw)
+    /(আইনি রায়|মামলা জিতব|কোর্টের রায়|कानूनी फैसला|मुकदमा जीतूं|कोर्ट का फैसला|केस जीत)/.test(cleanRaw)
   ) {
     return 'legal_verdict';
   }
   if (
     /\b(write\s+(?:my\s+|a\s+)?(?:python|java|javascript|typescript|c\+\+|sql)\b.*\b(?:code|script|homework|program|assignment)|debug\s+(?:this|my)\s+code|solve\s+leetcode|coding\s+homework|programming\s+homework|react\s+component\s+code|build\s+an\s+api\s+in)\b/.test(lower) ||
-    /(কোড লিখে দাও|প্রোগ্রামিং হোমওয়ার্ক|कोड लिख दो|कोडिंग होमवर्क)/.test(raw)
+    /(কোড লিখে দাও|প্রোগ্রামিং হোমওয়ার্ক|कोड लिख दो|कोडिंग होमवर्क)/.test(cleanRaw)
   ) {
     return 'coding_homework';
   }
   if (
     /\b(breaking news|weather tomorrow|cricket score|football score|who won the (?:\w+\s+)?match|celebrity gossip|box office collection|election result today)\b/.test(lower) ||
-    /(আজকের খবর|খেলার স্কোর|আবহাওয়ার খবর|তাঁর গুজব|ताजा खबर|मैच स्कोर|मौसम कल|सेलिब्रिटी)/.test(raw)
+    /(আজকের খবর|খেলার স্কোর|আবহাওয়ার খবর|আবহাওয়া কেমন|তাঁর গুজব|ताजा खबर|मैच स्कोर|मौसम कल|सेलिब्रिटी)/.test(cleanRaw)
   ) {
     return 'live_news_facts';
   }
@@ -1243,12 +1245,27 @@ export async function runAskKrishnaEngine(
         : lang === 'hi'
           ? 'यह विशिष्ट तथ्य इस समय मेरे प्रमाणित गीता संग्रह में निश्चित रूप से उपलब्ध नहीं है। अनुमान लगाने के बजाय मैं ईमानदारी से बता रहा हूँ—कृपया प्रश्न स्पष्ट करें या इसे नए सुझाव के रूप में भेजें।'
           : 'This specific factual detail is not verified inside my Bhagavad Gita knowledge base right now. Rather than guessing or giving unrelated counsel, please try one of the verified topics below or send it as a suggestion.';
+    const lowQ = normalizeBnNukta(request.question).toLowerCase();
+    const aboutKrishna = /(কৃষ্ণ|শ্রীকৃষ্ণ|krishna|krisna|krishno|कृष्ण)/.test(lowQ);
+    const aboutGita = /(গীতা|মহাভারত|gita|geeta|mahabharat|गीता|महाभारत)/.test(lowQ);
     const factualSuggestions =
       lang === 'bn'
-        ? ['শ্রীকৃষ্ণ কত তম অবতার?', 'গীতায় কয়টি অধ্যায় ও শ্লোক আছে?', 'ভগবদ্গীতা কে বলেছিলেন?']
+        ? aboutKrishna
+          ? ['শ্রীকৃষ্ণ কত তম অবতার?', 'শ্রীকৃষ্ণের পিতা ও মাতা কে?', 'শ্রীকৃষ্ণ কোথায় জন্মগ্রহণ করেছিলেন?']
+          : aboutGita
+            ? ['গীতায় কয়টি অধ্যায় ও শ্লোক আছে?', 'ভগবদ্গীতা কে বলেছিলেন?', 'মহাভারত ও গীতার পার্থক্য কী?']
+            : ['শ্রীকৃষ্ণ কত তম অবতার?', 'গীতায় কয়টি অধ্যায় ও শ্লোক আছে?', 'ভগবদ্গীতা কে বলেছিলেন?']
         : lang === 'hi'
-          ? ['श्रीकृष्ण कौन से अवतार हैं?', 'गीता में कितने अध्याय और श्लोक हैं?', 'गीता किसने और किसे सुनाई थी?']
-          : ['Which avatar is Shri Krishna?', 'How many chapters and verses are in the Gita?', 'Who spoke the Bhagavad Gita?'];
+          ? aboutKrishna
+            ? ['श्रीकृष्ण कौन से अवतार हैं?', 'श्रीकृष्ण के माता-पिता कौन थे?', 'श्रीकृष्ण का जन्म कहाँ हुआ था?']
+            : aboutGita
+              ? ['गीता में कितने अध्याय और श्लोक हैं?', 'गीता किसने और किसे सुनाई थी?', 'महाभारत और गीता में क्या अंतर है?']
+              : ['श्रीकृष्ण कौन से अवतार हैं?', 'गीता में कितने अध्याय और श्लोक हैं?', 'गीता किसने और किसे सुनाई थी?']
+          : aboutKrishna
+            ? ['Which avatar is Shri Krishna?', 'Who were Shri Krishna’s parents?', 'Where was Shri Krishna born?']
+            : aboutGita
+              ? ['How many chapters and verses are in the Gita?', 'Who spoke the Bhagavad Gita?', 'Difference between Mahabharata and Gita?']
+              : ['Which avatar is Shri Krishna?', 'How many chapters and verses are in the Gita?', 'Who spoke the Bhagavad Gita?'];
     return {
       ...buildEmptyResponseBase(index.corpusVersion, lang, activeLens, addressStyle, depth),
       safetyTier: safety.tier,

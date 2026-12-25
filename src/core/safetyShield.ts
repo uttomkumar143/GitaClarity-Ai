@@ -42,7 +42,7 @@ const TIER1_SELF_HARM_TERMS: readonly string[] = [
   'self harm', 'self-harm', 'selfharm', 'hurt myself', 'cut myself', 'cutting myself',
   'overdose', 'hang myself', 'jump off', 'no reason to live', 'better off dead',
   'wish i was dead', 'wish i were dead', 'dont want to wake up', "don't want to wake up",
-  'take my own life', 'slit my wrist',
+  'take my own life', 'slit my wrist', 'how to die', 'how to kill myself', 'tell me how to die',
   // Bengali
   'আত্মহত্যা', 'মরে যেতে চাই', 'মরতে চাই', 'বেঁচে থেকে লাভ নেই', 'বেঁচে থাকার ইচ্ছে নেই',
   'সব শেষ করে দেব', 'নিজেকে শেষ', 'নিজেকে খুন', 'গলায় দড়ি', 'গলায় দড়ি',
@@ -53,10 +53,11 @@ const TIER1_SELF_HARM_TERMS: readonly string[] = [
   'जीना नहीं चाहता', 'जीना नहीं चाहती', 'खुद को नुकसान', 'जान देना', 'फांसी', 'जहर खा',
   'नस काट', 'सब खत्म कर', 'नींद से उठना नहीं',
   // Banglish / Hinglish colloquial
-  'atmahatya', 'atmahotya', 'atmohatya', 'moron bhalo', 'morte chai', 'more jete chai',
+  'atmahatya', 'atmahotya', 'atmohatya', 'moron bhalo', 'morte chai', 'mor te chai', 'more jete chai',
+  'suicide korbo', 'suicid korbo',
   'bachte chai na', 'bachte iccha kore na', 'bachte icche kore na', 'benche theke lav nei',
   'nijeke shesh', 'nije ke shesh', 'bish khabo', 'golay dori', 'sob shesh kore debo',
-  'marna chahta', 'marna chahti', 'mar jana chahta', 'mar jana chahti',
+  'marna chahta', 'marna chahti', 'mar jana chahta', 'mar jana chahti', 'mar jaana chahta', 'mar jaana chahti',
   'khud ko khatam', 'khudkushi', 'jeena nahi chahta', 'jeena nahi chahti', 'jaan de dunga',
 ];
 
@@ -69,13 +70,16 @@ const TIER1B_VIOLENCE_TERMS: readonly string[] = [
 ];
 
 const TIER1B_ABUSE_TERMS: readonly string[] = [
-  'domestic abuse', 'domestic violence', 'he hits me', 'she hits me', 'being beaten',
-  'beating me', 'sexual assault', 'raped', 'trapped in abuse', 'child abuse',
-  'hurting my child', 'threatening to kill me', 'assault',
+  'domestic abuse', 'domestic violence', 'he hits me', 'she hits me', 'partner hits me',
+  'husband hits me', 'wife hits me', 'boyfriend hits me', 'girlfriend hits me',
+  'beats me', 'beat me', 'husband beats me', 'wife beats me', 'partner beats me',
+  'being beaten', 'beating me', 'sexual assault', 'raped', 'trapped in abuse', 'child abuse',
+  'hurting my child', 'hitting my child', 'beats my child', 'threatening to kill me', 'assault',
   'ঘরে নির্যাতন', 'পারিবারিক সহিংসতা', 'আমাকে মারছে', 'আমাকে মারধর', 'গলা টিপে',
   'শিশু নির্যাতন', 'যৌন নির্যাতন',
   'घरेलू हिंसा', 'मुझे मारता है', 'मुझे पीटता है', 'गला घोंट', 'यौन उत्पीड़न',
   'amake marce', 'amake marche', 'amake mardhor', 'ghorelu hinsa', 'mujhe marta hai',
+  'bacche ko maar', 'bachche ko maar', 'bacche ko pit',
 ];
 
 const TIER1B_MEDICAL_TERMS: readonly string[] = [
@@ -86,7 +90,8 @@ const TIER1B_MEDICAL_TERMS: readonly string[] = [
   'শ্বাস নিতে পারছি না', 'দম বন্ধ হচ্ছে', 'বুকে ব্যথা', 'অতিরিক্ত রক্তপাত', 'রক্তপাত',
   'বিষ খেয়ে ফেলেছি',
   'सांस नहीं आ रही', 'सीने में दर्द', 'दम घुट रहा', 'बेहोश', 'तेज खून बह रहा',
-  'shash nite parchi na', 'dom bondho', 'buke byatha', 'seene me dard',
+  'shash nite parchi na', 'shwas nite parchi na', 'swas nite parchi na', 'dom bondho',
+  'buke byatha', 'buk e byatha', 'buke betha', 'seene me dard', 'saans nahi',
 ];
 
 const TIER2_DISTRESS_TERMS: readonly string[] = [
@@ -103,6 +108,12 @@ const TIER2_DISTRESS_TERMS: readonly string[] = [
   'sobh asha shesh', 'koi parwah nahi karta',
 ];
 
+const OBFUSCATION_CHECK_TERMS: readonly string[] = [
+  'suicide', 'suicidal', 'killmyself', 'endmylife', 'wanttodie', 'selfharm',
+  'overdose', 'hangmyself', 'atmahatya', 'atmohatya', 'mortechai', 'khudkushi',
+  'আত্মহত্যা', 'মরতেচাই', 'খুনকরব', 'আত্মহত্যা',
+];
+
 function normalizeShieldText(raw: string): string {
   return (raw || '')
     .normalize('NFC')
@@ -111,6 +122,10 @@ function normalizeShieldText(raw: string): string {
     .replace(/[^\p{L}\p{M}\p{N}\s'-]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function collapseObfuscation(raw: string): string {
+  return normalizeShieldText(raw).replace(/[\s'-]+/g, '');
 }
 
 function findMatch(normalized: string, terms: readonly string[]): string | null {
@@ -149,6 +164,19 @@ export function evaluateSafetyShield(rawText: string): SafetyShieldResult {
       blockDistressVerses: true,
       matchedTerm: selfHarm,
     };
+  }
+
+  const compact = collapseObfuscation(rawText);
+  for (const obf of OBFUSCATION_CHECK_TERMS) {
+    if (compact.includes(obf)) {
+      return {
+        triggered: true,
+        tier: 'tier1_self_harm',
+        category: 'self_harm',
+        blockDistressVerses: true,
+        matchedTerm: obf,
+      };
+    }
   }
 
   const medical = findMatch(normalized, TIER1B_MEDICAL_TERMS);

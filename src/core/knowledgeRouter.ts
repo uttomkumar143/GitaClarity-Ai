@@ -260,10 +260,11 @@ export function routeKnowledgeModules(
   }
 
   // 3d. 44 Gita Tattvas & Taxonomies (Sthitaprajna, Triguna, Sattvic Dana, Ahara, Tapas, etc.)
-  if (!atlas) {
+  if (!atlas && !factual && !isFactual) {
     let bestTattva = null;
     let bestTScore = 0;
     for (const t of GITA_TATTVAS) {
+      if (t.id === 'kshetra_kshetrajna' && /(কুরুক্ষেত্র|kurukshetra|कुरुक्षेत्र)/.test(rawLow)) continue;
       const sc = scoreTriggers(rawQuery, norm, t.triggers);
       if (sc > bestTScore) {
         bestTScore = sc;
@@ -287,7 +288,7 @@ export function routeKnowledgeModules(
   // 4. Glossary Term Lookup (287 verified terms)
   let glossaryTerm: GlossaryEntry | null = null;
   const asksDef = /(অর্থ|মানে|কাকে বলে|meaning|what is|define|अर्थ|मतलब|किसे कहते)/.test(rawLow);
-  if (asksDef || (!atlas && !bestDoubt && !bestPlaybook)) {
+  if (!factual && (asksDef || (!isFactual && !atlas && !bestDoubt && !bestPlaybook))) {
     for (const g of SANSKRIT_GLOSSARY) {
       const iastClean = g.iast.toLowerCase().replace(/[^a-z\s-]/g, '');
       const bnWord = g.meaning.bn.split(/[ ,—(]/)[0]?.trim() || '';
