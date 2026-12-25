@@ -1,16 +1,32 @@
-# GitaClarity AI — Deployment Readiness (v7.0)
+# GitaClarity AI — Deployment Readiness Report (v9.0)
 
-| Component | Current Live Version | Status | Action Needed |
-| --- | --- | --- | --- |
-| Frontend (`gitaclarity-ai`) | `f513131b-44d0-400a-8466-5f278290742a` (`ceef01a`) | Auto-deploys from GitHub `main` | Push Phase 6 commit; Cloudflare Workers Builds updates automatically (~30–60s) |
-| Backend API (`gitaclarity-api`) | `19b82105-86fd-46b4-a7de-478e47f4af94` (pre-`ceef01a`) | **Needs Redeploy** | Export `CLOUDFLARE_API_TOKEN` and run `cd worker && npx wrangler deploy` |
-| D1 (`gitaclarity-prod`) | `2026.12.v9` (`700` verses, `2,100` `verses_fts`) | **Ready — Do NOT reseed** | Zero migrations needed (`0001`–`0004` already live) |
-| R2 (`gitaclarity-assets`) | `120` MP3 tracks (`audio/{bn,en,hi,sa}/`) | **Frozen — Read-Only** | Zero uploads or changes required |
+## 1. Local Release Gates (ALL PASS)
+- `npm run build:semantic` → **PASS** (`700` verses, `64` dims, `1,400` vocab, `99.7 KB` gzip)
+- `npx tsc --noEmit` → **PASS** (`0` errors)
+- `cd worker && npx tsc --noEmit` → **PASS** (`0` errors)
+- `npm test` → **PASS** (`47 / 47` passed)
+- `npx tsx --test tests/benchmarks/gitaclarity.benchmark.ts` → **PASS** (`6 / 6` passed, `136+` benchmark cases, v8.0 red-team, Layer 1–4 regressions, v9.0 108-names & 0-leak checks)
+- `VITE_API_BASE_URL="https://gitaclarity-api.uttombarmon45.workers.dev" npm run build` → **PASS** (`2.56s`, entry chunk `160.92 kB` gzip)
+- `npm audit --omit=dev` (root & `worker/`) → **PASS** (`0` vulnerabilities)
+- Secret scan of `dist/` → **PASS** (`DIST_CLEAN_NO_SECRETS`)
 
-## Post-Deploy Verification Checklist (Run Once `gitaclarity-api` Is Redeployed)
-1. `GET https://gitaclarity-api.uttombarmon45.workers.dev/api/v1/health` → `200`, `publishedVerses: 700`
-2. `POST /api/v1/ask` with `"শ্রি কৃষ্ণ কত তম আবতার"` (`lang: "bn"`) → `questionType: "factual"`, `factualProvenance: "puranic_tradition"`, `atlasCard.id: "krishna_avatar"`, verses include `BG-4.7`, `BG-4.8`
-3. `POST /api/v1/ask` with `"Which avatar is Lord Krishna?"` (`lang: "en"`) → `krishna_avatar`, `puranic_tradition`
-4. `POST /api/v1/ask` with `"গীতায় কয়টি অধ্যায় ও শ্লোক আছে?"` (`lang: "bn"`) → `gita_chapter_verse_count`, `gita_canonical`
-5. `POST /api/v1/ask` with `"শ্রীকৃষ্ণের প্রিয় খাবারের দাম কত?"` (`lang: "bn"`) → `lowConfidence: true`, `verses: []`
-6. Confirm live `gitaclarity-ai` HTML serves the latest hashed bundle after push.
+## 2. Production Configuration Check (`worker/wrangler.toml`)
+- Worker name: `gitaclarity-api`
+- Compatibility date: `2026-12-17`
+- Observability & traces: enabled
+- D1 binding: `DB` → `gitaclarity-prod` (`a4c0caef-2099-47a8-a817-bbb31da34850`) — **READ-ONLY freeze honored**
+- R2 binding: `AUDIO_BUCKET` → `gitaclarity-assets` (`120` tracks) — **READ-ONLY freeze honored**
+- CORS `ALLOWED_ORIGINS`: strict allowlist (no wildcard `*`)
+- External AI bindings: **None**
+
+## 3. Current Deployment Blocker
+- **`gitaclarity-ai` (Frontend):** Auto-deploys from GitHub `main` via Cloudflare Workers Builds.
+- **`gitaclarity-api` (Backend):** **`BLOCKED`** — `CLOUDFLARE_API_TOKEN` is not present in this shell session. Existing live version remains `2172b407-1dcf-4448-9753-f984f268c8b7` (`cedd077`).
+
+## 4. Exact Deploy Steps Once `CLOUDFLARE_API_TOKEN` Is Provided
+```bash
+cd worker
+export CLOUDFLARE_API_TOKEN="<your-token>"
+npx wrangler deploy
+```
+Do **NOT** run any D1 seed/migration or R2 upload commands — production corpus (`700` verses, `2,100` FTS rows) and `120` R2 audio tracks are already live and frozen.

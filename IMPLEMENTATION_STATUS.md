@@ -1,0 +1,25 @@
+# GitaClarity AI — PRD v9.0 Implementation Status Matrix
+
+Status legend: `VERIFIED_COMPLETE`, `PARTIALLY_COMPLETE`, `NOT_IMPLEMENTED`, `BROKEN`, `BLOCKED`, `NOT_VERIFIABLE`.
+
+| Requirement | Status | File Path(s) | Evidence | Missing / Next Action | Risk |
+| --- | --- | --- | --- | --- | --- |
+| Canonical 700-verse corpus (`standard-700`, `2026.12.v9`) | `VERIFIED_COMPLETE` | `src/data/verses.ts`, `src/data/chapters/ch-01..18.ts` | Checksums verified in `npm test` (47/47) & benchmark (6/6); live `/api/v1/corpus/version` returns `publishedCount: 700` | None | Low |
+| Speaker attribution (`574 / 85 / 40 / 1`) | `VERIFIED_COMPLETE` | `src/core/speakers.ts`, `src/components/VerseReader.tsx` | Verified via `computeSpeakerCounts()` in `gitaclarity.benchmark.ts` | None | Low |
+| 81 Mon-Tripti Playbooks (100% Krishna-primary, 0 leaks) | `VERIFIED_COMPLETE` | `src/core/upadeshPlaybooks.ts` | Automated check: `81` entries, `0` bad refs, `0` script leaks, `0` non-Krishna primaries | Redeploy `gitaclarity-api` | Low |
+| 37 Doubt Resolvers (100% Krishna-primary, 0 leaks) | `VERIFIED_COMPLETE` | `src/core/doubtResolver.ts` | Automated check: `37` entries, `0` bad refs, `0` script leaks, `0` non-Krishna primaries | None | Low |
+| 108 Sacred Names (48 Gita + 60 Puranic) + Atlas Tab | `VERIFIED_COMPLETE` | `src/core/krishna108Names.ts`, `src/components/GitaAtlasView.tsx` | `108` unique entries, Devanagari/BN/IAST purity verified, searchable/filterable tab | Redeploy `gitaclarity-api` for live `/ask` routing | Low |
+| Factual Q&A (`13` entries incl. `krishna_108_names`) | `VERIFIED_COMPLETE` | `src/core/factualKnowledge.ts`, `src/core/knowledgeRouter.ts` | Provenance badges (`gita_canonical` / `puranic_tradition`), benchmark suite green | Redeploy `gitaclarity-api` | Low |
+| 4-Layer Deep Knowledge Engine (pain, simplify, action, study) | `VERIFIED_COMPLETE` | `src/core/textNormalize.ts`, `src/core/concepts.ts`, `src/core/verseSuitability.ts`, `src/core/gitaIntelligence.ts` | Local probes & hostile FTS5 suppression tests pass 100% | Redeploy `gitaclarity-api` | Medium |
+| AskKrishnaChat UX (collapsible mobile bar, 10-turn, lens/depth/address) | `VERIFIED_COMPLETE` | `src/components/AskKrishnaChat.tsx` | Collapsible bar, `100dvh`, `min-h-[44px]`, `prefers-reduced-motion`, 0 tech leaks | Visual verification on physical phones post-deploy | Low |
+| Krishna-Arjuna Kurukshetra Chariot centerpiece | `VERIFIED_COMPLETE` | `src/assets/images/krishna-arjuna-chariot-*.webp`, `src/components/AskKrishnaChat.tsx` | Responsive `<picture>` welcome hero + subtle backdrop (`42.26 kB` mobile / `105.54 kB` desktop WebP) | Physical mobile crop check recommended | Low |
+| Gita & Krishna Atlas (`3/18/44/16/6/4/22/287`) | `VERIFIED_COMPLETE` | `src/core/gitaEncyclopedia.ts`, `src/core/krishnaAtlas.ts`, `src/core/sanskritGlossary.ts` | Counts verified programmatically in benchmark test | None | Low |
+| Dhyana & Swadhyaya Journal | `VERIFIED_COMPLETE` | `src/components/DhyanaJournalView.tsx`, `src/services/swadhyayaJournal.ts` | 3 modes, 3/5/10/15m timer, local `AudioContext` bell, Safety Shield before save, `gitaclarity_journal_v1` | None | Low |
+| Safety Shield (Tier 1 / 1B / 2, zero crisis persistence) | `VERIFIED_COMPLETE` | `src/core/safetyShield.ts`, `src/components/SafetyGate.tsx`, `worker/src/index.ts` | Live abuse test returns `tier1b_emergency`/`verses: 0`; `/reports` crisis redaction added; regional numbers flagged `needsVerification: true` | Official regional helpline verification still required externally | Low |
+| R2 Audio (`120` tracks, byte-range streaming) | `VERIFIED_COMPLETE` | `src/data/studioAudioManifest.ts`, `worker/src/index.ts` | Live `GET /api/v1/audio/bn/2-47.mp3` → `200 audio/mpeg` (`244605` B), `Range` → `206` | None | Low |
+| Privacy Reset & SW Cache Isolation (`v9`) | `VERIFIED_COMPLETE` | `src/utils/storage.ts`, `public/sw.js` | Wipes only app-owned keys/caches; `CACHE_NAME` bumped to `gitaclarity-core-v9` | None | Low |
+| Bundle & Image Performance Optimization | `VERIFIED_COMPLETE` | `vite.config.ts`, `src/assets/images/*.webp` | Main entry chunk `1,886.47 kB` → **`160.92 kB` gzip** (-91.5%); WebP images -88% to -91% | Lighthouse CI check not run in headless VM | Low |
+| Worker API Security Hardening | `VERIFIED_COMPLETE` | `worker/src/index.ts` | Atomic rate limiter, HSTS/CSP/Permissions-Policy, UTF-8 byte caps, `/reports` crisis redaction | Deploy updated `gitaclarity-api` | Medium |
+| Live API Deployment of Latest Commit | `BLOCKED` | `worker/` | `CLOUDFLARE_API_TOKEN` absent in shell; live API still runs `cedd077` (`2172b407-1dcf-4448-9753-f984f268c8b7`) | Supply `CLOUDFLARE_API_TOKEN` & run `npx wrangler deploy` in `worker/` | Medium |
+| Unused Template Dependencies Cleanup | `PARTIALLY_COMPLETE` | `package.json` | `@google/genai`, `express`, `dotenv` have 0 imports in `src/` & `worker/` | Optional removal in future lockfile sync | Low |
+| Automated GitHub Actions CI | `NOT_IMPLEMENTED` | `.github/workflows/` | No workflow files exist in repository | Optional CI workflow addition | Low |

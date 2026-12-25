@@ -122,6 +122,9 @@ app.use('*', async (c, next) => {
   c.header('X-Content-Type-Options', 'nosniff');
   c.header('X-Frame-Options', 'DENY');
   c.header('Referrer-Policy', 'no-referrer');
+  c.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
   if (!c.res.headers.has('Cache-Control')) {
     c.header('Cache-Control', c.req.method === 'GET' ? 'public, max-age=60' : 'no-store');
   }
@@ -268,32 +271,28 @@ async function checkAndIncrementRateLimit(
   const windowStart = Math.floor(nowSec / windowSeconds) * windowSeconds;
   const bucketKey = `${namespace}:${clientHash}:${windowStart}`;
 
-  const existing = await db
-    .prepare('SELECT request_count FROM rate_limits WHERE bucket_key = ?')
-    .bind(bucketKey)
-    .first<{ request_count: number }>();
-
-  if (existing && existing.request_count >= maxRequests) {
-    return false;
-  }
-
-  await db
+  const row = await db
     .prepare(
       `INSERT INTO rate_limits (bucket_key, window_start, request_count)
        VALUES (?, ?, 1)
-       ON CONFLICT(bucket_key) DO UPDATE SET request_count = request_count + 1`
+       ON CONFLICT(bucket_key) DO UPDATE SET request_count = request_count + 1
+       RETURNING request_count`
     )
     .bind(bucketKey, windowStart)
-    .run();
+    .first<{ request_count: number }>();
+
+  const count = row?.request_count ?? 1;
 
   // Opportunistic cleanup of expired buckets (> 2 windows old)
-  const expiryCutoff = windowStart - windowSeconds * 2;
-  await db
-    .prepare('DELETE FROM rate_limits WHERE window_start < ?')
-    .bind(expiryCutoff)
-    .run();
+  if (count === 1 || count % 10 === 0) {
+    const expiryCutoff = windowStart - windowSeconds * 2;
+    await db
+      .prepare('DELETE FROM rate_limits WHERE window_start < ?')
+      .bind(expiryCutoff)
+      .run();
+  }
 
-  return true;
+  return count <= maxRequests;
 }
 
 // 0. Root API Summary
@@ -558,11 +557,25 @@ app.post('/api/v1/reports', async (c) => {
     return c.json({ error: 'Invalid Bhagavad Gita verse reference.' }, 400);
   }
 
-  const reason = sanitizeReportReason(body.reason, 400);
-  if (reason.length < 5) {
+  const rawReason = sanitizeReportReason(body.reason, 400);
+  if (rawReason.length < 5) {
     return c.json({ error: 'Please share a brief note (at least 5 characters).' }, 400);
   }
 
+  // Zero crisis persistence: never write self-harm/abuse/emergency text into D1 content_reports
+  if (containsAnyCrisisSignal(rawReason)) {
+    c.header('Cache-Control', 'no-store');
+    return c.json(
+      {
+        ok: true,
+        redacted: true,
+        verseId: canonicalId,
+      },
+      200
+    );
+  }
+
+  const reason = rawReason;
   const language = parseLanguageQuery(typeof body.language === 'string' ? body.language : 'en') ?? 'en';
   const reportId = `rep-${crypto.randomUUID()}`;
   const createdAt = new Date().toISOString();
@@ -656,7 +669,7 @@ app.post('/api/v1/ask', async (c) => {
   let rawBody: unknown;
   try {
     const text = await c.req.text();
-    if (text.length > 16384) {
+    if (new TextEncoder().encode(text).byteLength > 16384) {
       return c.json({ error: 'Request payload too large.' }, 413);
     }
     rawBody = JSON.parse(text);
@@ -785,7 +798,7 @@ app.post('/api/v1/ask/feedback', async (c) => {
   let rawBody: unknown;
   try {
     const text = await c.req.text();
-    if (text.length > 4096) {
+    if (new TextEncoder().encode(text).byteLength > 4096) {
       return c.json({ error: 'Request payload too large.' }, 413);
     }
     rawBody = JSON.parse(text);

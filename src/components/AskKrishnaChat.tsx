@@ -60,6 +60,9 @@ import { evaluateSafetyGate } from '../utils/safetyGate';
 import { AudioPlayer } from './AudioPlayer';
 import { SafetyGate } from './SafetyGate';
 import { TermsSafetyModal } from './TermsSafetyModal';
+import chariotDesktopWebp from '../assets/images/krishna-arjuna-chariot-desktop.webp';
+import chariotMobileWebp from '../assets/images/krishna-arjuna-chariot-mobile.webp';
+import chariotFallbackJpg from '../assets/images/krishna-arjuna-chariot.jpg';
 import type { ActionTask, Language, SafetyResult, VerseRecord } from '../types/gita';
 
 interface AskKrishnaChatProps {
@@ -996,12 +999,26 @@ export function AskKrishnaChat({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 65% 45% at 50% 0%, rgba(200,155,60,0.12), transparent 65%), radial-gradient(ellipse 50% 45% at 85% 90%, rgba(34,211,238,0.07), transparent 65%)',
-        }}
-      />
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <picture>
+          <source media="(max-width: 767px)" srcSet={chariotMobileWebp} type="image/webp" />
+          <source srcSet={chariotDesktopWebp} type="image/webp" />
+          <img
+            src={chariotFallbackJpg}
+            alt=""
+            decoding="async"
+            className="w-full h-full object-cover object-[64%_28%] opacity-[0.11] mix-blend-luminosity scale-[1.02]"
+          />
+        </picture>
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(7,11,20,0.72) 0%, rgba(7,11,20,0.88) 42%, rgba(7,11,20,0.96) 100%), radial-gradient(ellipse 65% 45% at 50% 0%, rgba(200,155,60,0.14), transparent 65%), radial-gradient(ellipse 50% 45% at 85% 90%, rgba(34,211,238,0.08), transparent 65%)',
+          }}
+        />
+      </div>
       <SacredLotusWatermark />
 
       <div className="relative z-10 p-3 sm:p-6 flex flex-col flex-1 min-h-0 gap-2.5 sm:gap-4">
@@ -1309,7 +1326,51 @@ export function AskKrishnaChat({
           className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-5 scroll-smooth"
         >
           {messages.length === 0 ? (
-            <div className="space-y-6 py-2">
+            <div className="space-y-5 py-1.5">
+              {/* Royal Kurukshetra Chariot Centerpiece (Shri Krishna & Arjuna) */}
+              <figure className="relative rounded-2xl overflow-hidden border border-[#C89B3C]/35 shadow-[0_18px_48px_-20px_rgba(0,0,0,0.85)] bg-[#070B14]">
+                <picture>
+                  <source media="(max-width: 767px)" srcSet={chariotMobileWebp} type="image/webp" />
+                  <source srcSet={chariotDesktopWebp} type="image/webp" />
+                  <img
+                    src={chariotFallbackJpg}
+                    alt={
+                      language === 'bn'
+                        ? 'কুরুক্ষেত্রের রথে পার্থসারথি শ্রীকৃষ্ণ ও ধনুর্ধারী অর্জুনের পবিত্র সংবাদ'
+                        : language === 'hi'
+                          ? 'कुरुक्षेत्र के रथ पर पार्थसारथि श्रीकृष्ण और धनुर्धर अर्जुन का पावन संवाद'
+                          : 'Lord Shri Krishna as divine charioteer guiding Arjuna with his Gandiva bow on the golden chariot at Kurukshetra'
+                    }
+                    width={1280}
+                    height={720}
+                    decoding="async"
+                    className="w-full h-44 sm:h-56 md:h-64 object-cover object-[64%_22%]"
+                  />
+                </picture>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070B14] via-[#070B14]/25 to-transparent"
+                />
+                <figcaption className="absolute bottom-0 inset-x-0 px-4 py-3 flex flex-wrap items-end justify-between gap-2">
+                  <div className="space-y-0.5">
+                    <p className="text-[11px] font-semibold tracking-wider text-[#E9C87A] drop-shadow">
+                      {language === 'bn'
+                        ? 'ধর্মক্ষেত্রে কুরুক্ষেত্রে · পার্থসারথি সংবাদ'
+                        : language === 'hi'
+                          ? 'धर्मक्षेत्रे कुरुक्षेत्रे · पार्थसारथि संवाद'
+                          : 'Dharmakshetra Kurukshetra · The Sacred Dialogue'}
+                    </p>
+                    <p className="text-xs text-slate-200/90 drop-shadow">
+                      {language === 'bn'
+                        ? 'সংশয়, ভয় ও জীবনের কঠিন প্রশ্নে ৭০০ যাচাইকৃত শ্লোকের শান্ত আলো'
+                        : language === 'hi'
+                          ? 'संशय, भय और जीवन के कठिन प्रश्नों में 700 प्रमाणित श्लोकों का शांत प्रकाश'
+                          : 'Calm, verified guidance drawn directly from 700 canonical verses'}
+                    </p>
+                  </div>
+                </figcaption>
+              </figure>
+
               {/* Mood Check-In + 4-4-6 Calming Breath Ring */}
               <div className="rounded-2xl border border-[#F5C563]/20 bg-white/[0.03] p-4 sm:p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">

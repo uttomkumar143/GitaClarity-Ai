@@ -1,0 +1,15 @@
+# GitaClarity AI — Bug Register (v9.0 Forensic Audit)
+
+| ID | Severity | Component | Description | Status | Fix / Evidence |
+| --- | --- | --- | --- | --- | --- |
+| `BUG-SEC-01` | High | `worker/src/index.ts:260` | Non-atomic `SELECT`-then-`INSERT` rate-limit counter allowed TOCTOU burst bypass under concurrency. | **FIXED** | Replaced with single atomic `INSERT ... ON CONFLICT(bucket_key) DO UPDATE SET request_count = request_count + 1 RETURNING request_count`. |
+| `BUG-SEC-02` | High | `worker/src/index.ts:560` | `POST /api/v1/reports` lacked `containsAnyCrisisSignal()` redaction, risking accidental crisis text persistence in `content_reports`. | **FIXED** | Added crisis check prior to D1 insert; returns `{ ok: true, redacted: true }` with `Cache-Control: no-store` and zero DB write. |
+| `BUG-SEC-03` | Medium | `worker/src/index.ts:122` | Missing `Strict-Transport-Security`, `Permissions-Policy`, and `Content-Security-Policy` headers on API responses. | **FIXED** | Added all three strict headers in global Hono middleware. |
+| `BUG-SEC-04` | Medium | `worker/src/index.ts:670,798` | Payload limit checked UTF-16 `.length` rather than true UTF-8 byte length (multibyte Indic payloads could exceed 16 KB / 4 KB). | **FIXED** | Switched both endpoints to `new TextEncoder().encode(text).byteLength`. |
+| `BUG-DATA-01` | Low | `src/core/upadeshPlaybooks.ts` | Two stray Bengali chars (`িক`) inside `daily_action_plan.opening.hi` (caught earlier & verified). | **FIXED** | Fixed to pure Devanagari; automated audit shows `TOTAL_LEAKS=0` across all `81` playbooks & `37` doubts. |
+| `BUG-DATA-02` | Low | `src/core/krishna108Names.ts` | Bengali `মূর্তি` leaked into Devanagari field for `#103 anandamurti` during creation. | **FIXED** | Fixed to `आनन्दमूर्ति`; verified by v9.0 benchmark test. |
+| `BUG-PERF-01` | High | `vite.config.ts` | Monolithic `7,007.19 kB` (`1,886.47 kB` gzip) single JS bundle slowed initial parse & invalidated cache on any edit. | **FIXED** | Added Rolldown code splitting (`vendor-react`, `vendor-motion`, `vendor-three`, `vendor-icons`, `knowledge-core`, `corpus-verses`). Entry chunk now `591.52 kB` (`160.92 kB` gzip). |
+| `BUG-PERF-02` | Medium | `src/assets/images/*.jpg` | Large unoptimized JPG banners (`818.6 KB` + `747.2 KB`). | **FIXED** | Converted to WebP (`95.5 KB` + `67.3 KB`) and switched imports in `VerseReader.tsx` and `MeditateJournal.tsx`. |
+| `BUG-OPS-01` | Medium | `public/sw.js` | Service Worker cache name remained `gitaclarity-core-v8`. | **FIXED** | Bumped to `gitaclarity-core-v9` so clients evict stale bundles cleanly on activation. |
+| `BUG-DEBT-01` | Low | `package.json` | Unused leftover template deps (`@google/genai`, `express`, `dotenv`) with `0` imports. | **OPEN (LOW)** | Documented; not bundled by Vite and `npm audit --omit=dev` shows `0` vulnerabilities. |
+| `BUG-OPS-02` | Medium | Live `gitaclarity-api` | Live API Worker still runs `cedd077` (`2172b407-1dcf-4448-9753-f984f268c8b7`); does not yet serve `6810cb1` + security hardening. | **BLOCKED** | Requires `CLOUDFLARE_API_TOKEN` to run `npx wrangler deploy` inside `worker/`. |

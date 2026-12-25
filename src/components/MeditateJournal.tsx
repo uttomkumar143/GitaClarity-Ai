@@ -8,7 +8,7 @@ import {
 } from '../services/ambience';
 import { UI_STRINGS } from '../data/translations';
 import { sanitizeUserText } from '../utils/matcher';
-import sanctuaryBackdrop from '../assets/images/sanctuary_dawn_backdrop_1797844557822.jpg';
+import sanctuaryBackdrop from '../assets/images/sanctuary_dawn_backdrop_1797844557822.webp';
 import { GlowingCore } from './GlowingCore';
 import type { JournalEntry, Language } from '../types/gita';
 

@@ -19,7 +19,7 @@ import { UI_STRINGS } from '../data/translations';
 import { sanitizeUserText } from '../utils/matcher';
 import { loadSemanticIndexLazy } from '../services/askKrishna';
 import { loadBookmarkNotes, saveBookmarkNote, type BookmarkNoteEntry } from '../services/personalNotes';
-import wisdomBanner from '../assets/images/wisdom_library_banner_1797844560812.jpg';
+import wisdomBanner from '../assets/images/wisdom_library_banner_1797844560812.webp';
 import { AudioPlayer } from './AudioPlayer';
 import { getVerseSpeaker, SPEAKER_LABELS } from '../core/speakers';
 import type { InterpretationLens, Language, VerseRecord } from '../types/gita';
