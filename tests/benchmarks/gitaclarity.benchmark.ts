@@ -633,3 +633,107 @@ test('deep knowledge engine regressions: pain comfort, simplify filter, action p
   assert.ok(deathQuery.verses.some((v) => v.id === 'BG-2.20'));
 });
 
+test('v9.0 Shri Krishna 108 Names (Ashtottara Shatanama) integrity, routing, single-name lookups & 0 playbook/doubt leaks', async () => {
+  const { KRISHNA_108_NAMES, KRISHNA_108_STATS } = await import('../../src/core/krishna108Names');
+  const { isValidCanonicalVerseId } = await import('../../src/core/gitaIntelligence');
+
+  // 1. Exactly 108 unique sacred names with valid provenance & verified canonical verses
+  assert.equal(KRISHNA_108_STATS.total, 108);
+  assert.equal(KRISHNA_108_NAMES.length, 108);
+  const ids = new Set<string>();
+  const sks = new Set<string>();
+  const bns = new Set<string>();
+  for (const n of KRISHNA_108_NAMES) {
+    assert.equal(ids.has(n.id), false, `dup id ${n.id}`); ids.add(n.id);
+    assert.equal(sks.has(n.sanskrit), false, `dup sanskrit ${n.sanskrit}`); sks.add(n.sanskrit);
+    assert.equal(bns.has(n.bengali), false, `dup bengali ${n.bengali}`); bns.add(n.bengali);
+    assert.equal(/[\u0980-\u09FF]/.test(n.sanskrit), false, `BN leaked into sanskrit #${n.serial}`);
+    assert.equal(/[\u0900-\u097F]/.test(n.bengali), false, `HI leaked into bengali #${n.serial}`);
+    for (const l of ['bn', 'en', 'hi'] as const) {
+      assert.equal(isScriptMatch(n.meaning[l], l), true, `meaning script leak #${n.serial} ${l}`);
+    }
+    if (n.provenance === 'gita_canonical') {
+      assert.ok(n.verseIds.length > 0, `gita_canonical requires verseIds: ${n.id}`);
+      for (const vid of n.verseIds) {
+        assert.equal(isValidCanonicalVerseId(vid), true, `invalid verseId ${vid} on ${n.id}`);
+        assert.ok(LOCAL_MAP.has(vid), `verseId missing from corpus: ${vid}`);
+      }
+    } else {
+      assert.equal(n.provenance, 'puranic_tradition');
+      assert.equal(n.verseIds.length, 0, `puranic_tradition must not claim Gita verses: ${n.id}`);
+    }
+  }
+
+  // 2. Zero script leaks & zero bad refs across all 81 playbooks and 37 doubt resolvers
+  for (const pb of UPADESH_PLAYBOOKS) {
+    assert.equal(getVerseSpeaker(pb.verseIds[0]), 'krishna', `pb:${pb.id}`);
+    for (const vid of pb.verseIds) assert.ok(LOCAL_MAP.has(vid), `pb bad ref ${pb.id}:${vid}`);
+    for (const l of ['bn', 'en', 'hi'] as const) {
+      for (const t of [pb.title[l], pb.opening[l], pb.analogy[l], pb.notMean[l], ...pb.steps[l], ...pb.questions[l]]) {
+        assert.equal(isScriptMatch(t, l), true, `pb script leak ${pb.id}.${l}`);
+      }
+    }
+  }
+  for (const d of DOUBT_RESOLVERS) {
+    assert.equal(getVerseSpeaker(d.verseIds[0]), 'krishna', `doubt:${d.id}`);
+    for (const vid of d.verseIds) assert.ok(LOCAL_MAP.has(vid), `doubt bad ref ${d.id}:${vid}`);
+    for (const l of ['bn', 'en', 'hi'] as const) {
+      for (const t of [d.question[l], d.validate[l], d.reframe[l], d.logic[l], d.analogy[l], d.notMean[l], d.reflection[l], ...d.steps[l]]) {
+        assert.equal(isScriptMatch(t, l), true, `doubt script leak ${d.id}.${l}`);
+      }
+    }
+  }
+
+  // 3. 108-names list queries across BN / Banglish / EN / HI
+  for (const [q, lang] of [
+    ['শ্রীকৃষ্ণের ১০৮টি নাম', 'bn'],
+    ['কৃষ্ণের ১০৮ নাম', 'bn'],
+    ['krishner 108 ta nam', 'bn'],
+    ['108 names of Krishna', 'en'],
+    ['श्रीकृष्ण के 108 नाम', 'hi'],
+  ] as const) {
+    const r = await runAskKrishnaEngine(
+      { question: q, lang, lens: 'modern', addressStyle: 'partha', depth: 'full' },
+      SEMANTIC_INDEX,
+      resolveLocal
+    );
+    assert.equal(r.questionType, 'factual', q);
+    assert.equal(r.atlasCard?.id, 'krishna_108_names', q);
+    assert.equal(r.lowConfidence, false, q);
+    assert.equal(isScriptMatch(r.opening, lang), true, q);
+    assert.equal(isScriptMatch(r.insight, lang), true, q);
+  }
+
+  // 4. Single-name lookups (canonical epithet + non-epithet canonical + puranic tradition)
+  const keshavaRes = await runAskKrishnaEngine(
+    { question: 'কেশব নামের অর্থ কী?', lang: 'bn', lens: 'modern', addressStyle: 'partha', depth: 'full' },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(keshavaRes.atlasCard?.kind, 'epithet');
+  assert.equal(keshavaRes.atlasCard?.id, 'keshava');
+  assert.ok(keshavaRes.verses.some((v) => v.id === 'BG-2.54' || v.id === 'BG-1.31' || v.id === 'BG-3.1' || v.id === 'BG-10.14'));
+
+  const damodaraRes = await runAskKrishnaEngine(
+    { question: 'দামোদর নামের অর্থ কী?', lang: 'bn', lens: 'modern', addressStyle: 'partha', depth: 'full' },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(damodaraRes.questionType, 'factual');
+  assert.equal(damodaraRes.factualProvenance, 'puranic_tradition');
+  assert.equal(damodaraRes.atlasCard?.id, 'name_damodara');
+  assert.equal(isScriptMatch(damodaraRes.opening, 'bn'), true);
+
+  const suhritRes = await runAskKrishnaEngine(
+    { question: 'সুহৃৎ নামের অর্থ কী?', lang: 'bn', lens: 'modern', addressStyle: 'partha', depth: 'full' },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(suhritRes.questionType, 'factual');
+  assert.equal(suhritRes.factualProvenance, 'gita_canonical');
+  assert.equal(suhritRes.atlasCard?.id, 'name_suhrit');
+  assert.ok(suhritRes.verses.some((v) => v.id === 'BG-5.29' || v.id === 'BG-9.18'));
+  assert.equal(isScriptMatch(suhritRes.opening, 'bn'), true);
+});
+
+

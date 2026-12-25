@@ -8,6 +8,7 @@ import {
   Search,
   Sparkles,
   ScrollText,
+  Star,
 } from 'lucide-react';
 import {
   CHAPTER_ATLAS,
@@ -24,11 +25,12 @@ import {
   PARTHASARATHI_CONTEXT,
   VIBHUTI_VISHWARUPA_GUIDE,
 } from '../core/krishnaAtlas';
+import { KRISHNA_108_NAMES, KRISHNA_108_STATS } from '../core/krishna108Names';
 import { SANSKRIT_GLOSSARY, type GlossaryCategory } from '../core/sanskritGlossary';
 import { DOUBT_RESOLVERS } from '../core/doubtResolver';
 import type { Language } from '../types/gita';
 
-export type AtlasTab = 'krishna' | 'arjuna' | 'encyclopedia' | 'doubts' | 'glossary';
+export type AtlasTab = 'krishna' | 'names108' | 'arjuna' | 'encyclopedia' | 'doubts' | 'glossary';
 
 interface GitaAtlasViewProps {
   language: Language;
@@ -39,6 +41,7 @@ interface GitaAtlasViewProps {
 
 const TAB_LABELS: Record<AtlasTab, Record<Language, string>> = {
   krishna: { bn: 'শ্রীকৃষ্ণ ও তাঁর উপদেশ', en: 'Shri Krishna', hi: 'श्रीकृष्ण एवं उपदेश' },
+  names108: { bn: '১০৮ নাম (শতনাম)', en: '108 Names', hi: '108 नाम (शतनाम)' },
   arjuna: { bn: 'অর্জুনের ২২ প্রশ্ন', en: "Arjuna's 22 Q&As", hi: 'अर्जुन के 22 प्रश्न' },
   encyclopedia: { bn: 'গীতার তত্ত্ব ও গুণ-বিভাগ', en: 'Tattvas & Chapters', hi: 'गीता तत्व व अध्याय' },
   doubts: { bn: 'সংশয় নিবারণ (৩৭)', en: 'Doubt Resolvers (37)', hi: 'संशय निवारण (37)' },
@@ -83,6 +86,24 @@ export function GitaAtlasView({
   const [glossaryCat, setGlossaryCat] = useState<'all' | GlossaryCategory>('all');
   const [doubtQuery, setDoubtQuery] = useState('');
   const [expandedDoubtId, setExpandedDoubtId] = useState<string | null>(null);
+  const [namesQuery, setNamesQuery] = useState('');
+  const [namesFilter, setNamesFilter] = useState<'all' | 'gita_canonical' | 'puranic_tradition'>('all');
+
+  const filteredNames108 = useMemo(() => {
+    const q = namesQuery.trim().toLowerCase();
+    return KRISHNA_108_NAMES.filter((n) => {
+      if (namesFilter !== 'all' && n.provenance !== namesFilter) return false;
+      if (!q) return true;
+      return (
+        String(n.serial) === q ||
+        n.bengali.toLowerCase().includes(q) ||
+        n.sanskrit.toLowerCase().includes(q) ||
+        n.iast.toLowerCase().includes(q) ||
+        n.meaning[language].toLowerCase().includes(q) ||
+        n.aliases.some((a) => a.toLowerCase().includes(q))
+      );
+    });
+  }, [namesFilter, namesQuery, language]);
 
   const filteredTattvas = useMemo(
     () => (tattvaCat === 'all' ? GITA_TATTVAS : GITA_TATTVAS.filter((t) => t.category === tattvaCat)),
@@ -206,6 +227,7 @@ export function GitaAtlasView({
         {(
           [
             { id: 'krishna', Icon: Sparkles },
+            { id: 'names108', Icon: Star },
             { id: 'arjuna', Icon: HelpCircle },
             { id: 'encyclopedia', Icon: BookOpen },
             { id: 'doubts', Icon: Compass },
@@ -840,6 +862,174 @@ export function GitaAtlasView({
                   </div>
                 </article>
               ))}
+            </div>
+          )}
+        </section>
+      )}
+      {/* TAB: Shri Krishna 108 Sacred Names (Ashtottara Shatanama) */}
+      {activeTab === 'names108' && (
+        <section className="rounded-2xl bg-[#0A1020] border border-[#C89B3C]/25 p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 className="font-serif-display text-2xl font-semibold text-[#E9C87A]">
+                {language === 'bn'
+                  ? 'শ্রীকৃষ্ণের ১০৮টি পবিত্র নাম (অষ্টোত্তর শতনাম)'
+                  : language === 'hi'
+                    ? 'श्रीकृष्ण के 108 पावन नाम (अष्टोत्तर शतनाम)'
+                    : '108 Sacred Names of Shri Krishna'}
+              </h2>
+              <p className="text-xs text-slate-300 mt-1">
+                {language === 'bn'
+                  ? `মোট ${filteredNames108.length} / ১০৮ — ${KRISHNA_108_STATS.gitaCanonical}টি মূল গীতায় উল্লেখিত এবং ${KRISHNA_108_STATS.puranicTradition}টি পুরাণীয় ঐতিহ্য থেকে সংগৃহীত।`
+                  : language === 'hi'
+                    ? `कुल ${filteredNames108.length} / 108 — ${KRISHNA_108_STATS.gitaCanonical} मूल गीता में और ${KRISHNA_108_STATS.puranicTradition} पुराण परंपरा से।`
+                    : `${filteredNames108.length} / 108 — ${KRISHNA_108_STATS.gitaCanonical} verified in the Gita and ${KRISHNA_108_STATS.puranicTradition} from Puranic tradition.`}
+              </p>
+            </div>
+            <div className="relative w-full md:w-80">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+              <input
+                type="search"
+                value={namesQuery}
+                onChange={(e) => setNamesQuery(e.target.value)}
+                aria-label={language === 'bn' ? '১০৮টি নাম খুঁজুন' : language === 'hi' ? '108 नाम खोजें' : 'Search 108 names'}
+                placeholder={
+                  language === 'bn'
+                    ? 'নাম বা অর্থ খুঁজুন (যেমন: কেশব, গোপাল)...'
+                    : language === 'hi'
+                      ? 'नाम या अर्थ खोजें (जैसे: केशव, गोपाल)...'
+                      : 'Search name or meaning (e.g. Keshava, Gopala)...'
+                }
+                className="w-full min-h-[40px] pl-9 pr-3 py-1.5 rounded-xl bg-[#070B14] border border-[#C89B3C]/25 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#E9C87A]"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                {
+                  id: 'all',
+                  label:
+                    language === 'bn' ? 'সব ১০৮টি নাম' : language === 'hi' ? 'सभी 108 नाम' : 'All 108 Names',
+                },
+                {
+                  id: 'gita_canonical',
+                  label:
+                    language === 'bn'
+                      ? `গীতায় উল্লেখিত (${KRISHNA_108_STATS.gitaCanonical})`
+                      : language === 'hi'
+                        ? `गीता में (${KRISHNA_108_STATS.gitaCanonical})`
+                        : `In Gita (${KRISHNA_108_STATS.gitaCanonical})`,
+                },
+                {
+                  id: 'puranic_tradition',
+                  label:
+                    language === 'bn'
+                      ? `পুরাণীয় ঐতিহ্য (${KRISHNA_108_STATS.puranicTradition})`
+                      : language === 'hi'
+                        ? `पुराण परंपरा (${KRISHNA_108_STATS.puranicTradition})`
+                        : `Puranic Tradition (${KRISHNA_108_STATS.puranicTradition})`,
+                },
+              ] as const
+            ).map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={namesFilter === f.id}
+                onClick={() => setNamesFilter(f.id)}
+                className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
+                  namesFilter === f.id
+                    ? 'bg-[#C89B3C] text-[#070B14] font-semibold'
+                    : 'bg-white/5 text-slate-200 hover:text-[#E9C87A]'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {filteredNames108.length === 0 ? (
+            <p className="text-sm text-slate-400 py-4">{labels.noMatches}</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[65vh] overflow-y-auto pr-1">
+              {filteredNames108.map((n) => {
+                const isCanon = n.provenance === 'gita_canonical';
+                const displayMain = language === 'bn' ? n.bengali : language === 'hi' ? n.sanskrit : n.iast;
+                const displaySub = language === 'bn' ? n.iast : language === 'hi' ? n.iast : n.sanskrit;
+                return (
+                  <article
+                    key={n.id}
+                    className="rounded-xl bg-[#070B14]/75 border border-[#C89B3C]/20 p-3.5 flex flex-col justify-between gap-2"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-baseline gap-2 min-w-0">
+                          <span className="text-[11px] font-mono-tabular text-[#E9C87A]/80 shrink-0">
+                            #{n.serial}
+                          </span>
+                          <span className="text-base font-semibold text-[#E9C87A] truncate">
+                            {displayMain}
+                          </span>
+                        </div>
+                        <span className="text-[11px] text-slate-400 shrink-0">{displaySub}</span>
+                      </div>
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${
+                          isCanon
+                            ? 'bg-emerald-500/10 border-emerald-400/35 text-emerald-200'
+                            : 'bg-[#C89B3C]/10 border-[#C89B3C]/30 text-[#F7CE68]'
+                        }`}
+                      >
+                        {isCanon
+                          ? language === 'bn'
+                            ? 'মূল ভগবদ্গীতা'
+                            : language === 'hi'
+                              ? 'मूल भगवद्गीता'
+                              : 'Canonical Gita'
+                          : language === 'bn'
+                            ? 'পুরাণীয় ঐতিহ্য'
+                            : language === 'hi'
+                              ? 'पुराण परंपरा'
+                              : 'Puranic Tradition'}
+                      </span>
+                      <p className="text-xs text-slate-200 leading-relaxed">{n.meaning[language]}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/5">
+                      <div className="flex flex-wrap gap-1">
+                        {isCanon &&
+                          n.verseIds.slice(0, 3).map((vid) => (
+                            <button
+                              key={vid}
+                              type="button"
+                              onClick={() => onOpenVerse(vid)}
+                              className="px-2 py-0.5 rounded border border-[#C89B3C]/30 text-[10px] font-mono-tabular text-[#E9C87A] hover:bg-[#C89B3C]/15 cursor-pointer"
+                            >
+                              {formatVerseBadge(vid)}
+                            </button>
+                          ))}
+                      </div>
+                      {onAskQuestion && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onAskQuestion(
+                              language === 'bn'
+                                ? `${n.bengali} নামের অর্থ কী?`
+                                : language === 'hi'
+                                  ? `${n.sanskrit} नाम का अर्थ क्या है?`
+                                  : `What is the meaning of the name ${n.iast}?`
+                            )
+                          }
+                          className="text-[11px] font-medium text-[#E9C87A] hover:underline cursor-pointer"
+                        >
+                          {labels.askBtn} →
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
         </section>

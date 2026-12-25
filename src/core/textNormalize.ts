@@ -80,6 +80,12 @@ export function normalizePhoneticVariants(raw: string): string {
     .replace(/\b(?:konsa|kon\s+sa|kaun\s+se|kaun\s+sa)\b/g, 'কোন')
     .replace(/\b(?:yug|yuga)\b/g, 'যুগ')
     .replace(/\b(?:kisne\s+sunai|kisne\s+kaha|kisne\s+bola)\b/g, 'কে বলেছিলেন')
+    // "108 sacred names" / Ashtottara Shatanama variants (search-only)
+    .replace(/(?:একশো\s*আট|একশ\s*আট|১০৮\s*টি|১০৮\s*টা|108\s*ta|108\s*ti)/g, '108')
+    .replace(/(?:অষ্টোত্তর\s*শতনাম|অষ্টোত্তর|শতনাম|अष्टोत्तर\s*शतनाम|अष्टोत्तर|शतनाम)/g, '108 নাম')
+    .replace(/\b(?:ashtottara\s*shatanama|ashtottara|shatanama)\b/g, '108 নাম')
+    .replace(/(?:नाम|नामावली)/g, 'নাম')
+    .replace(/\b(?:nam|name|names|naam|naame)\b/g, 'নাম')
     // "how many / which ordinal" (কত তম / কতো তম / koto tomo -> কততম)
     .replace(/(?:কতো|কত)\s+তম/g, 'কততম')
     .replace(/\b(?:koto\s+tomo|kototomo|koto\s+no|koto\s+number)\b/g, 'কততম')
@@ -101,6 +107,9 @@ export function isFactualQuestion(raw: string): boolean {
   // Do NOT classify personal distress/action-seeking dilemmas as factual trivia
   if (/(কী করব|কি করব|কীভাবে সামলাব|কীভাবে শান্ত|how do i|what should i do|ki korbo|kya karu|kya karun|mon kharap|breakup|stress|anxiety|fear|grief|anger|hurt|fail|lonely|ভয়|কষ্ট|দুঃখ|রাগ|ব্যর্থ|চিন্তা|অবসন্ন|একা|शांति कैसे|डर|दुख|क्रोध|असफल|आलस्य|অলসতা|পুনর্জন্ম|पुनर्जन्म)/.test(low)) {
     return false;
+  }
+  if (/(১০৮|108|१०८|একশো আট|অষ্টোত্তর|শতনাম|ashtottara|shatanama)/.test(low) && /(নাম|nam|name|names|নামাবলি|नामावली|अष्टोत्तर|शतनाम|অষ্টোত্তর|শতনাম)/.test(low)) {
+    return true;
   }
   if (/(কততম|কত তম|কয়টি|কতগুলো|কতজন|কত জন|দাম কত|বয়স|উচ্চতা|কোথায়|কখন|জন্মস্থান|জন্মগ্রহণ|কবে জন্মে|কোথায় জন্মে|মৃত্যু কবে|বাবার নাম|মায়ের নাম|পিতা-মাতা|পিতা ও মাতা|পিতা কে|মাতা কে|বাবা কে|মা কে|বক্তা কে|রচয়িতা|লেখক|কোন যুগে|কোন স্থানে|কে ছিলেন|কে ছিল|কার ছেলে|কার পুত্র)/.test(low)) {
     return true;

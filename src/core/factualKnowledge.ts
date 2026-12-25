@@ -416,6 +416,41 @@ export const FACTUAL_QA_ENTRIES: readonly FactualQAEntry[] = [
     },
     verseIds: ['BG-1.1', 'BG-18.78'],
   },
+  {
+    id: 'krishna_108_names',
+    provenance: 'puranic_tradition',
+    triggers: [
+      '108 নাম',
+      '১০৮ নাম',
+      '১০৮টি নাম',
+      '১০৮টা নাম',
+      'শ্রীকৃষ্ণের ১০৮',
+      'কৃষ্ণের ১০৮',
+      'অষ্টোত্তর শতনাম',
+      '108 names of krishna',
+      'krishna 108 names',
+      'krishner 108',
+      '108 नाम',
+      'श्रीकृष्ण के 108',
+      'कृष्ण के 108',
+    ],
+    title: {
+      bn: 'শ্রীকৃষ্ণের ১০৮টি পবিত্র নাম (অষ্টোত্তর শতনাম)',
+      en: '108 Sacred Names of Shri Krishna (Ashtottara Shatanama)',
+      hi: 'श्रीकृष्ण के 108 पावन नाम (अष्टोत्तर शतनाम)',
+    },
+    answer: {
+      bn: 'আমাদের যাচাইকৃত অষ্টোত্তর শতনামে মোট ১০৮টি অনন্য পবিত্র নাম রয়েছে—যার মধ্যে ৪৮টি নাম মূল ভগবদ্গীতার ৭০০ শ্লোকে সরাসরি উল্লেখিত (যেমন: কৃষ্ণ, কেশব, হৃষীকেশ, মধুসূদন, গোবিন্দ, জনার্দন, অচ্যুত, বাসুদেব, যোগেশ্বর, পুরুষোত্তম, জগন্নিবাস, মাধব, হরি, বিষ্ণু, পরমেশ্বর) এবং ৬০টি নাম প্রচলিত পুরাণ ও মহাভারতীয় ঐতিহ্য থেকে সংগৃহীত (যেমন: গোপাল, দামোদর, মুকুন্দ, মুরলীধর, গিরিধর, পার্থসারথি, জগন্নাথ, করুণাসাগর, দীনবন্ধু, সচ্চিদানন্দ)। সম্পূর্ণ ১০৮টি নাম অর্থ ও তথ্যসূত্রসহ “গীতা জ্ঞান-অ্যাটলাস → ১০৮ নাম” অংশে খুঁজতে ও পড়তে পারবেন।',
+      en: 'Our verified Ashtottara Shatanama includes 108 distinct sacred names—48 appear verbatim inside the canonical 700-verse Bhagavad Gita (e.g., Krishna, Keshava, Hrishikesha, Madhusudana, Govinda, Janardana, Achyuta, Vasudeva, Yogeshwara, Purushottama, Hari, Vishnu), and 60 come from traditional Puranic and Mahabharata lineage (e.g., Gopala, Damodara, Mukunda, Muralidhara, Giridhara, Parthasarathi, Jagannatha, Karunasagara, Dinabandhu). Open “Complete Gita & Krishna Atlas → 108 Names” to search and filter all 108 with exact provenance.',
+      hi: 'हमारे प्रमाणित अष्टोत्तर शतनाम में कुल 108 विशिष्ट पावन नाम हैं—जिनमें 48 नाम मूल भगवद्गीता के 700 श्लोकों में सीधे आते हैं (जैसे: कृष्ण, केशव, हृषीकेश, मधुसूदन, गोविन्द, जनार्दन, अच्युत, वासुदेव, योगेश्वर, पुरुषोत्तम, हरि, विष्णु) और 60 नाम पुराण एवं महाभारत परंपरा से हैं (जैसे: गोपाल, दामोदर, मुकुन्द, मुरलीधर, गिरिधर, पार्थसारथि, जगन्नाथ, करुणासागर, दीनबन्धु)। संपूर्ण 108 नाम अर्थ और स्रोत सहित “गीता ज्ञान-एटलस → 108 नाम” में देख सकते हैं।',
+    },
+    note: {
+      bn: 'প্রতিটি নামে স্পষ্টভাবে “মূল ভগবদ্গীতা” অথবা “পুরাণীয় ঐতিহ্য” উৎস-চিহ্ন দেওয়া আছে—কোনো পুরাণীয় নামকে গীতার শ্লোক বলে দাবি করা হয়নি।',
+      en: 'Every name carries an explicit provenance label (“Canonical Gita” vs. “Puranic Tradition”) so no traditional name is ever misattributed to a Gita verse.',
+      hi: 'प्रत्येक नाम पर स्पष्ट स्रोत (“मूल भगवद्गीता” या “पुराण परंपरा”) अंकित है।',
+    },
+    verseIds: ['BG-10.15', 'BG-11.37', 'BG-11.41'],
+  },
 ];
 
 export function matchFactualQA(rawQuery: string): FactualQAEntry | null {

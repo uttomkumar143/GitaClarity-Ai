@@ -18,7 +18,8 @@ import {
 import { DOUBT_RESOLVERS, type DoubtResolverEntry } from './doubtResolver';
 import { UPADESH_PLAYBOOKS, type UpadeshPlaybook } from './upadeshPlaybooks';
 import { SANSKRIT_GLOSSARY, type GlossaryEntry } from './sanskritGlossary';
-import { matchFactualQA, type FactualQAEntry } from './factualKnowledge';
+import { FACTUAL_QA_ENTRIES, matchFactualQA, type FactualQAEntry } from './factualKnowledge';
+import { is108NamesListQuery, matchSingleKrishnaName } from './krishna108Names';
 import { isVerseBlockedInDistress } from './safetyShield';
 import {
   isFactualQuestion,
@@ -81,7 +82,9 @@ export function routeKnowledgeModules(
   const isFactual = isFactualQuestion(rawQuery);
 
   // 0. Route Verified Factual Q&A FIRST (provenance-labeled: gita_canonical vs puranic_tradition)
-  const factual = matchFactualQA(rawQuery);
+  let factual: FactualQAEntry | null = is108NamesListQuery(rawQuery)
+    ? FACTUAL_QA_ENTRIES.find((e) => e.id === 'krishna_108_names') ?? matchFactualQA(rawQuery)
+    : matchFactualQA(rawQuery);
   if (factual) {
     for (const vid of safeFilterVerses(factual.verseIds, options.blockDistress)) boostSet.add(vid);
   }
@@ -156,6 +159,43 @@ export function routeKnowledgeModules(
       };
       safeIds.slice(0, 3).forEach((id) => boostSet.add(id));
       break;
+    }
+  }
+
+  // 3a-ii. Single-name lookup across all 108 Sacred Names (for the 92 names beyond the 16 Gita epithets)
+  if (!factual && !atlas) {
+    const sn = matchSingleKrishnaName(rawQuery);
+    if (sn) {
+      const safeIds = safeFilterVerses(sn.verseIds, options.blockDistress);
+      const isCanon = sn.provenance === 'gita_canonical';
+      factual = {
+        id: `name_${sn.id}`,
+        provenance: sn.provenance,
+        triggers: [],
+        title: {
+          bn: `${sn.bengali} (${sn.iast}) — নামের অর্থ`,
+          en: `${sn.iast} — Sacred Name Meaning`,
+          hi: `${sn.sanskrit} (${sn.iast}) — नाम का अर्थ`,
+        },
+        answer: {
+          bn: `অর্থ: ${sn.meaning.bn}। (অষ্টোত্তর শতনাম ক্রম #${sn.serial})`,
+          en: `Meaning: ${sn.meaning.en}. (Ashtottara Shatanama #${sn.serial})`,
+          hi: `अर्थ: ${sn.meaning.hi}। (अष्टोत्तर शतनाम क्रम #${sn.serial})`,
+        },
+        note: {
+          bn: isCanon
+            ? `এই নামটি মূল ভগবদ্গীতার শ্লোকে সরাসরি উল্লেখিত (${safeIds.join(', ')})।`
+            : 'এই নামটি প্রচলিত পুরাণ ও মহাভারতীয় ঐতিহ্য থেকে সংগৃহীত; মূল ভগবদ্গীতার ৭০০ শ্লোকে সরাসরি নেই।',
+          en: isCanon
+            ? `This sacred name appears verbatim in the canonical Bhagavad Gita (${safeIds.join(', ')}).`
+            : 'This sacred name belongs to traditional Puranic/Mahabharata lineage rather than the 700 verses of the Gita.',
+          hi: isCanon
+            ? `यह पावन नाम मूल भगवद्गीता के श्लोकों में सीधे उल्लेखित है (${safeIds.join(', ')})।`
+            : 'यह पावन नाम पारंपरिक पुराण एवं महाभारत परंपरा से है; मूल गीता के 700 श्लोकों में सीधे नहीं है।',
+        },
+        verseIds: safeIds,
+      };
+      safeIds.forEach((id) => boostSet.add(id));
     }
   }
 
