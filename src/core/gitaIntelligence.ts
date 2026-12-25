@@ -35,6 +35,11 @@ import {
   SPEAKER_LABELS,
   type VerseSpeaker,
 } from './speakers';
+import {
+  detectQuerySuitabilityContext,
+  isVerseSuitableForQuery,
+  type QuerySuitabilityContext,
+} from './verseSuitability';
 import { routeKnowledgeModules, type AtlasHighlight } from './knowledgeRouter';
 import { PROVENANCE_LABELS, type FactualProvenance } from './factualKnowledge';
 import { findGlossaryTermsInText, type GlossaryEntry } from './sanskritGlossary';
@@ -358,7 +363,10 @@ export function classifyFollowUpIntent(raw: string, explicitRefs: string[], hasH
   if (/(গভীরে|আরও গভীর|একটু গভীরে বুঝাও|কারণসহ ব্যাখ্যা করো|যুক্তি দিয়ে বোঝাও|যুক্তি দিয়ে বোঝাও|যুক্তি দিয়ে|যুক্তি দিয়ে|explain logically|give me the reasoning|explain why|go deeper|deeper|explain more|tell me more|আরো বলো|तर्क के साथ|और गहरा|गहराई|विस्तार से समझाओ|विस्तार)/.test(raw.toLowerCase())) {
     return { intent: 'go_deeper' };
   }
-  if (hasHistory && /(আজ কী করব|কী করব|steps|action plan|what should i do|practical steps|क्या करूं|आज के कदम|उपाय)/.test(raw.toLowerCase())) {
+  if (
+    /(আজ আমি ঠিক কী করব|আজ ঠিক কী করব|আজ আমি কী করব|আজ কী করব|এখন আমি কী করব|কোনটা করা উচিত|সমাধান দাও|রাস্তা দেখাও|what should i do right now|what should i do today|give me an action plan|aj ami thik ki korbo|aaj main kya karu|ab kya karun)/.test(raw.toLowerCase()) ||
+    (hasHistory && /(কী করব|steps|action plan|what should i do|practical steps|क्या करूं|आज के कदम|उपाय)/.test(raw.toLowerCase()))
+  ) {
     return { intent: 'action_plan' };
   }
   if (/(কেন বললেন|কেন|অর্থ|meaning|why did|मतलब|अर्थ|क्यों)/.test(raw.toLowerCase()) && (explicitRefs.length > 0 || hasHistory)) {
@@ -573,6 +581,7 @@ export function retrieveHybridVerses(
     externalLexicalRanks?: Map<string, number>;
     boostedVerseIds?: string[];
     blockDistress?: boolean;
+    suitabilityCtx?: QuerySuitabilityContext;
     topK?: number;
   }
 ): { results: HybridCandidate[]; relatedIds: string[]; hasEvidence: boolean } {
@@ -861,6 +870,15 @@ export function retrieveHybridVerses(
     }
   }
 
+  // Layer 2: Deterministic Verse-Role & Suitability Filter
+  if (options.suitabilityCtx && exactIndices.length === 0) {
+    for (const idx of Array.from(rrf.keys())) {
+      if (!isVerseSuitableForQuery(index.ids[idx], options.suitabilityCtx, false)) {
+        rrf.delete(idx);
+      }
+    }
+  }
+
   const hasEvidence =
     exactIndices.length > 0 ||
     (options.boostedVerseIds?.length ?? 0) > 0 ||
@@ -874,9 +892,18 @@ export function retrieveHybridVerses(
     return { results: [], relatedIds: [], hasEvidence: false };
   }
 
-  const ranked = Array.from(rrf.entries())
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, options.topK ?? 4);
+  const sortedAll = Array.from(rrf.entries()).sort((a, b) => b[1] - a[1]);
+  // Ensure primary Upadesh slot is Shri Krishna-spoken when required by Layer 2
+  if (options.suitabilityCtx?.requireKrishnaPrimary && sortedAll.length > 1) {
+    const firstValidPos = sortedAll.findIndex(([idx]) =>
+      isVerseSuitableForQuery(index.ids[idx], options.suitabilityCtx!, true)
+    );
+    if (firstValidPos > 0) {
+      const [promoted] = sortedAll.splice(firstValidPos, 1);
+      sortedAll.unshift(promoted);
+    }
+  }
+  const ranked = sortedAll.slice(0, options.topK ?? 4);
 
   const maxScore = ranked[0]?.[1] ?? 1;
   const results: HybridCandidate[] = ranked.map(([idx, score]) => {
@@ -911,6 +938,7 @@ export function retrieveHybridVerses(
     for (const nIdx of index.graph[r.verseIndex] ?? []) {
       const nId = index.ids[nIdx];
       if (options.blockDistress && isVerseBlockedInDistress(nId)) continue;
+      if (options.suitabilityCtx && !isVerseSuitableForQuery(nId, options.suitabilityCtx, false)) continue;
       if (!used.has(nIdx)) {
         relatedSet.add(nId);
         if (relatedSet.size >= 4) break;
@@ -928,10 +956,15 @@ function getConceptLabel(conceptId: string, lang: SupportedLang): string {
 }
 
 function sanitizeScriptText(text: string, lang: SupportedLang): string {
-  if (isScriptMatch(text, lang)) return text;
-  if (lang === 'bn') return text.replace(/[\u0900-\u0963\u0966-\u097F]+/g, '').replace(/\s+/g, ' ').trim();
-  if (lang === 'hi') return text.replace(/[\u0980-\u09FF]+/g, '').replace(/\s+/g, ' ').trim();
-  return text.replace(/[\u0980-\u09FF\u0900-\u097F]+/g, '').replace(/\s+/g, ' ').trim();
+  // Strip any stray raw Markdown emphasis asterisks (e.g. *স্পষ্টভাবে) so prose renders cleanly
+  const noRawMd = (text || '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/(^|\s)\*([^\s*][^*]*)\*(?=\s|[।.,;:!?]|$)/g, '$1$2')
+    .replace(/(^|\s)\*(?=[\u0980-\u09FF\u0900-\u097FA-Za-z])/g, '$1');
+  if (isScriptMatch(noRawMd, lang)) return noRawMd;
+  if (lang === 'bn') return noRawMd.replace(/[\u0900-\u0963\u0966-\u097F]+/g, '').replace(/\s+/g, ' ').trim();
+  if (lang === 'hi') return noRawMd.replace(/[\u0980-\u09FF]+/g, '').replace(/\s+/g, ' ').trim();
+  return noRawMd.replace(/[\u0980-\u09FF\u0900-\u097F]+/g, '').replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -1280,8 +1313,16 @@ export async function runAskKrishnaEngine(
     };
   }
 
-  // Stage B: Hybrid Retrieval
-  const stayOnPrior = isCarryoverIntent && explicitRefs.length === 0 && priorVerseIds.length > 0;
+  // Stage B: Hybrid Retrieval with Layer 2 Verse-Role & Suitability Filter
+  const suitabilityCtx = detectQuerySuitabilityContext(effectiveQuery, intent, explicitRefs.length);
+  const filteredPriorIds = priorVerseIds
+    .slice(0, 3)
+    .filter(
+      (id) =>
+        (!blockDistress || !isVerseBlockedInDistress(id)) &&
+        isVerseSuitableForQuery(id, suitabilityCtx, true)
+    );
+  const stayOnPrior = isCarryoverIntent && explicitRefs.length === 0 && filteredPriorIds.length > 0;
   const factualSafeIds = knowledge.factual
     ? knowledge.factual.verseIds.filter((id) => !blockDistress || !isVerseBlockedInDistress(id))
     : [];
@@ -1297,9 +1338,9 @@ export async function runAskKrishnaEngine(
         blockDistress,
         topK: factualSafeIds.length,
       })
-    : stayOnPrior
+    : stayOnPrior && !knowledge.playbook
       ? retrieveHybridVerses(effectiveQuery, index, {
-          explicitRefs: priorVerseIds.slice(0, 3).filter((id) => !blockDistress || !isVerseBlockedInDistress(id)),
+          explicitRefs: filteredPriorIds,
           queryVec,
           expandedTokens,
           intent: 'new_question',
@@ -1307,6 +1348,7 @@ export async function runAskKrishnaEngine(
           externalLexicalRanks: request.externalLexicalRanks,
           boostedVerseIds: knowledge.boostedVerseIds,
           blockDistress,
+          suitabilityCtx,
           topK: depth === 'detailed' ? 4 : 3,
         })
       : retrieveHybridVerses(effectiveQuery, index, {
@@ -1318,6 +1360,7 @@ export async function runAskKrishnaEngine(
           externalLexicalRanks: request.externalLexicalRanks,
           boostedVerseIds: knowledge.boostedVerseIds,
           blockDistress,
+          suitabilityCtx,
           topK: intent === 'compare' ? 2 : depth === 'detailed' ? 4 : 3,
         });
 
@@ -1468,17 +1511,19 @@ export async function runAskKrishnaEngine(
     };
     steps = guide.steps.slice(0, depth === 'concise' ? 1 : 2);
   } else if (intent === 'simplify' && primary) {
-    simpleSummary = sanitizeScriptText(guide.simplify, lang);
+    const simpleBase = knowledge.playbook?.opening[lang] ?? guide.simplify;
+    const simpleAnalogy = knowledge.playbook?.analogy[lang] ?? guide.example;
+    simpleSummary = sanitizeScriptText(`${simpleBase} ${simpleAnalogy}`, lang);
     opening = sanitizeScriptText(
       lang === 'bn'
-        ? `${addr}, একদম সহজ ভাষায় মূল কথাটি শোনো:`
+        ? `${addr}, কোনো কঠিন দর্শন নয়—একদম সহজ বাংলায় মূল কথাটি শোনো:`
         : lang === 'hi'
-          ? `${addr}, बिल्कुल सरल शब्दों में इसका सार सुनो:`
-          : `${addr}, here is the essence in the simplest words:`,
+          ? `${addr}, बिना कठिन शब्दों के बिल्कुल सरल भाषा में सार सुनो:`
+          : `${addr}, setting heavy philosophy aside—here is the essence in plain everyday words:`,
       lang
     );
-    insight = sanitizeScriptText(primary.meaning, lang);
-    steps = [guide.steps[0]];
+    insight = sanitizeScriptText(primary.interpretations.modern, lang);
+    steps = [(knowledge.playbook?.steps[lang] ?? guide.steps)[0]];
   } else if (intent === 'give_story' && primary) {
     opening = sanitizeScriptText(
       lang === 'bn'

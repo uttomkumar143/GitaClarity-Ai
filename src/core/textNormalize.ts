@@ -62,6 +62,12 @@ export function normalizePhoneticVariants(raw: string): string {
     // Gita variants
     .replace(/(?:গিতা|গীতা|गीता)/g, 'গীতা')
     .replace(/\b(?:gita|gitar|geeta|geetar)\b/g, 'গীতা')
+    // Banglish / Hinglish / BN student & study variants (search-only)
+    .replace(/(?:পরা\s*লেখাই|পড়া\s*লেখাই|পরালেখা|পড়া\s*শুনা|পড়াশুনা|পড়াশোনায়|পড়াশোনা|পড়ালেখায়)/g, 'পড়ালেখা')
+    .replace(/\b(?:poralekha|pora\s+lekha|porasuna|pora\s+suna|porasona|padhai|parhai)\b/g, 'পড়ালেখা')
+    // Emotional pain / suffering normalization (separate from death/bereavement)
+    .replace(/(?:অনেক\s+কষ্টে\s+আছি|খুব\s+কষ্টে\s+আছি|কষ্টে\s+আছি|খুব\s+কষ্ট\s+হচ্ছে|অনেক\s+কষ্ট\s+হচ্ছে)/g, 'অনেক কষ্টে আছি')
+    .replace(/\b(?:koste\s+achi|koshte\s+achi|onek\s+kosto|khub\s+koshto|khub\s+kosto)\b/g, 'অনেক কষ্টে আছি')
     // Banglish / Hinglish factual vocabulary
     .replace(/\b(?:baba\s+ma|ma\s+baba|mata\s+pita|pita\s+mata)\b/g, 'পিতা মাতা')
     .replace(/\b(?:oddhay|odhyay|adhyaya|adhyay)\b/g, 'অধ্যায়')

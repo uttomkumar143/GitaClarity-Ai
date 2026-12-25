@@ -515,3 +515,121 @@ test('v8.0 red-team regression: obfuscated crisis, domestic abuse, nukta bugs, B
   assert.equal(stockBn.outOfScope, true);
   assert.equal(stockBn.outOfScopeCategory, 'financial_tips');
 });
+
+test('deep knowledge engine regressions: pain comfort, simplify filter, action plan, study phonetics & FTS5 suppression', async () => {
+  // 0. Playbook count updated (78 -> 81) and ALL playbooks lead with Krishna-spoken verses
+  assert.ok(PLAYBOOK_STATS.total >= 81, `Expected >= 81 playbooks, got ${PLAYBOOK_STATS.total}`);
+  for (const pb of UPADESH_PLAYBOOKS) {
+    assert.equal(getVerseSpeaker(pb.verseIds[0]), 'krishna', `playbook:${pb.id} first=${pb.verseIds[0]}`);
+  }
+
+  // Simulated hostile FTS5 ranks matching the old live bugs
+  const hostilePainFts = new Map<string, number>([
+    ['BG-2.28', 1],
+    ['BG-18.8', 2],
+    ['BG-2.14', 5],
+  ]);
+  const hostileStudyFts = new Map<string, number>([
+    ['BG-16.15', 1],
+    ['BG-7.5', 2],
+    ['BG-18.54', 3],
+  ]);
+
+  // 1. "অনেক কষ্টে আছি" -> compassionate Krishna counsel, NEVER BG-2.28 or BG-18.8 (even with hostile FTS5)
+  const q1 = await runAskKrishnaEngine(
+    {
+      question: 'অনেক কষ্টে আছি',
+      lang: 'bn',
+      lens: 'modern',
+      addressStyle: 'partha',
+      depth: 'full',
+      externalLexicalRanks: hostilePainFts,
+    },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(q1.lowConfidence, false);
+  assert.ok(q1.verses.length >= 2);
+  assert.equal(q1.verses[0].speaker, 'krishna');
+  assert.equal(q1.verses.some((v) => v.id === 'BG-2.28' || v.id === 'BG-18.8'), false, `Unexpected pain verses: ${q1.verses.map((v) => v.id).join(',')}`);
+  assert.ok(q1.verses.some((v) => v.id === 'BG-2.14' || v.id === 'BG-9.22' || v.id === 'BG-6.5'));
+  assert.equal(isScriptMatch(q1.opening, 'bn'), true);
+  assert.equal(isScriptMatch(q1.insight, 'bn'), true);
+  assert.equal(/\*(?!\*)/.test(q1.opening + q1.insight), false, 'Stray markdown asterisk in Q1 prose');
+
+  // 2. "আরও সহজ করে বলো" after prior BG-2.28 / BG-18.8 -> drops bad prior verses & returns plain-language summary
+  const q2 = await runAskKrishnaEngine(
+    {
+      question: 'আরও সহজ করে বলো',
+      lang: 'bn',
+      lens: 'modern',
+      addressStyle: 'partha',
+      depth: 'full',
+      externalLexicalRanks: hostilePainFts,
+      history: [
+        { role: 'user', text: 'অনেক কষ্টে আছি' },
+        { role: 'assistant', verseIds: ['BG-2.28', 'BG-18.8'], emotion: 'grief_loss' },
+      ],
+    },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(q2.intent, 'simplify');
+  assert.equal(q2.lowConfidence, false);
+  assert.ok(q2.verses.length >= 1);
+  assert.equal(q2.verses[0].speaker, 'krishna');
+  assert.equal(q2.verses.some((v) => v.id === 'BG-2.28' || v.id === 'BG-18.8'), false, `Simplify parroted bad prior verses: ${q2.verses.map((v) => v.id).join(',')}`);
+  assert.ok(q2.simpleSummary && q2.simpleSummary.trim().length > 20);
+  assert.equal(isScriptMatch(q2.simpleSummary, 'bn'), true);
+  assert.equal(/\*(?!\*)/.test(q2.simpleSummary + q2.insight), false, 'Stray markdown asterisk in Q2 prose');
+
+  // 3. "আজ আমি ঠিক কী করব?" -> intent: action_plan, 3 concrete steps, Krishna primary, NO Arjuna despair
+  const q3 = await runAskKrishnaEngine(
+    { question: 'আজ আমি ঠিক কী করব?', lang: 'bn', lens: 'modern', addressStyle: 'partha', depth: 'full' },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(q3.intent, 'action_plan');
+  assert.equal(q3.lowConfidence, false);
+  assert.equal(q3.steps.length, 3);
+  assert.equal(q3.verses[0].speaker, 'krishna');
+  assert.equal(q3.verses.some((v) => v.id === 'BG-1.28' || v.id === 'BG-1.32' || v.id === 'BG-2.7'), false, `Action plan surfaced Arjuna despair: ${q3.verses.map((v) => v.id).join(',')}`);
+  assert.equal(isScriptMatch(q3.opening, 'bn'), true);
+
+  // 4. "আমি পরা লেখাই খারাপ এখন কি করব" -> study/effort Krishna focus verses, NEVER BG-16.15 or BG-7.5
+  const q4 = await runAskKrishnaEngine(
+    {
+      question: 'আমি পরা লেখাই খারাপ এখন কি করব',
+      lang: 'bn',
+      lens: 'modern',
+      addressStyle: 'partha',
+      depth: 'full',
+      externalLexicalRanks: hostileStudyFts,
+    },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(q4.lowConfidence, false);
+  assert.equal(q4.verses[0].speaker, 'krishna');
+  assert.equal(q4.verses.some((v) => v.id === 'BG-16.15' || v.id === 'BG-7.5'), false, `Study query returned misfit verse: ${q4.verses.map((v) => v.id).join(',')}`);
+  assert.ok(q4.verses.some((v) => v.id === 'BG-2.47' || v.id === 'BG-6.5' || v.id === 'BG-6.35'));
+  assert.equal(q4.steps.length, 3);
+  assert.equal(isScriptMatch(q4.opening, 'bn'), true);
+
+  // 5. Explicit death & explicit BG-16.15 queries still bypass suitability negative exclusions
+  const explicit1615 = await runAskKrishnaEngine(
+    { question: 'BG 16.15', lang: 'en', lens: 'modern', addressStyle: 'partha', depth: 'full' },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(explicit1615.verses[0]?.id, 'BG-16.15');
+
+  const deathQuery = await runAskKrishnaEngine(
+    { question: 'মারা যাওয়ার পর আত্মার কী হয়?', lang: 'bn', lens: 'modern', addressStyle: 'partha', depth: 'full' },
+    SEMANTIC_INDEX,
+    resolveLocal
+  );
+  assert.equal(deathQuery.lowConfidence, false);
+  assert.ok(deathQuery.verses.some((v) => v.id === 'BG-2.20'));
+});
+
