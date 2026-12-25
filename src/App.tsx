@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   CheckSquare,
@@ -30,12 +30,15 @@ import { VerseReader } from './components/VerseReader';
 import { DecisionEngine } from './components/DecisionEngine';
 import { TopicHub } from './components/TopicHub';
 import { MemoryGraph } from './components/MemoryGraph';
-import { MeditateJournal } from './components/MeditateJournal';
 import { ActionLog } from './components/ActionLog';
 import { MyGitaDashboard } from './components/MyGitaDashboard';
 import { SettingsView } from './components/SettingsView';
 import { ShareCard } from './components/ShareCard';
 import { OfflineBanner } from './components/PWAInstallButton';
+
+const DhyanaJournalView = lazy(() =>
+  import('./components/DhyanaJournalView').then((m) => ({ default: m.DhyanaJournalView }))
+);
 import { VERIFIED_VERSES } from './data/verses';
 import { UI_STRINGS } from './data/translations';
 import { getDailyFiveVerses } from './utils/matcher';
@@ -502,6 +505,7 @@ export default function App() {
               onOpenVerse={openVerseInLibrary}
               onShareVerse={openShareVerse}
               onAddSankalpa={addSingleTask}
+              onOpenDhyana={() => navigate('meditate')}
             />
           )}
 
@@ -563,6 +567,7 @@ export default function App() {
                 setInitialAskQuestion(prompt);
                 navigate('ask');
               }}
+              onOpenDhyana={() => navigate('meditate')}
             />
           )}
 
@@ -576,12 +581,19 @@ export default function App() {
           )}
 
           {route === 'meditate' && (
-            <MeditateJournal
-              language={lang}
-              journalEntries={state.journalEntries}
-              onAddEntry={addJournalEntry}
-              onDeleteEntry={deleteJournalEntry}
-            />
+            <Suspense
+              fallback={
+                <div className="max-w-3xl mx-auto rounded-2xl bg-[#0A1020] border border-[#C89B3C]/25 p-10 text-center text-sm text-[#E9C87A]">
+                  {lang === 'bn'
+                    ? 'ধ্যান ও ব্যক্তিগত জার্নাল খুলছে…'
+                    : lang === 'hi'
+                      ? 'ध्यान एवं व्यक्तिगत जर्नल खुल रहा है…'
+                      : 'Opening Dhyana & Journal…'}
+                </div>
+              }
+            >
+              <DhyanaJournalView language={lang} onOpenVerse={openVerseInLibrary} />
+            </Suspense>
           )}
 
           {route === 'actions' && (
@@ -611,6 +623,7 @@ export default function App() {
               onOpenVerse={openVerseInLibrary}
               onToggleSave={toggleSaveVerse}
               onDeleteDecision={deleteDecision}
+              onOpenDhyana={() => navigate('meditate')}
             />
           )}
 

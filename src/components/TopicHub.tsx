@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { ArrowRight, Compass, Layers, MessageCircleHeart } from 'lucide-react';
+import { ArrowRight, Compass, Layers, MessageCircleHeart, Wind } from 'lucide-react';
 import { TOPIC_HUBS } from '../data/starters';
 import { getVerifiedVerseById } from '../data/verses';
 import { UI_STRINGS } from '../data/translations';
@@ -14,9 +14,10 @@ interface TopicHubProps {
   initialTopicId?: TopicId;
   onOpenVerse: (verseId: string) => void;
   onAskTopic?: (prompt: string) => void;
+  onOpenDhyana?: () => void;
 }
 
-export function TopicHub({ language, initialTopicId, onOpenVerse, onAskTopic }: TopicHubProps) {
+export function TopicHub({ language, initialTopicId, onOpenVerse, onAskTopic, onOpenDhyana }: TopicHubProps) {
   const s = UI_STRINGS[language].topics;
   const [activeTopic, setActiveTopic] = useState<TopicId>(initialTopicId || 'anxiety');
   const [mode, setMode] = useState<'themes' | 'atlas'>('themes');
@@ -77,33 +78,45 @@ export function TopicHub({ language, initialTopicId, onOpenVerse, onAskTopic }: 
           </p>
         </div>
 
-        <div className="inline-flex p-1 rounded-xl bg-[var(--surface)] border border-[var(--line)] shrink-0">
-          <button
-            type="button"
-            onClick={() => setMode('themes')}
-            aria-pressed={mode === 'themes'}
-            className={`inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer transition-colors ${
-              mode === 'themes'
-                ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-            }`}
-          >
-            <Layers className="w-4 h-4" aria-hidden="true" />
-            {modeLabels.themes}
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('atlas')}
-            aria-pressed={mode === 'atlas'}
-            className={`inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer transition-colors ${
-              mode === 'atlas'
-                ? 'bg-gradient-to-r from-[#C89B3C] to-[#E9C87A] text-[#070B14]'
-                : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-            }`}
-          >
-            <Compass className="w-4 h-4" aria-hidden="true" />
-            {modeLabels.atlas}
-          </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="inline-flex p-1 rounded-xl bg-[var(--surface)] border border-[var(--line)]">
+            <button
+              type="button"
+              onClick={() => setMode('themes')}
+              aria-pressed={mode === 'themes'}
+              className={`inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer transition-colors ${
+                mode === 'themes'
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
+            >
+              <Layers className="w-4 h-4" aria-hidden="true" />
+              {modeLabels.themes}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('atlas')}
+              aria-pressed={mode === 'atlas'}
+              className={`inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer transition-colors ${
+                mode === 'atlas'
+                  ? 'bg-gradient-to-r from-[#C89B3C] to-[#E9C87A] text-[#070B14]'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
+            >
+              <Compass className="w-4 h-4" aria-hidden="true" />
+              {modeLabels.atlas}
+            </button>
+          </div>
+          {onOpenDhyana && (
+            <button
+              type="button"
+              onClick={onOpenDhyana}
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl border border-[#F5C563]/40 bg-[#F5C563]/10 text-[#F7CE68] text-xs font-medium hover:bg-[#F5C563]/20 cursor-pointer"
+            >
+              <Wind className="w-3.5 h-3.5" aria-hidden="true" />
+              {language === 'bn' ? 'ধ্যান ও জার্নাল' : language === 'hi' ? 'ध्यान व जर्नल' : 'Dhyana & Journal'}
+            </button>
+          )}
         </div>
       </header>
 

@@ -73,6 +73,7 @@ interface AskKrishnaChatProps {
   onOpenVerse: (verseId: string) => void;
   onShareVerse: (verse: VerseRecord, counselExcerpt?: string) => void;
   onAddSankalpa: (task: ActionTask) => void;
+  onOpenDhyana?: () => void;
 }
 
 interface SpeechRecognitionLike {
@@ -474,6 +475,7 @@ export function AskKrishnaChat({
   onOpenVerse,
   onShareVerse,
   onAddSankalpa,
+  onOpenDhyana,
 }: AskKrishnaChatProps) {
   const c = COPY[language];
   const fLabels = FOLLOWUP_LABELS[language];
@@ -1074,7 +1076,23 @@ export function AskKrishnaChat({
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {onOpenDhyana && (
+                      <button
+                        type="button"
+                        onClick={onOpenDhyana}
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-full border border-[#F5C563]/35 bg-[#F5C563]/10 text-[#F7CE68] text-xs font-medium hover:bg-[#F5C563]/20 cursor-pointer whitespace-nowrap"
+                      >
+                        <Wind className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>
+                          {language === 'bn'
+                            ? 'ধ্যান ও জার্নাল'
+                            : language === 'hi'
+                              ? 'ध्यान व जर्नल'
+                              : 'Dhyana & Journal'}
+                        </span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => setShowHistory((v) => !v)}

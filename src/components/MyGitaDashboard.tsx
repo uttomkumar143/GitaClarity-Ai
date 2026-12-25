@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Bookmark, Check, NotebookPen, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, NotebookPen, Sparkles, Trash2, Wind } from 'lucide-react';
 import { EDITION_TOTAL_VERSES } from '../data/chapters';
 import { VERIFIED_VERSES, getVerifiedVerseById } from '../data/verses';
 import { UI_STRINGS } from '../data/translations';
@@ -23,6 +23,7 @@ interface MyGitaDashboardProps {
   onOpenVerse: (verseId: string) => void;
   onToggleSave: (verseId: string) => void;
   onDeleteDecision: (id: string) => void;
+  onOpenDhyana?: () => void;
 }
 
 export function MyGitaDashboard({
@@ -37,6 +38,7 @@ export function MyGitaDashboard({
   onOpenVerse,
   onToggleSave,
   onDeleteDecision,
+  onOpenDhyana,
 }: MyGitaDashboardProps) {
   const s = UI_STRINGS[language].mygita;
   const lastVerse = getVerifiedVerseById(lastReadVerseId) || VERIFIED_VERSES[0];
@@ -109,11 +111,27 @@ export function MyGitaDashboard({
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 animate-gentle-rise">
-      <header className="space-y-1.5">
-        <h1 className="font-serif-display text-3xl sm:text-4xl font-semibold text-[var(--ink)]">
-          {s.title}
-        </h1>
-        <p className="text-sm sm:text-base text-[var(--ink-muted)]">{s.subtitle}</p>
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="space-y-1.5">
+          <h1 className="font-serif-display text-3xl sm:text-4xl font-semibold text-[var(--ink)]">
+            {s.title}
+          </h1>
+          <p className="text-sm sm:text-base text-[var(--ink-muted)]">{s.subtitle}</p>
+        </div>
+        {onOpenDhyana && (
+          <button
+            type="button"
+            onClick={onOpenDhyana}
+            className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl border border-[#F5C563]/45 bg-[#F5C563]/10 text-[#F7CE68] text-xs sm:text-sm font-medium hover:bg-[#F5C563]/20 cursor-pointer shrink-0 self-start sm:self-auto"
+          >
+            <Wind className="w-4 h-4" aria-hidden="true" />
+            {language === 'bn'
+              ? 'ধ্যান ও ব্যক্তিগত জার্নাল'
+              : language === 'hi'
+                ? 'ध्यान और जर्नल'
+                : 'Dhyana & Journal'}
+          </button>
+        )}
       </header>
 
       {/* Reading Progress Ring Card */}

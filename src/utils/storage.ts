@@ -13,6 +13,8 @@ export const APP_STORAGE_KEYS = [
   'gitaclarity_bookmarks_v1',
   'gitaclarity_mood_log_v1',
   'gitaclarity_daily_checkin_v1',
+  'gitaclarity_journal_v1',
+  'gitaclarity_dhyana_sessions_v1',
 ] as const;
 
 export function getTodayIsoDate(): string {
