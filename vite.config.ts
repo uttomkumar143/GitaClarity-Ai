@@ -75,6 +75,11 @@ export default defineConfig(() => {
           codeSplitting: {
             groups: [
               {
+                name: 'core-meta',
+                test: /src[\\/](data[\\/]chapters|utils[\\/]checksum)\.ts$/,
+                priority: 35,
+              },
+              {
                 name: 'vendor-react',
                 test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
                 priority: 30,

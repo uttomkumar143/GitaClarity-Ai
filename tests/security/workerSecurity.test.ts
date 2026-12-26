@@ -324,3 +324,122 @@ test('BUG-API-01: GET /api/v1/sync?since=0 chunks D1 IN(...) queries to <= 80 bo
   assert.equal(body.events.length, 200);
   assert.ok(maxParamsSeen.value <= 80, `Expected <= 80 SQL bound params per query, saw ${maxParamsSeen.value}`);
 });
+
+test('Phase 4 D1 chunking boundaries: 0, 1, 79, 80, 81, 100, 200, 700 records have 0 skips, 0 dups & <= 80 SQL params', async () => {
+  const { FEATURED_BG_2_47 } = await import('../../src/data/featuredVerse');
+  const { computeVerseChecksum } = await import('../../src/utils/checksum');
+  const { CHAPTERS } = await import('../../src/data/chapters');
+  assert.equal(
+    computeVerseChecksum(FEATURED_BG_2_47.id, FEATURED_BG_2_47.sanskrit, FEATURED_BG_2_47.editionId),
+    FEATURED_BG_2_47.checksum,
+    'FEATURED_BG_2_47 checksum must match canonical corpus'
+  );
+
+  // Build exact canonical 700 verse IDs from CHAPTERS
+  const all700Ids: Array<{ id: string; chapter: number; verse: number }> = [];
+  for (const ch of CHAPTERS) {
+    for (let v = 1; v <= ch.verseCount; v++) {
+      all700Ids.push({ id: `BG-${ch.number}.${v}`, chapter: ch.number, verse: v });
+    }
+  }
+  assert.equal(all700Ids.length, 700);
+
+  const boundaries = [0, 1, 79, 80, 81, 100, 200, 700];
+  for (const count of boundaries) {
+    const slice = all700Ids.slice(0, count);
+    let maxParams = 0;
+    const makeRow = (x: { id: string; chapter: number; verse: number }) => ({
+      id: x.id,
+      edition_id: 'standard-700',
+      chapter: x.chapter,
+      verse: x.verse,
+      sanskrit: 's',
+      transliteration: 't',
+      context_bn: '', context_en: '', context_hi: '',
+      why_bn: '', why_en: '', why_hi: '',
+      not_mean_bn: '', not_mean_en: '', not_mean_hi: '',
+      keywords_json: '[]',
+      source_attribution: 'Verified',
+      status: 'PUBLISHED',
+      version: 1,
+      checksum: 'c',
+      updated_at: '2026-12-22T00:00:00Z',
+      withdrawn_at: null,
+    });
+    const db = {
+      prepare(sql: string) {
+        const norm = sql.replace(/\s+/g, ' ').trim();
+        return {
+          args: [] as unknown[],
+          bind(...args: unknown[]) {
+            this.args = args;
+            if (args.length > maxParams) maxParams = args.length;
+            if (args.length > 100) {
+              throw new Error(`D1_ERROR: too many SQL variables (${args.length})`);
+            }
+            return this;
+          },
+          async first<T>() {
+            if (norm.includes('corpus_versions')) {
+              return { version: '2026.12.v9', corpus_checksum: '3af73a8b1a7bf90c' } as unknown as T;
+            }
+            return null;
+          },
+          async all<T>() {
+            if (norm.includes('FROM verses v')) {
+              return { results: slice.map(makeRow) as unknown as T[] };
+            }
+            if (norm.includes('FROM sync_events')) {
+              return {
+                results: slice.slice(0, 200).map((x, idx) => ({
+                  seq: idx + 1,
+                  event_type: 'INSERT',
+                  verse_id: x.id,
+                  version: 1,
+                  checksum: 'c',
+                  created_at: '2026-12-22T00:00:00Z',
+                })) as unknown as T[],
+              };
+            }
+            if (norm.includes('FROM verses WHERE id IN')) {
+              const idSet = new Set(this.args as string[]);
+              return { results: slice.filter((x) => idSet.has(x.id)).map(makeRow) as unknown as T[] };
+            }
+            if (norm.includes('FROM translations')) {
+              return {
+                results: (this.args as string[]).map((id) => ({
+                  verse_id: id, language: 'en', text: 'Meaning', translator: 'T', license: 'L',
+                })) as unknown as T[],
+              };
+            }
+            return { results: [] as T[] };
+          },
+          async run() {
+            return { success: true };
+          },
+        };
+      },
+    };
+    const env = makeEnv(db as unknown as ReturnType<typeof createMockD1>);
+
+    const vRes = await app.request('/api/v1/verses', { method: 'GET' }, env);
+    assert.equal(vRes.status, 200, `verses failed for count=${count}`);
+    const vJson = (await vRes.json()) as { count: number; verses: Array<{ id: string; translation: { en: string } }> };
+    assert.equal(vJson.count, count, `verses count mismatch for ${count}`);
+    assert.equal(vJson.verses.length, count, `verses array mismatch for ${count}`);
+    assert.equal(new Set(vJson.verses.map((v) => v.id)).size, count, `duplicate verse IDs for ${count}`);
+    if (count > 0) {
+      assert.equal(vJson.verses.every((v) => v.translation.en === 'Meaning'), true, `missing hydrated translation for ${count}`);
+    }
+
+    const sRes = await app.request('/api/v1/sync?since=0', { method: 'GET' }, env);
+    assert.equal(sRes.status, 200, `sync failed for count=${count}`);
+    const sJson = (await sRes.json()) as { events: Array<{ verseId: string; verse: { id: string } | null }> };
+    const expectedSync = Math.min(count, 200);
+    assert.equal(sJson.events.length, expectedSync, `sync length mismatch for ${count}`);
+    assert.equal(new Set(sJson.events.map((e) => e.verseId)).size, expectedSync, `duplicate sync IDs for ${count}`);
+    assert.equal(sJson.events.every((e) => e.verse && e.verse.id === e.verseId), true, `missing hydrated sync verse for ${count}`);
+
+    assert.ok(maxParams <= 80, `max SQL params exceeded 80 (${maxParams}) for count=${count}`);
+  }
+});

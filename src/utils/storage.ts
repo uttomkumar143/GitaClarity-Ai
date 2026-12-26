@@ -1,6 +1,6 @@
 import { CORPUS_VERSION } from '../data/chapters';
 import type { AppPersistedState } from '../types/gita';
-import { validateImportedBackup } from './matcher';
+import { validateBackupShape as validateImportedBackup } from './checksum';
 
 const STORAGE_KEY = 'gitaclarity_state_v5';
 

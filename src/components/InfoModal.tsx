@@ -1,16 +1,16 @@
 import { ShieldCheck, X } from 'lucide-react';
-import { VERIFIED_VERSES } from '../data/verses';
 import type { Language } from '../types/gita';
 import type { InfoModalId } from './footer/CosmicFooter';
 
 interface InfoModalProps {
   infoId: InfoModalId;
   language: Language;
+  publishedCount?: number;
   onClose: () => void;
 }
 
-export function InfoModal({ infoId, language, onClose }: InfoModalProps) {
-  const count = VERIFIED_VERSES.length;
+export function InfoModal({ infoId, language, publishedCount, onClose }: InfoModalProps) {
+  const count = publishedCount ?? 700;
 
   const content: Record<Language, Record<InfoModalId, { title: string; paragraphs: string[] }>> = {
     en: {

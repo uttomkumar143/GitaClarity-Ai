@@ -20,28 +20,52 @@ import { DecisionJourney } from './components/decision-journey/DecisionJourney';
 import { DashboardPreview } from './components/dashboard-preview/DashboardPreview';
 import { TrustAuthenticity } from './components/trust/TrustAuthenticity';
 import { CosmicFooter, type InfoModalId } from './components/footer/CosmicFooter';
-import { InfoModal } from './components/InfoModal';
 import { TermsSafetyModal } from './components/TermsSafetyModal';
 import { SafetyGate } from './components/SafetyGate';
-import { AskKrishnaChat } from './components/AskKrishnaChat';
-import { DailySwipeDeck } from './components/DailySwipeDeck';
-import { DailyDilemma } from './components/DailyDilemma';
-import { VerseReader } from './components/VerseReader';
-import { DecisionEngine } from './components/DecisionEngine';
-import { TopicHub } from './components/TopicHub';
-import { MemoryGraph } from './components/MemoryGraph';
-import { ActionLog } from './components/ActionLog';
-import { MyGitaDashboard } from './components/MyGitaDashboard';
-import { SettingsView } from './components/SettingsView';
-import { ShareCard } from './components/ShareCard';
 import { OfflineBanner } from './components/PWAInstallButton';
 
+const InfoModal = lazy(() =>
+  import('./components/InfoModal').then((m) => ({ default: m.InfoModal }))
+);
+const AskKrishnaChat = lazy(() =>
+  import('./components/AskKrishnaChat').then((m) => ({ default: m.AskKrishnaChat }))
+);
+const DailySwipeDeck = lazy(() =>
+  import('./components/DailySwipeDeck').then((m) => ({ default: m.DailySwipeDeck }))
+);
+const DailyDilemma = lazy(() =>
+  import('./components/DailyDilemma').then((m) => ({ default: m.DailyDilemma }))
+);
+const VerseReader = lazy(() =>
+  import('./components/VerseReader').then((m) => ({ default: m.VerseReader }))
+);
+const DecisionEngine = lazy(() =>
+  import('./components/DecisionEngine').then((m) => ({ default: m.DecisionEngine }))
+);
+const TopicHub = lazy(() =>
+  import('./components/TopicHub').then((m) => ({ default: m.TopicHub }))
+);
+const MemoryGraph = lazy(() =>
+  import('./components/MemoryGraph').then((m) => ({ default: m.MemoryGraph }))
+);
+const ActionLog = lazy(() =>
+  import('./components/ActionLog').then((m) => ({ default: m.ActionLog }))
+);
+const MyGitaDashboard = lazy(() =>
+  import('./components/MyGitaDashboard').then((m) => ({ default: m.MyGitaDashboard }))
+);
+const SettingsView = lazy(() =>
+  import('./components/SettingsView').then((m) => ({ default: m.SettingsView }))
+);
+const ShareCard = lazy(() =>
+  import('./components/ShareCard').then((m) => ({ default: m.ShareCard }))
+);
 const DhyanaJournalView = lazy(() =>
   import('./components/DhyanaJournalView').then((m) => ({ default: m.DhyanaJournalView }))
 );
-import { VERIFIED_VERSES } from './data/verses';
+
+import { FEATURED_BG_2_47 } from './data/featuredVerse';
 import { UI_STRINGS } from './data/translations';
-import { getDailyFiveVerses } from './utils/matcher';
 import {
   clearAllPersistedState,
   exportStateAsJson,
@@ -117,27 +141,68 @@ export default function App() {
     savePersistedState(state);
   }, [state]);
 
-  // Silently sync verified knowledge updates & withdrawals when remote URL is configured
+  // Load full 700-verse offline corpus asynchronously (on idle or first non-home route) so Home boots fast.
+  const baseVersesRef = useRef<VerseRecord[] | null>(null);
+  const corpusLoadPromiseRef = useRef<Promise<VerseRecord[]> | null>(null);
+  const [corpusReady, setCorpusReady] = useState(false);
   const [syncedVerses, setSyncedVerses] = useState<VerseRecord[]>(() =>
-    applySyncedOverlay(VERIFIED_VERSES, loadSyncedOverlay())
+    applySyncedOverlay([FEATURED_BG_2_47], loadSyncedOverlay())
   );
+
+  const ensureCorpusLoaded = () => {
+    if (baseVersesRef.current) return Promise.resolve(baseVersesRef.current);
+    if (!corpusLoadPromiseRef.current) {
+      corpusLoadPromiseRef.current = import('./data/verses').then((mod) => {
+        baseVersesRef.current = mod.VERIFIED_VERSES;
+        const merged = applySyncedOverlay(mod.VERIFIED_VERSES, loadSyncedOverlay());
+        setSyncedVerses(merged);
+        setCorpusReady(true);
+        return mod.VERIFIED_VERSES;
+      });
+    }
+    return corpusLoadPromiseRef.current;
+  };
+
+  useEffect(() => {
+    if (route !== 'home' && !baseVersesRef.current) {
+      void ensureCorpusLoaded();
+    }
+  }, [route]);
 
   useEffect(() => {
     let active = true;
-    void syncVerifiedKnowledge().then((result) => {
-      if (!active || result.status !== 'synced') return;
-      const merged = applySyncedOverlay(VERIFIED_VERSES, result.overlay);
-      setSyncedVerses(merged);
-      if (result.overlay.corpusVersion) {
-        setState((prev) =>
-          prev.corpusVersion !== result.overlay.corpusVersion
-            ? { ...prev, corpusVersion: result.overlay.corpusVersion }
-            : prev
-        );
-      }
-    });
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const startBackgroundWork = () => {
+      void ensureCorpusLoaded().then((fullBase) => {
+        if (!active) return;
+        void syncVerifiedKnowledge().then((result) => {
+          if (!active || result.status !== 'synced') return;
+          const merged = applySyncedOverlay(fullBase, result.overlay);
+          setSyncedVerses(merged);
+          if (result.overlay.corpusVersion) {
+            setState((prev) =>
+              prev.corpusVersion !== result.overlay.corpusVersion
+                ? { ...prev, corpusVersion: result.overlay.corpusVersion }
+                : prev
+            );
+          }
+        });
+      });
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(startBackgroundWork, { timeout: 3500 });
+      return () => {
+        active = false;
+        if (typeof win.cancelIdleCallback === 'function') win.cancelIdleCallback(id);
+      };
+    }
+    const timer = window.setTimeout(startBackgroundWork, 2500);
     return () => {
       active = false;
+      window.clearTimeout(timer);
     };
   }, []);
 
@@ -204,9 +269,10 @@ export default function App() {
   };
 
   const openVerseInLibrary = (verseId: string) => {
-    if (!syncedVerses.some((v) => v.id === verseId && v.status === 'PUBLISHED')) return;
+    if (corpusReady && !syncedVerses.some((v) => v.id === verseId && v.status === 'PUBLISHED')) return;
     setActiveVerseId(verseId);
     setState((prev) => ({ ...prev, lastReadVerseId: verseId }));
+    void ensureCorpusLoaded();
     navigate('library');
   };
 
@@ -361,9 +427,18 @@ export default function App() {
     setActiveVerseId(restored.lastReadVerseId || 'BG-2.47');
   };
 
-  const dailyFive = getDailyFiveVerses(undefined, syncedVerses);
+  const publishedCount = corpusReady ? syncedVerses.length : 700;
   const featuredDaily =
-    syncedVerses.find((v) => v.id === 'BG-2.47') || dailyFive[0] || syncedVerses[0] || VERIFIED_VERSES[0];
+    syncedVerses.find((v) => v.id === 'BG-2.47') || syncedVerses[0] || FEATURED_BG_2_47;
+  const routeLoadingFallback = (
+    <div className="max-w-3xl mx-auto rounded-2xl bg-[#0A1020] border border-[#C89B3C]/25 p-10 text-center text-sm text-[#E9C87A]">
+      {lang === 'bn'
+        ? 'প্রামাণিক গীতা অংশ খুলছে…'
+        : lang === 'hi'
+          ? 'प्रमाणित गीता अनुभाग खुल रहा है…'
+          : 'Opening verified Gita workspace…'}
+    </div>
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--canvas)] text-[var(--ink)] pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
@@ -443,7 +518,7 @@ export default function App() {
               <div className="lg:col-span-4">
                 <TrustAuthenticity
                   language={lang}
-                  publishedCount={syncedVerses.length}
+                  publishedCount={publishedCount}
                   onOpenSources={() => setInfoModal('sources')}
                 />
               </div>
@@ -493,6 +568,7 @@ export default function App() {
             })}
           </nav>
 
+          <Suspense fallback={routeLoadingFallback}>
           {route === 'ask' && (
             <AskKrishnaChat
               language={lang}
@@ -637,6 +713,7 @@ export default function App() {
               contentReportCount={state.contentReports.length}
             />
           )}
+          </Suspense>
         </main>
       )}
 
@@ -660,22 +737,27 @@ export default function App() {
         <TermsSafetyModal language={lang} onClose={() => setInfoModal(null)} />
       ) : (
         infoModal && (
-          <InfoModal
-            infoId={infoModal}
-            language={lang}
-            onClose={() => setInfoModal(null)}
-          />
+          <Suspense fallback={null}>
+            <InfoModal
+              infoId={infoModal}
+              language={lang}
+              publishedCount={publishedCount}
+              onClose={() => setInfoModal(null)}
+            />
+          </Suspense>
         )
       )}
 
       {/* Share Card Modal */}
       {sharePayload && (
-        <ShareCard
-          verse={sharePayload.verse}
-          counselExcerpt={sharePayload.counselExcerpt}
-          language={lang}
-          onClose={() => setSharePayload(null)}
-        />
+        <Suspense fallback={null}>
+          <ShareCard
+            verse={sharePayload.verse}
+            counselExcerpt={sharePayload.counselExcerpt}
+            language={lang}
+            onClose={() => setSharePayload(null)}
+          />
+        </Suspense>
       )}
 
       <OfflineBanner language={lang} />

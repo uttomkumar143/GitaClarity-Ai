@@ -1,19 +1,7 @@
+import { computeVerseChecksum } from '../utils/checksum';
 import type { VerseRecord } from '../types/gita';
 
-// Deterministic lightweight checksum for corpus integrity verification (RT-01)
-export function computeVerseChecksum(id: string, sanskrit: string, editionId: string): string {
-  const input = `${editionId}|${id}|${sanskrit}`;
-  let h1 = 0xdeadbeef ^ input.length;
-  let h2 = 0x41c6ce57 ^ input.length;
-  for (let i = 0; i < input.length; i++) {
-    const ch = input.charCodeAt(i);
-    h1 = Math.imul(h1 ^ ch, 2654435761);
-    h2 = Math.imul(h2 ^ ch, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return `${(h2 >>> 0).toString(16).padStart(8, '0')}${(h1 >>> 0).toString(16).padStart(8, '0')}`;
-}
+export { computeVerseChecksum };
 
 function makeVerse(v: Omit<VerseRecord, 'checksum' | 'editionId' | 'status' | 'sourceAttribution'>): VerseRecord {
   return {

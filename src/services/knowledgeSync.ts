@@ -1,5 +1,5 @@
 import { CHAPTERS, CORPUS_VERSION } from '../data/chapters';
-import { computeVerseChecksum } from '../data/verses';
+import { computeVerseChecksum } from '../utils/checksum';
 import type { Language, TopicId, VerseRecord } from '../types/gita';
 
 const SYNC_CACHE_KEY = 'gitaclarity_knowledge_overlay_v1';

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
-import { VERIFIED_VERSES } from '../../data/verses';
 import { TermsSafetyModal } from '../TermsSafetyModal';
 import type { Language } from '../../types/gita';
 
@@ -12,7 +11,7 @@ interface TrustAuthenticityProps {
 }
 
 export function TrustAuthenticity({ language, publishedCount: propCount, onOpenSources }: TrustAuthenticityProps) {
-  const publishedCount = propCount ?? VERIFIED_VERSES.length;
+  const publishedCount = propCount ?? 700;
   const [showTermsModal, setShowTermsModal] = useState(false);
 
   const copy = {
@@ -90,8 +89,8 @@ export function TrustAuthenticity({ language, publishedCount: propCount, onOpenS
           <button
             type="button"
             onClick={onOpenSources}
-            aria-label={copy.sourcesLink}
-            className="shrink-0 mx-auto sm:mx-0 group cursor-pointer focus:outline-none"
+            aria-label={`${copy.sealTop} ${copy.sealMid} ${copy.sealBot} — ${copy.sourcesLink}`}
+            className="shrink-0 mx-auto sm:mx-0 group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9C87A] rounded-full"
           >
             <svg
               aria-hidden="true"
