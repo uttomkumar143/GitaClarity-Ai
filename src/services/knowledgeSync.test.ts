@@ -96,7 +96,35 @@ test('worker validation strictly rejects out-of-range verse IDs and wildcard COR
   assert.equal(parseAllowedOrigins('*,https://app.example.com').has('https://app.example.com'), true);
 });
 
-test('syncVerifiedKnowledge paginates across 200-event pages and resets overlay on corpusVersion bump', async () => {
+test('syncVerifiedKnowledge paginates across Ed25519-signed 200-event pages, rejects unsigned payloads, and resets on corpusVersion bump', async () => {
+  const { signSyncEnvelope } = await import('../../worker/src/syncSigning');
+  const { bytesToBase64 } = await import('../core/textNormalize');
+
+  const kp = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify'])) as CryptoKeyPair;
+  const spkiB64 = bytesToBase64(new Uint8Array(await crypto.subtle.exportKey('spki', kp.publicKey)));
+  const pkcs8B64 = bytesToBase64(new Uint8Array(await crypto.subtle.exportKey('pkcs8', kp.privateKey)));
+  const now = Date.now();
+  const trustedKeys = [
+    {
+      kid: 'gc-test-2026-01',
+      algorithm: 'Ed25519' as const,
+      spkiBase64: spkiB64,
+      status: 'active' as const,
+      notBefore: new Date(now - 60_000).toISOString(),
+      expiresAt: new Date(now + 86_400_000).toISOString(),
+    },
+  ];
+
+  // Unsigned remote payload MUST be rejected (fail closed)
+  const unsignedRes = await syncVerifiedKnowledge({
+    baseUrl: 'https://gitaclarity-api.example.workers.dev',
+    trustedKeys,
+    fetchImpl: async () =>
+      new Response(JSON.stringify({ corpusVersion: '2026.12.v9', cursor: 1, events: [] }), { status: 200 }),
+  });
+  assert.equal(unsignedRes.status, 'rejected');
+  assert.equal(unsignedRes.reason, 'missing_envelope');
+
   const sample = VERIFIED_VERSES[0];
   const calls: string[] = [];
   const fakeFetch: typeof fetch = async (input) => {
@@ -112,37 +140,58 @@ test('syncVerifiedKnowledge paginates across 200-event pages and resets overlay 
         createdAt: '2026-12-22T00:00:00Z',
         verse: sample,
       }));
-      return new Response(JSON.stringify({ corpusVersion: '2026.12.v9', cursor: 200, events: page1 }), {
-        status: 200,
-      });
-    }
-    return new Response(
-      JSON.stringify({
+      const sig1 = await signSyncEnvelope({
+        privateKeyPkcs8Base64: pkcs8B64,
+        kid: 'gc-test-2026-01',
         corpusVersion: '2026.12.v9',
-        cursor: 205,
-        events: [
-          {
-            seq: 205,
-            type: 'INSERT' as const,
-            verseId: VERIFIED_VERSES[1].id,
-            version: 1,
-            checksum: VERIFIED_VERSES[1].checksum,
-            createdAt: '2026-12-22T00:01:00Z',
-            verse: VERIFIED_VERSES[1],
-          },
-        ],
-      }),
+        corpusChecksum: 'test-corpus',
+        previousCursor: 0,
+        cursor: 200,
+        events: page1,
+        issuedAt: new Date(now).toISOString(),
+      });
+      return new Response(
+        JSON.stringify({ corpusVersion: '2026.12.v9', corpusChecksum: 'test-corpus', cursor: 200, events: page1, signatureEnvelope: sig1 }),
+        { status: 200 }
+      );
+    }
+    const page2 = [
+      {
+        seq: 205,
+        type: 'INSERT' as const,
+        verseId: VERIFIED_VERSES[1].id,
+        version: 1,
+        checksum: VERIFIED_VERSES[1].checksum,
+        createdAt: '2026-12-22T00:01:00Z',
+        verse: VERIFIED_VERSES[1],
+      },
+    ];
+    const sig2 = await signSyncEnvelope({
+      privateKeyPkcs8Base64: pkcs8B64,
+      kid: 'gc-test-2026-01',
+      corpusVersion: '2026.12.v9',
+      corpusChecksum: 'test-corpus',
+      previousCursor: 200,
+      cursor: 205,
+      events: page2,
+      issuedAt: new Date(now + 1000).toISOString(),
+    });
+    return new Response(
+      JSON.stringify({ corpusVersion: '2026.12.v9', corpusChecksum: 'test-corpus', cursor: 205, events: page2, signatureEnvelope: sig2 }),
       { status: 200 }
     );
   };
 
   const res = await syncVerifiedKnowledge({
     baseUrl: 'https://gitaclarity-api.example.workers.dev',
+    trustedKeys,
     fetchImpl: fakeFetch,
+    nowMs: now + 2000,
   });
   assert.equal(res.status, 'synced');
   assert.equal(calls.length, 2);
   assert.equal(res.overlay.cursor, 205);
+  assert.equal(res.overlay.signingKid, 'gc-test-2026-01');
 
   const nextOverlay = reduceSyncEvents(res.overlay, {
     corpusVersion: '2026.12.v10',

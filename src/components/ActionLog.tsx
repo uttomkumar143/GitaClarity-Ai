@@ -3,7 +3,9 @@ import { CheckCircle2, Circle, Download, Plus, Trash2 } from 'lucide-react';
 import { getVerifiedVerseById } from '../data/verses';
 import { UI_STRINGS } from '../data/translations';
 import { sanitizeUserText } from '../utils/matcher';
-import type { ActionTask, Language } from '../types/gita';
+import { evaluateSafetyGate } from '../utils/safetyGate';
+import { SafetyGate } from './SafetyGate';
+import type { ActionTask, Language, SafetyResult } from '../types/gita';
 
 interface ActionLogProps {
   language: Language;
@@ -31,6 +33,7 @@ export function ActionLog({
   const [draftDuration, setDraftDuration] = useState('');
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
+  const [safetyResult, setSafetyResult] = useState<SafetyResult | null>(null);
 
   const completedCount = tasks.filter((t) => t.completed).length;
   const percent = tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
@@ -55,6 +58,12 @@ export function ActionLog({
     e.preventDefault();
     const clean = sanitizeUserText(draftTitle, 200);
     if (!clean) return;
+    const gate = evaluateSafetyGate(clean);
+    if (gate.triggered) {
+      setSafetyResult(gate);
+      setDraftTitle('');
+      return;
+    }
     onAddTask({
       id: `task-${Date.now()}`,
       title: clean,
@@ -65,6 +74,16 @@ export function ActionLog({
     });
     setDraftTitle('');
   };
+
+  if (safetyResult?.triggered) {
+    return (
+      <SafetyGate
+        language={language}
+        safetyResult={safetyResult}
+        onReturn={() => setSafetyResult(null)}
+      />
+    );
+  }
 
   const handleExportText = () => {
     const lines = tasks.map(

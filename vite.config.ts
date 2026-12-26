@@ -70,6 +70,7 @@ export default defineConfig(() => {
       },
     },
     build: {
+      sourcemap: false,
       rolldownOptions: {
         output: {
           codeSplitting: {

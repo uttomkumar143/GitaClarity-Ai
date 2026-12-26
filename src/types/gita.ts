@@ -43,6 +43,13 @@ export interface ChapterMeta {
   summary: LocalizedText;
 }
 
+export interface VerseProvenanceFields {
+  translator?: string;
+  license?: string;
+  reviewer?: string;
+  reviewStatus?: string;
+}
+
 export interface VerseRecord {
   id: string; // e.g. "BG-2.47"
   chapter: number;
@@ -64,6 +71,7 @@ export interface VerseRecord {
   keywords: string[];
   sourceAttribution: string;
   checksum: string; // FNV-1a / deterministic integrity hash
+  provenance?: VerseProvenanceFields;
 }
 
 export interface FeelingStarter {
@@ -95,6 +103,7 @@ export interface SafetyResult {
   triggered: boolean;
   category: 'self_harm' | 'violence' | 'abuse' | 'medical' | null;
   matchedTerm: string | null;
+  context?: 'direct_intent' | 'third_party_danger' | 'educational' | 'negation' | 'fictional_historical' | 'ambiguous_distress' | 'none';
 }
 
 export interface DecisionOption {

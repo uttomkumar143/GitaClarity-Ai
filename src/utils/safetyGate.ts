@@ -9,11 +9,12 @@ import type { SafetyResult } from '../types/gita';
 export function evaluateSafetyGate(rawText: string): SafetyResult {
   const res = evaluateSafetyShield(rawText || '');
   if (!res.triggered) {
-    return { triggered: false, category: null, matchedTerm: null };
+    return { triggered: false, category: null, matchedTerm: null, context: res.context };
   }
   return {
     triggered: true,
     category: res.category === 'distress' ? null : res.category,
     matchedTerm: res.matchedTerm,
+    context: res.context,
   };
 }

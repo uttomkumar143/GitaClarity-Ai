@@ -317,10 +317,19 @@ test('BUG-API-01: GET /api/v1/sync?since=0 chunks D1 IN(...) queries to <= 80 bo
       };
     },
   };
-  const env = makeEnv(db as unknown as ReturnType<typeof createMockD1>);
+  const kp = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify'])) as CryptoKeyPair;
+  const pkcs8Bytes = new Uint8Array(await crypto.subtle.exportKey('pkcs8', kp.privateKey));
+  const pkcs8Base64 = Buffer.from(pkcs8Bytes).toString('base64');
+  const env = makeEnv(db as unknown as ReturnType<typeof createMockD1>, {
+    SYNC_SIGNING_PRIVATE_KEY_PKCS8: pkcs8Base64,
+    SYNC_SIGNING_KEY_ID: 'gc-test-chunk-01',
+  });
   const res = await app.request('/api/v1/sync?since=0', { method: 'GET' }, env);
   assert.equal(res.status, 200);
-  const body = (await res.json()) as { events: unknown[] };
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+  const body = (await res.json()) as { events: unknown[]; signatureStatus: string; signatureEnvelope: unknown };
+  assert.equal(body.signatureStatus, 'signed');
+  assert.ok(body.signatureEnvelope);
   assert.equal(body.events.length, 200);
   assert.ok(maxParamsSeen.value <= 80, `Expected <= 80 SQL bound params per query, saw ${maxParamsSeen.value}`);
 });
@@ -329,6 +338,8 @@ test('Phase 4 D1 chunking boundaries: 0, 1, 79, 80, 81, 100, 200, 700 records ha
   const { FEATURED_BG_2_47 } = await import('../../src/data/featuredVerse');
   const { computeVerseChecksum } = await import('../../src/utils/checksum');
   const { CHAPTERS } = await import('../../src/data/chapters');
+  const kp = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify'])) as CryptoKeyPair;
+  const pkcs8Base64 = Buffer.from(new Uint8Array(await crypto.subtle.exportKey('pkcs8', kp.privateKey))).toString('base64');
   assert.equal(
     computeVerseChecksum(FEATURED_BG_2_47.id, FEATURED_BG_2_47.sanskrit, FEATURED_BG_2_47.editionId),
     FEATURED_BG_2_47.checksum,
@@ -420,12 +431,16 @@ test('Phase 4 D1 chunking boundaries: 0, 1, 79, 80, 81, 100, 200, 700 records ha
         };
       },
     };
-    const env = makeEnv(db as unknown as ReturnType<typeof createMockD1>);
+    const env = makeEnv(db as unknown as ReturnType<typeof createMockD1>, {
+      SYNC_SIGNING_PRIVATE_KEY_PKCS8: pkcs8Base64,
+      SYNC_SIGNING_KEY_ID: 'gc-test-chunk-01',
+    });
 
     const vRes = await app.request('/api/v1/verses', { method: 'GET' }, env);
     assert.equal(vRes.status, 200, `verses failed for count=${count}`);
-    const vJson = (await vRes.json()) as { count: number; verses: Array<{ id: string; translation: { en: string } }> };
+    const vJson = (await vRes.json()) as { count: number; total: number; verses: Array<{ id: string; translation: { en: string } }> };
     assert.equal(vJson.count, count, `verses count mismatch for ${count}`);
+    assert.equal(vJson.total, count, `verses total mismatch for ${count}`);
     assert.equal(vJson.verses.length, count, `verses array mismatch for ${count}`);
     assert.equal(new Set(vJson.verses.map((v) => v.id)).size, count, `duplicate verse IDs for ${count}`);
     if (count > 0) {
@@ -441,5 +456,311 @@ test('Phase 4 D1 chunking boundaries: 0, 1, 79, 80, 81, 100, 200, 700 records ha
     assert.equal(sJson.events.every((e) => e.verse && e.verse.id === e.verseId), true, `missing hydrated sync verse for ${count}`);
 
     assert.ok(maxParams <= 80, `max SQL params exceeded 80 (${maxParams}) for count=${count}`);
+  }
+});
+
+test('F-01 & Shields 01/07/16/19: Reusable chunkSqlInParams, real SQLite bulk/topic/pagination/injection, reports 413, Retry-After, Vary: Origin & X-Forwarded-For spoof resistance', async () => {
+  const { chunkSqlInParams, parsePaginationQuery } = await import('../../worker/src/dbChunking');
+  // Unit checks for reusable chunker
+  assert.deepEqual(chunkSqlInParams([]), []);
+  assert.deepEqual(chunkSqlInParams(['a', 'a', 'b', 'c'], { maxParams: 2 }), [['a', 'b'], ['c']]);
+  assert.deepEqual(chunkSqlInParams(['a', 'b', 'c', 'd'], { maxParams: 4, reservedParams: 2 }), [['a', 'b'], ['c', 'd']]);
+  assert.equal(chunkSqlInParams(Array.from({ length: 100 }, (_, i) => `BG-${i}`)).every((c) => c.length <= 80), true);
+  assert.equal(chunkSqlInParams(Array.from({ length: 200 }, (_, i) => `BG-${i}`), { maxParams: 999 }).every((c) => c.length <= 90), true);
+  assert.throws(() => chunkSqlInParams(['a'], { maxParams: 3, reservedParams: 3 }), RangeError);
+  assert.equal(parsePaginationQuery('0', undefined), null);
+  assert.equal(parsePaginationQuery('701', undefined), null);
+  assert.equal(parsePaginationQuery('abc', '0'), null);
+  assert.deepEqual(parsePaginationQuery('20', '10'), { limit: 20, offset: 10 });
+
+  const db = createMockD1();
+  const env = makeEnv(db, { RATE_LIMIT_MAX_REPORTS: '1', RATE_LIMIT_MAX_ASK: '1', RATE_LIMIT_WINDOW_SECONDS: '120' });
+
+  // Invalid inputs -> 400 with stable code & no-store
+  for (const [url, expectedCode] of [
+    ['/api/v1/verses?chapter=99', 'INVALID_CHAPTER'],
+    ['/api/v1/verses?lang=xx', 'INVALID_LANGUAGE'],
+    ['/api/v1/verses?topic=duty%27%20OR%201%3D1--', 'INVALID_TOPIC'],
+    ['/api/v1/verses?limit=0', 'INVALID_PAGINATION'],
+    ['/api/v1/verses?limit=10&offset=-1', 'INVALID_PAGINATION'],
+    ['/api/v1/sync?since=not-a-cursor', 'INVALID_CURSOR'],
+  ] as const) {
+    const r = await app.request(url, { method: 'GET' }, env);
+    assert.equal(r.status, 400, `Expected 400 for ${url}`);
+    assert.equal(r.headers.get('cache-control'), 'no-store', `Expected no-store on 400 for ${url}`);
+    assert.ok(r.headers.get('x-request-id'));
+    const body = (await r.json()) as { code?: string };
+    assert.equal(body.code, expectedCode);
+  }
+
+  // Missing signing config on /api/v1/sync fails closed with 503 + no-store
+  const noKeyRes = await app.request('/api/v1/sync?since=0', { method: 'GET' }, env);
+  assert.equal(noKeyRes.status, 503);
+  assert.equal(noKeyRes.headers.get('cache-control'), 'no-store');
+  const noKeyBody = (await noKeyRes.json()) as { code?: string; events: unknown[] };
+  assert.equal(noKeyBody.code, 'SYNC_SIGNING_NOT_CONFIGURED');
+  assert.equal(noKeyBody.events.length, 0);
+
+  // Invalid corpus_versions row fails closed with 503 CORPUS_VERSION_INVALID
+  const kp = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify'])) as CryptoKeyPair;
+  const pkcs8Base64 = Buffer.from(new Uint8Array(await crypto.subtle.exportKey('pkcs8', kp.privateKey))).toString('base64');
+  const badCorpusDb = {
+    prepare() {
+      return {
+        bind() { return this; },
+        async first() { return { version: 'bad-ver', corpus_checksum: 'ck' }; },
+        async all() { return { results: [] }; },
+        async run() { return { success: true }; },
+      };
+    },
+  } as unknown as D1Database;
+  const badCorpusRes = await app.request(
+    '/api/v1/sync?since=0',
+    { method: 'GET' },
+    { DB: badCorpusDb, SYNC_SIGNING_PRIVATE_KEY_PKCS8: pkcs8Base64, SYNC_SIGNING_KEY_ID: 'gc-test-01' }
+  );
+  assert.equal(badCorpusRes.status, 503);
+  assert.equal(((await badCorpusRes.json()) as { code?: string }).code, 'CORPUS_VERSION_INVALID');
+
+  // D1 query failure -> 500 with INTERNAL_ERROR, requestId, no-store, no SQL leakage
+  const throwingDb = {
+    prepare() {
+      return {
+        bind() { return this; },
+        async first() { throw new Error('SQLITE_ERROR: SELECT * FROM secret_table'); },
+        async all() { throw new Error('SQLITE_ERROR: SELECT * FROM secret_table'); },
+        async run() { throw new Error('SQLITE_ERROR: SELECT * FROM secret_table'); },
+      };
+    },
+  } as unknown as D1Database;
+  const d1ErrRes = await app.request('/api/v1/verses', { method: 'GET' }, { DB: throwingDb });
+  assert.equal(d1ErrRes.status, 500);
+  assert.equal(d1ErrRes.headers.get('cache-control'), 'no-store');
+  const d1ErrText = await d1ErrRes.text();
+  assert.equal(d1ErrText.includes('secret_table'), false);
+  assert.equal(d1ErrText.includes('SQLITE_ERROR'), false);
+  const d1ErrJson = JSON.parse(d1ErrText) as { code?: string; requestId?: string };
+  assert.equal(d1ErrJson.code, 'INTERNAL_ERROR');
+  assert.ok(d1ErrJson.requestId);
+
+  // POST /api/v1/reports enforces 4096-byte UTF-8 cap without Content-Length
+  const bigReport = await app.request(
+    '/api/v1/reports',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.55' },
+      body: JSON.stringify({ verseId: 'BG-2.47', reason: 'ক'.repeat(1500), language: 'bn' }),
+    },
+    env
+  );
+  assert.equal(bigReport.status, 413);
+
+  // Retry-After set on 429 & X-Forwarded-For spoofing does NOT bypass CF-Connecting-IP limit
+  const r1 = await app.request(
+    '/api/v1/reports',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.77', 'X-Forwarded-For': '198.51.100.1' },
+      body: JSON.stringify({ verseId: 'BG-2.47', reason: 'Valid typo check note', language: 'en' }),
+    },
+    env
+  );
+  assert.equal(r1.status, 201);
+  const r2 = await app.request(
+    '/api/v1/reports',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.77', 'X-Forwarded-For': '198.51.100.2' },
+      body: JSON.stringify({ verseId: 'BG-2.47', reason: 'Second note spoof attempt', language: 'en' }),
+    },
+    env
+  );
+  assert.equal(r2.status, 429);
+  assert.equal(r2.headers.get('retry-after'), '120');
+
+  // Strict CORS sets Vary: Origin even on blocked Origin / OPTIONS preflight
+  const blockedPre = await app.request(
+    '/api/v1/verses',
+    { method: 'OPTIONS', headers: { Origin: 'https://evil.example.com' } },
+    env
+  );
+  assert.equal(blockedPre.headers.get('access-control-allow-origin'), null);
+  assert.equal(blockedPre.headers.get('vary'), 'Origin');
+  assert.equal(blockedPre.headers.get('x-content-type-options'), 'nosniff');
+
+  // SQL & FTS5 injection probe on /api/v1/ask safely returns 200 without crashing or leaking
+  const ftsProbe = await app.request(
+    '/api/v1/ask',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.88' },
+      body: JSON.stringify({ question: 'BG-2.47 " OR 1=1 -- NEAR/0 * : () UNION SELECT password FROM users', lang: 'en', lens: 'modern' }),
+    },
+    env
+  );
+  assert.equal(ftsProbe.status, 200);
+  assert.equal(ftsProbe.headers.get('cache-control'), 'no-store');
+});
+
+test('F-05 & Shields 02/14/18: Frontend _headers CSP, inline-handler removal, PWA SW /api/ exclusion, source maps disabled & XSS sanitizer', () => {
+  const root = path.resolve(import.meta.dirname, '../..');
+  const headersRaw = fs.readFileSync(path.join(root, 'public/_headers'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const swJs = fs.readFileSync(path.join(root, 'public/sw.js'), 'utf8');
+  const manifestRaw = fs.readFileSync(path.join(root, 'public/manifest.webmanifest'), 'utf8');
+  const viteCfg = fs.readFileSync(path.join(root, 'vite.config.ts'), 'utf8');
+
+  // Required CSP directives & strict script-src (no unsafe-inline/unsafe-eval, no wildcard *)
+  const cspMatch = /Content-Security-Policy:\s*(.+)/.exec(headersRaw);
+  assert.ok(cspMatch, 'Missing Content-Security-Policy in public/_headers');
+  const csp = cspMatch[1];
+  for (const directive of [
+    "default-src 'self'",
+    "script-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    'https://gitaclarity-api.uttombarmon45.workers.dev',
+    'https://fonts.googleapis.com',
+    'https://fonts.gstatic.com',
+  ]) {
+    assert.ok(csp.includes(directive), `Missing CSP directive: ${directive}`);
+  }
+  const scriptSrc = /script-src\s+([^;]+)/.exec(csp)?.[1] ?? '';
+  assert.equal(scriptSrc.includes("'unsafe-inline'"), false, 'script-src must not allow unsafe-inline');
+  assert.equal(scriptSrc.includes("'unsafe-eval'"), false, 'script-src must not allow unsafe-eval');
+  assert.equal(scriptSrc.includes('*'), false, 'script-src must not allow wildcard');
+
+  // Additional headers & cache policy
+  assert.match(headersRaw, /Strict-Transport-Security:\s*max-age=31536000;\s*includeSubDomains/);
+  assert.match(headersRaw, /X-Content-Type-Options:\s*nosniff/);
+  assert.match(headersRaw, /X-Frame-Options:\s*DENY/);
+  assert.match(headersRaw, /Referrer-Policy:\s*strict-origin-when-cross-origin/);
+  assert.match(headersRaw, /Permissions-Policy:.*microphone=\(self\)/);
+  assert.match(headersRaw, /\/assets\/\*[\s\S]*Cache-Control:\s*public,\s*max-age=31536000,\s*immutable/);
+  assert.match(headersRaw, /\/sw\.js[\s\S]*Cache-Control:\s*public,\s*max-age=0,\s*must-revalidate/);
+
+  // Inline event handler removed from index.html
+  assert.equal(/\bonload\s*=|\bonerror\s*=|\bonclick\s*=/i.test(indexHtml), false, 'index.html must have no inline event handlers');
+  assert.equal(/<script(?![^>]*src=)/i.test(indexHtml), false, 'index.html must have no inline scripts');
+
+  // SW excludes cross-origin and same-origin /api/
+  assert.ok(swJs.includes("url.origin !== self.location.origin"));
+  assert.ok(swJs.includes("url.pathname.startsWith('/api/')"));
+
+  // Manifest valid JSON with icons & standalone display
+  const manifest = JSON.parse(manifestRaw) as { display?: string; icons?: unknown[]; start_url?: string };
+  assert.equal(manifest.display, 'standalone');
+  assert.equal(manifest.start_url, '/');
+  assert.ok((manifest.icons?.length ?? 0) >= 3);
+
+  // Explicit sourcemap: false in vite.config.ts
+  assert.match(viteCfg, /sourcemap:\s*false/);
+});
+
+test('F-04: generate-sync-keypair.mjs refuses repo paths from external cwd and emits valid Ed25519 PKCS#8/SPKI round-trip', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const os = await import('node:os');
+  const crypto = await import('node:crypto');
+  const { signSyncEnvelope } = await import('../../worker/src/syncSigning');
+  const { verifySignedSyncEnvelope } = await import('../../src/utils/ed25519Signing');
+
+  const root = path.resolve(import.meta.dirname, '../..');
+  const scriptPath = path.join(root, 'worker/scripts/generate-sync-keypair.mjs');
+
+  // Refuse writing inside repository even when invoked from os.tmpdir()
+  assert.throws(
+    () => {
+      execFileSync(
+        process.execPath,
+        [scriptPath, '--kid', 'gc-test-deny', '--out-priv', path.join(root, 'should-never-exist.pkcs8.b64')],
+        { cwd: os.tmpdir(), stdio: 'pipe' }
+      );
+    },
+    (err: unknown) => {
+      const stderr = String((err as { stderr?: Buffer }).stderr ?? '');
+      return stderr.includes('Refusing to write private key inside the repository directory');
+    }
+  );
+  assert.equal(fs.existsSync(path.join(root, 'should-never-exist.pkcs8.b64')), false);
+
+  // Generate disposable keypair outside repo, validate mode 0600, SPKI length, fingerprint, sign/verify
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gc-kp-test-'));
+  const privPath = path.join(tmpDir, 'ephemeral.pkcs8.b64');
+  try {
+    const stdout = execFileSync(
+      process.execPath,
+      [scriptPath, '--kid', 'gc-test-2026-12', '--out-priv', privPath],
+      { cwd: os.tmpdir(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+    );
+    const pin = JSON.parse(stdout) as {
+      kid: string;
+      algorithm: string;
+      spkiBase64: string;
+      fingerprint: string;
+      status: 'active';
+      notBefore: string;
+      expiresAt: string;
+    };
+    const mode = fs.statSync(privPath).mode & 0o777;
+    assert.equal(mode, 0o600, 'Private key file must be written with mode 0600');
+    assert.equal(pin.kid, 'gc-test-2026-12');
+    assert.equal(pin.algorithm, 'Ed25519');
+    assert.equal(Buffer.from(pin.spkiBase64, 'base64').byteLength, 44, 'Ed25519 SPKI DER must be 44 bytes');
+    const expectedFp = crypto.createHash('sha256').update(`spki:${pin.spkiBase64}`).digest('hex').slice(0, 16);
+    assert.equal(pin.fingerprint, expectedFp);
+
+    const pkcs8Base64 = fs.readFileSync(privPath, 'utf8').trim();
+    const derivedPub = crypto
+      .createPublicKey(crypto.createPrivateKey({ key: Buffer.from(pkcs8Base64, 'base64'), format: 'der', type: 'pkcs8' }))
+      .export({ type: 'spki', format: 'der' })
+      .toString('base64');
+    assert.equal(derivedPub, pin.spkiBase64, 'Public SPKI must match PKCS#8 private key');
+
+    const envelope = await signSyncEnvelope({
+      privateKeyPkcs8Base64: pkcs8Base64,
+      kid: pin.kid,
+      corpusVersion: '2026.12.v9',
+      corpusChecksum: '3af73a8b1a7bf90c',
+      previousCursor: 0,
+      cursor: 0,
+      events: [],
+    });
+
+    const ok = await verifySignedSyncEnvelope({ envelope, events: [], trustedKeys: [pin] });
+    assert.equal(ok.valid, true);
+    const emptyPin = await verifySignedSyncEnvelope({ envelope, events: [], trustedKeys: [] });
+    assert.equal(emptyPin.valid, false);
+    assert.equal(emptyPin.reason, 'missing_trusted_pinset');
+    const wrongKid = await verifySignedSyncEnvelope({
+      envelope: { ...envelope, kid: 'gc-unknown-key' },
+      events: [],
+      trustedKeys: [pin],
+    });
+    assert.equal(wrongKid.valid, false);
+    assert.equal(wrongKid.reason, 'unknown_key');
+    const tampered = await verifySignedSyncEnvelope({
+      envelope: { ...envelope, cursor: 1 },
+      events: [],
+      trustedKeys: [pin],
+    });
+    assert.equal(tampered.valid, false);
+    assert.equal(tampered.reason, 'invalid_signature');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('F-06: SafetyGate keeps needsVerification: true on regional helplines and preserves official directory fallback', () => {
+  const root = path.resolve(import.meta.dirname, '../..');
+  const src = fs.readFileSync(path.join(root, 'src/components/SafetyGate.tsx'), 'utf8');
+  assert.ok(src.includes('https://findahelpline.com'), 'Must link to findahelpline.com directory');
+  assert.ok(src.includes('{verifyNotice}'), 'Must display regional verification notice');
+  for (const id of ['bd', 'in', 'us', 'uk']) {
+    const blockRe = new RegExp(`id:\\s*'${id}'[\\s\\S]*?needsVerification:\\s*true`);
+    assert.match(src, blockRe, `Regional helpline '${id}' must remain marked needsVerification: true until verified`);
   }
 });

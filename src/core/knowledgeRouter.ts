@@ -1,7 +1,8 @@
 /**
  * Zero-API Knowledge Router matching user queries against:
  *  - 37 Doubt Resolvers (सংশয় নিবারণ)
- *  - 78 Shri Krishna Upadesh Playbooks
+ *  - 81 Shri Krishna Upadesh Playbooks
+ *  - 13 Provenance-Labeled Factual Q&A Entries + 108 Sacred Names
  *  - 16 Devanagari-verified Krishna Epithets + 22 Arjuna Q&As + Vibhuti/Vishwarupa
  *  - 44 Gita Tattvas + 18 Chapters + 3 Shatkas
  *  - 287 Essential Sanskrit Glossary Terms

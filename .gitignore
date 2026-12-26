@@ -7,4 +7,13 @@ coverage/
 .env*
 !.env.example
 .wrangler/
-
+.dev.vars*
+*.pem
+*.key
+*.p8
+*.pkcs8
+*.sqlite
+*.sqlite3
+*.db
+.vite/
+exports/

@@ -237,6 +237,7 @@ export function DecisionEngine({
   };
 
   const handleSaveDecision = () => {
+    if (runSafetyCheck(situation, factsVsAssumptions, withinControl, dutyAndImpact)) return;
     const record: DecisionRecord = {
       id: `dec-${Date.now()}`,
       createdAt: new Date().toISOString(),

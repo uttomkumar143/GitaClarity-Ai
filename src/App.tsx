@@ -78,6 +78,7 @@ import {
   submitVerseReportRemote,
   syncVerifiedKnowledge,
 } from './services/knowledgeSync';
+import { containsAnyCrisisSignal } from './core/safetyShield';
 import type {
   ActionTask,
   AppPersistedState,
@@ -203,7 +204,7 @@ export default function App() {
       void ensureCorpusLoaded(false).then((fullBase) => {
         if (!active) return;
         void syncVerifiedKnowledge().then((result) => {
-          if (!active || result.status !== 'synced') return;
+          if (!active || (result.status !== 'synced' && result.status !== 'partial')) return;
           const merged = applySyncedOverlay(fullBase, result.overlay);
           commitMergedVerses(merged, routeRef.current !== 'home');
           if (result.overlay.corpusVersion) {
@@ -441,6 +442,9 @@ export default function App() {
   };
 
   const submitContentReport = (verseId: string, reason: string): Promise<'synced' | 'local_only'> => {
+    if (containsAnyCrisisSignal(reason)) {
+      return Promise.resolve('local_only');
+    }
     setState((prev) => ({
       ...prev,
       contentReports: [

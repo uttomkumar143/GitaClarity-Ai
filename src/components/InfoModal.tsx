@@ -1,4 +1,5 @@
 import { ShieldCheck, X } from 'lucide-react';
+import { resolveApiBaseUrl } from '../services/knowledgeSync';
 import type { Language } from '../types/gita';
 import type { InfoModalId } from './footer/CosmicFooter';
 
@@ -6,11 +7,19 @@ interface InfoModalProps {
   infoId: InfoModalId;
   language: Language;
   publishedCount?: number;
+  isOnlineServiceEnabled?: boolean;
   onClose: () => void;
 }
 
-export function InfoModal({ infoId, language, publishedCount, onClose }: InfoModalProps) {
+export function InfoModal({
+  infoId,
+  language,
+  publishedCount,
+  isOnlineServiceEnabled,
+  onClose,
+}: InfoModalProps) {
   const count = publishedCount ?? 700;
+  const onlineEnabled = isOnlineServiceEnabled ?? Boolean(resolveApiBaseUrl());
 
   const content: Record<Language, Record<InfoModalId, { title: string; paragraphs: string[] }>> = {
     en: {
@@ -23,10 +32,15 @@ export function InfoModal({ infoId, language, publishedCount, onClose }: InfoMod
       },
       privacy: {
         title: 'Privacy First',
-        paragraphs: [
-          'All your personal reflections, journal notes, saved verses, reading progress, and action steps stay saved privately on this device.',
-          'Nothing you write is sent to an external server or tracking service. You can download a personal backup copy or clear all your saved data anytime in Settings.',
-        ],
+        paragraphs: onlineEnabled
+          ? [
+              'Your journal entries, meditation sessions, mood logs, evening reflections, bookmark notes, action steps, decision records, reading progress, and full conversation history stay strictly on this device.',
+              'Only when you choose to interact online—asking a question in Ask Shri Krishna (along with brief recent turns of that chat), sending optional feedback or a verse issue report, playing audio, or using browser voice typing—that request is sent anonymously without any account, ads, or tracking. Acute crisis messages are never saved or sent. Download a personal backup or clear all saved data anytime in Settings.',
+            ]
+          : [
+              'Your journal entries, meditation sessions, mood logs, evening reflections, bookmark notes, action steps, decision records, reading progress, and conversation history stay strictly on this device.',
+              'In this offline-only build, your questions, feedback, and reports are not sent to any online service (voice typing, if you tap the microphone, uses your browser’s speech service). Acute crisis messages are never saved. You can export a personal backup or erase all saved data anytime in Settings.',
+            ],
       },
       terms: {
         title: 'Terms & Boundaries',
@@ -46,7 +60,9 @@ export function InfoModal({ infoId, language, publishedCount, onClose }: InfoMod
       contact: {
         title: 'Contact & Feedback',
         paragraphs: [
-          'Notice a translation nuance or note that deserves review? Open any verse in the Wisdom Library and tap the Report option to keep a review note on this device.',
+          onlineEnabled
+            ? 'Notice a translation nuance or note that deserves review? Open any verse in the Wisdom Library and tap Report—your note is saved on this device and, when online, sent anonymously for review (never containing crisis messages or private journals).'
+            : 'Notice a translation nuance or note that deserves review? Open any verse in the Wisdom Library and tap Report to keep a review note on this device.',
           'For general questions about editions, translations, or reading collaborations, write to support@gitaclarity.org.',
         ],
       },
@@ -61,10 +77,15 @@ export function InfoModal({ infoId, language, publishedCount, onClose }: InfoMod
       },
       privacy: {
         title: 'গোপনীয়তা সর্বোচ্চ অগ্রাধিকার',
-        paragraphs: [
-          'আপনার ব্যক্তিগত ভাবনা, জার্নাল নোট, সংরক্ষিত শ্লোক, পাঠের অগ্রগতি ও কাজের তালিকা কেবল আপনার এই ডিভাইসেই গোপনে সংরক্ষিত থাকে।',
-          'আপনার লেখা কোনো তথ্য বাইরে পাঠানো হয় না। সেটিংস থেকে যেকোনো সময় ব্যাকআপ সংরক্ষণ অথবা সব তথ্য মুছে ফেলতে পারবেন।',
-        ],
+        paragraphs: onlineEnabled
+          ? [
+              'আপনার জার্নাল লেখা, ধ্যানের সেশন, মনের অবস্থা, সান্ধ্য ভাবনা, বুকমার্ক নোট, কাজের তালিকা, সিদ্ধান্ত রেকর্ড, পাঠের অগ্রগতি ও সম্পূর্ণ কথোপকথনের ইতিহাস কেবল আপনার এই ডিভাইসেই সংরক্ষিত থাকে।',
+              'কেবল আপনি নিজে অনলাইনে ব্যবহার করলে—যেমন “শ্রীকৃষ্ণকে জিজ্ঞাসা” অংশে প্রশ্ন পাঠানো (ওই সংলাপের সাম্প্রতিক কয়েকটি বার্তাসহ), ঐচ্ছিক মতামত বা শ্লোক প্রতিবেদন জমা দেওয়া, অডিও চালানো বা মাইক্রোফোনে কথা বলা—তখন কোনো অ্যাকাউন্ট, বিজ্ঞাপন বা নজরদারি ছাড়াই সেই অনুরোধ গোপনে পাঠানো হয়। তীব্র সংকটপূর্ণ বার্তা কখনোই সংরক্ষণ বা বাইরে পাঠানো হয় না। সেটিংস থেকে যেকোনো সময় ব্যাকআপ নিতে অথবা সব তথ্য মুছে ফেলতে পারবেন।',
+            ]
+          : [
+              'আপনার জার্নাল লেখা, ধ্যানের সেশন, মনের অবস্থা, সান্ধ্য ভাবনা, বুকমার্ক নোট, কাজের তালিকা, সিদ্ধান্ত রেকর্ড, পাঠের অগ্রগতি ও কথোপকথনের ইতিহাস কেবল আপনার এই ডিভাইসেই সংরক্ষিত থাকে।',
+              'এই অফলাইন সংস্করণে আপনার প্রশ্ন, মতামত বা প্রতিবেদন কোনো অনলাইন সেবায় পাঠানো হয় না (তবে মাইক্রোফোন চাপলে আপনার ব্রাউজারের ভয়েস সেবা ব্যবহৃত হতে পারে)। তীব্র সংকটপূর্ণ বার্তা কখনোই সংরক্ষণ করা হয় না। সেটিংস থেকে যেকোনো সময় ব্যাকআপ সংরক্ষণ অথবা সব তথ্য মুছে ফেলতে পারবেন।',
+            ],
       },
       terms: {
         title: 'শর্তাবলি ও সীমাবদ্ধতা',
@@ -84,7 +105,9 @@ export function InfoModal({ infoId, language, publishedCount, onClose }: InfoMod
       contact: {
         title: 'যোগাযোগ ও মতামত',
         paragraphs: [
-          'কোনো অনুবাদ বা ব্যাখ্যায় সংশোধনের প্রয়োজন মনে হলে প্রজ্ঞা লাইব্রেরিতে সেই শ্লোক খুলে “মতামত/রিপোর্ট” অংশে নোট সংরক্ষণ করতে পারবেন।',
+          onlineEnabled
+            ? 'কোনো অনুবাদ বা ব্যাখ্যায় সংশোধনের প্রয়োজন মনে হলে প্রজ্ঞা লাইব্রেরিতে সেই শ্লোক খুলে “মতামত/রিপোর্ট” অংশে নোট লিখতে পারবেন—এটি আপনার ডিভাইসে থাকে এবং অনলাইনে থাকলে পরিচয় গোপন রেখে পর্যালোচনার জন্য পাঠানো হয় (জার্নাল বা সংকটপূর্ণ বার্তা কখনোই পাঠানো হয় না)।'
+            : 'কোনো অনুবাদ বা ব্যাখ্যায় সংশোধনের প্রয়োজন মনে হলে প্রজ্ঞা লাইব্রেরিতে সেই শ্লোক খুলে “মতামত/রিপোর্ট” অংশে নোট সংরক্ষণ করতে পারবেন।',
           'সাধারণ যেকোনো প্রয়োজনে যোগাযোগ করুন: support@gitaclarity.org।',
         ],
       },
@@ -99,10 +122,15 @@ export function InfoModal({ infoId, language, publishedCount, onClose }: InfoMod
       },
       privacy: {
         title: 'गोपनीयता सर्वोपरि',
-        paragraphs: [
-          'आपके निजी चिंतन, जर्नल नोट्स, सहेजे गए श्लोक, पढ़ने की प्रगति और कार्य सूची केवल आपके इस डिवाइस पर निजी रूप से सुरक्षित रहती है।',
-          'आपकी कोई भी निजी जानकारी किसी बाहरी सर्वर पर नहीं भेजी जाती। आप सेटिंग्स से कभी भी बैकअप सहेज या सारा डेटा हटा सकते हैं।',
-        ],
+        paragraphs: onlineEnabled
+          ? [
+              'आपके जर्नल लेख, ध्यान सत्र, मनःस्थिति लॉग, संध्या चिंतन, बुकमार्क नोट्स, कार्य सूची, निर्णय रिकॉर्ड, पढ़ने की प्रगति और पूरा संवाद इतिहास केवल आपके इस डिवाइस पर निजी रूप से सुरक्षित रहते हैं।',
+              'केवल आपके द्वारा ऑनलाइन उपयोग करने पर—जैसे “श्रीकृष्ण से पूछें” में प्रश्न भेजना (उस संवाद के हाल के संक्षिप्त संदेशों सहित), वैकल्पिक सुझाव या श्लोक प्रतिवेदन दर्ज करना, ऑडियो सुनना या वॉइस टाइपिंग—बिना किसी खाते, विज्ञापन या ट्रैकिंग के वह अनुरोध गोपनीय रूप से भेजा जाता है। गंभीर संकट वाले संदेश कभी सहेजे या भेजे नहीं जाते। सेटिंग्स से कभी भी बैकअप लें या सारा डेटा हटाएं।',
+            ]
+          : [
+              'आपके जर्नल लेख, ध्यान सत्र, मनःस्थिति लॉग, संध्या चिंतन, बुकमार्क नोट्स, कार्य सूची, निर्णय रिकॉर्ड, पढ़ने की प्रगति और संवाद इतिहास केवल आपके इस डिवाइस पर सुरक्षित रहते हैं।',
+              'इस ऑफ़लाइन संस्करण में आपके प्रश्न, सुझाव या प्रतिवेदन किसी ऑनलाइन सेवा पर नहीं भेजे जाते (माइक्रोफ़ोन चुनने पर ब्राउज़र की वाक्-सेवा उपयोग हो सकती है)। गंभीर संकट वाले संदेश कभी सहेजे नहीं जाते। सेटिंग्स से कभी भी बैकअप लें या सारा डेटा हटाएं।',
+            ],
       },
       terms: {
         title: 'शर्तें एवं सीमाएँ',
@@ -122,7 +150,9 @@ export function InfoModal({ infoId, language, publishedCount, onClose }: InfoMod
       contact: {
         title: 'संपर्क और सुझाव',
         paragraphs: [
-          'यदि किसी अनुवाद या नोट में सुधार की आवश्यकता लगे, तो ज्ञान पुस्तकालय में उस श्लोक को खोलकर सुझाव दर्ज कर सकते हैं।',
+          onlineEnabled
+            ? 'यदि किसी अनुवाद या नोट में सुधार की आवश्यकता लगे, तो ज्ञान पुस्तकालय में उस श्लोक को खोलकर सुझाव दर्ज कर सकते हैं—यह डिवाइस पर रहता है और ऑनलाइन होने पर बिना पहचान बताए समीक्षा के लिए भेजा जाता है।'
+            : 'यदि किसी अनुवाद या नोट में सुधार की आवश्यकता लगे, तो ज्ञान पुस्तकालय में उस श्लोक को खोलकर सुझाव इस डिवाइस पर दर्ज कर सकते हैं।',
           'अधिक जानकारी या संवाद के लिए संपर्क करें: support@gitaclarity.org।',
         ],
       },

@@ -451,7 +451,52 @@ export const FACTUAL_QA_ENTRIES: readonly FactualQAEntry[] = [
     },
     verseIds: ['BG-10.15', 'BG-11.37', 'BG-11.41'],
   },
+  {
+    id: 'ashwatthama_in_gita',
+    provenance: 'gita_canonical',
+    triggers: [
+      'ashwatthama',
+      'ashwathama',
+      'asvatthama',
+      'aśvatthāmā',
+      'অশ্বত্থামা',
+      'অশ্বত্থাম',
+      'अश्वत्थामा',
+    ],
+    title: {
+      bn: 'ভগবদ্গীতায় অশ্বত্থামার উল্লেখ কোথায় আছে?',
+      en: 'Where is Ashwatthama mentioned in the Bhagavad Gita?',
+      hi: 'भगवद्गीता में अश्वत्थामा का उल्लेख कहाँ है?',
+    },
+    answer: {
+      bn: 'মূল ৭০০ শ্লোকের ভগবদ্গীতায় যোদ্ধা অশ্বত্থামার নাম কেবল একবারই উল্লেখিত আছে—শ্লোক ১.৮-এ (সঞ্জয় দুর্যোধনের কৌরব যোদ্ধাদের তালিকা বর্ণনা করতে গিয়ে দ্রোণপুত্র অশ্বত্থামার নাম বলেন)। মনে রাখা জরুরি যে ১০.২৬, ১৫.১ ও ১৫.৩ শ্লোকে ব্যবহৃত “অশ্বত্থ” শব্দটি পবিত্র অশ্বত্থ (পিপল) বৃক্ষকে বোঝায়, যোদ্ধা অশ্বত্থামাকে নয়।',
+      en: 'The warrior Ashwatthama is mentioned strictly once inside the 700-verse canonical Bhagavad Gita: in BG 1.8, where Sanjaya recounts Duryodhana’s roster of Kaurava commanders. Note that “aśvattha” in BG 10.26, 15.1, and 15.3 refers to the sacred peepul/fig tree—not the warrior Ashwatthama.',
+      hi: 'मूल 700 श्लोकों वाली भगवद्गीता में योद्धा अश्वत्थामा का नाम केवल एक बार आया है—श्लोक 1.8 में, जहाँ संजय दुर्योधन द्वारा गिनाए गए कौरव योद्धाओं की सूची सुनाते हैं। ध्यान रहे कि 10.26, 15.1 और 15.3 में आया “अश्वत्थ” शब्द पवित्र पीपल वृक्ष का वाचक है, योद्धा अश्वत्थामा का नहीं।',
+    },
+    note: {
+      bn: 'শ্লোক ১.৮-এর বক্তা হলেন সঞ্জয় (দুর্যোধনের উক্তি উদ্ধৃত করে), শ্রীকৃষ্ণ নন।',
+      en: 'BG 1.8 is spoken by Sanjaya (quoting Duryodhana’s speech), not by Shri Krishna.',
+      hi: 'श्लोक 1.8 के वक्ता संजय हैं (दुर्योधन के कथन को उद्धृत करते हुए), श्रीकृष्ण नहीं।',
+    },
+    verseIds: ['BG-1.8'],
+  },
 ];
+
+function matchesTriggerBoundary(haystack: string, needle: string): boolean {
+  if (!needle) return false;
+  let idx = haystack.indexOf(needle);
+  while (idx !== -1) {
+    const before = idx === 0 ? ' ' : haystack[idx - 1];
+    const afterPos = idx + needle.length;
+    const after = afterPos >= haystack.length ? ' ' : haystack[afterPos];
+    const isBoundary = (ch: string) => /[\s.,?!।:;()'"“”‘’\-—/]/.test(ch);
+    if (isBoundary(before) && isBoundary(after)) {
+      return true;
+    }
+    idx = haystack.indexOf(needle, idx + 1);
+  }
+  return false;
+}
 
 export function matchFactualQA(rawQuery: string): FactualQAEntry | null {
   const phon = normalizePhoneticVariants(rawQuery);
@@ -463,7 +508,13 @@ export function matchFactualQA(rawQuery: string): FactualQAEntry | null {
     for (const trig of entry.triggers) {
       const nt = normalizePhoneticVariants(trig);
       if (!nt) continue;
-      if (phon.includes(nt)) {
+      // Use strict boundary matching for short single tokens or phrases ending in short Bengali/Hindi words (like 'মা')
+      const lastWord = nt.split(' ').pop() ?? '';
+      const matched =
+        lastWord.length <= 2 || !nt.includes(' ')
+          ? matchesTriggerBoundary(phon, nt)
+          : phon.includes(nt);
+      if (matched) {
         sc += nt.includes(' ') ? 3.5 : nt.length >= 6 ? 2.5 : 1.8;
       }
     }

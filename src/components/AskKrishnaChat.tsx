@@ -55,6 +55,7 @@ import {
   type AskFeedbackRating,
 } from '../services/askKrishna';
 import { getStudioAudioUrl } from '../services/audio';
+import { resolveApiBaseUrl } from '../services/knowledgeSync';
 import { logMood } from '../services/personalNotes';
 import { evaluateSafetyGate } from '../utils/safetyGate';
 import { AudioPlayer } from './AudioPlayer';
@@ -219,6 +220,20 @@ const COPY = {
     lblAnalogy: 'সহজ উপমা',
     lblNotMean: 'যা এর অর্থ নয়',
     lblReflect: 'নীরব আত্মচিন্তন',
+    daToggle: 'বিপরীত যুক্তি ও গভীর বিশ্লেষণ',
+    daVerdict: 'মূল্যায়ন',
+    daAssumptions: 'ধরে নেওয়া ধারণা',
+    daCounters: 'সবচেয়ে শক্তিশালী বিপরীত যুক্তি',
+    daBiases: 'চিন্তার সম্ভাব্য ঝোঁক',
+    daTextual: 'মূল পাঠের যাচাইকৃত অর্থ',
+    daTraditional: 'ঐতিহ্যবাহী ভাষ্য (মূল পাঠ নয়)',
+    daModern: 'আধুনিক ব্যাখ্যা (বিচারসাপেক্ষ)',
+    daApplication: 'বাস্তব জীবনে প্রয়োগ',
+    daCertain: 'নিশ্চিত অংশ',
+    daInterpretive: 'ব্যাখ্যাসাপেক্ষ অংশ',
+    daLimits: 'সীমাবদ্ধতা',
+    daSixSteps: '৬-ধাপের মন-তৃপ্তি বিশ্লেষণ',
+    epistemicNoteTitle: 'প্রামাণিক সংশোধন',
     glossaryTitle: 'মূল সংস্কৃত শব্দ (ট্যাপ করুন)',
     fbHelpful: 'সঠিক ও মন-তৃপ্তিকর',
     fbInaccurate: 'সঠিক নয় — সাজেশন দিন',
@@ -299,6 +314,20 @@ const COPY = {
     lblAnalogy: 'Everyday analogy',
     lblNotMean: 'What this does not mean',
     lblReflect: 'Independent reflection',
+    daToggle: 'Counterarguments & Critical Check',
+    daVerdict: 'Assessment',
+    daAssumptions: 'Detected assumptions',
+    daCounters: 'Strongest counterarguments',
+    daBiases: 'Possible reasoning biases',
+    daTextual: 'Direct verified meaning',
+    daTraditional: 'Traditional commentary (interpretive)',
+    daModern: 'Modern interpretation',
+    daApplication: 'Reasoned application',
+    daCertain: 'What is established',
+    daInterpretive: 'What is interpretive',
+    daLimits: 'Limitations',
+    daSixSteps: '6-Step Mon-Tripti Reasoning',
+    epistemicNoteTitle: 'Accuracy note',
     glossaryTitle: 'Key Sanskrit terms (tap)',
     fbHelpful: 'Helpful & satisfying',
     fbInaccurate: 'Not right — suggest',
@@ -379,6 +408,20 @@ const COPY = {
     lblAnalogy: 'सरल उपमा',
     lblNotMean: 'इसका अर्थ क्या नहीं है',
     lblReflect: 'स्वतंत्र आत्म-चिंतन',
+    daToggle: 'विपरीत तर्क व गहरा विश्लेषण',
+    daVerdict: 'मूल्यांकन',
+    daAssumptions: 'छिपी हुई धारणाएँ',
+    daCounters: 'सबसे मजबूत विपरीत तर्क',
+    daBiases: 'संभावित सोच का झुकाव',
+    daTextual: 'मूल पाठ का सत्यापित अर्थ',
+    daTraditional: 'पारंपरिक भाष्य (मूल पाठ नहीं)',
+    daModern: 'आधुनिक व्याख्या',
+    daApplication: 'व्यावहारिक प्रयोग',
+    daCertain: 'निश्चित तथ्य',
+    daInterpretive: 'व्याख्यात्मक पक्ष',
+    daLimits: 'सीमाएँ',
+    daSixSteps: '6-चरणीय मन-तृप्ति विश्लेषण',
+    epistemicNoteTitle: 'प्रामाणिक सुधार',
     glossaryTitle: 'मुख्य संस्कृत शब्द (टैप करें)',
     fbHelpful: 'सही व संतोषजनक',
     fbInaccurate: 'सही नहीं — सुझाव दें',
@@ -502,6 +545,7 @@ export function AskKrishnaChat({
   const [openAudioVerseKey, setOpenAudioVerseKey] = useState<string | null>(null);
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [expandedDoubtMap, setExpandedDoubtMap] = useState<Record<string, boolean>>({});
+  const [expandedDaMap, setExpandedDaMap] = useState<Record<string, boolean>>({});
   const [activeGlossaryKey, setActiveGlossaryKey] = useState<string | null>(null);
   const [feedbackOpenMsgId, setFeedbackOpenMsgId] = useState<string | null>(null);
   const [feedbackNoteDraft, setFeedbackNoteDraft] = useState('');
@@ -1504,15 +1548,38 @@ export function AskKrishnaChat({
                       </span>
                     )}
 
+                    {(res.sourceDomainLabels?.length ? res.sourceDomainLabels : res.sourceDomainLabel ? [res.sourceDomainLabel] : []).map(
+                      (label, idx) => (
+                        <span
+                          key={`${idx}-${label}`}
+                          className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-indigo-400/12 text-indigo-100 border border-indigo-300/25 mr-1.5"
+                        >
+                          {label}
+                        </span>
+                      )
+                    )}
+
                     {res.lowConfidence && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-400/12 text-amber-200 border border-amber-300/30">
                         {c.lowConfBadge}
                       </span>
                     )}
 
-                    <p className="text-sm sm:text-[15px] leading-relaxed text-[#E9C87A] font-medium">
-                      {res.opening}
-                    </p>
+                    {res.epistemicWarning && (
+                      <div
+                        role="status"
+                        className="rounded-xl px-3.5 py-2.5 bg-amber-500/10 border border-amber-300/35 text-xs sm:text-sm text-amber-100 leading-relaxed"
+                      >
+                        <strong className="text-amber-300">{c.epistemicNoteTitle}:</strong>{' '}
+                        {res.epistemicWarning}
+                      </div>
+                    )}
+
+                    {res.opening && res.opening !== res.epistemicWarning && (
+                      <p className="text-sm sm:text-[15px] leading-relaxed text-[#E9C87A] font-medium">
+                        {res.opening}
+                      </p>
+                    )}
 
                     {res.lowConfidence && res.clarifySuggestions.length > 0 && (
                       <div className="rounded-2xl p-4 bg-[#C89B3C]/[0.07] border border-[#C89B3C]/30 space-y-3">
@@ -1677,6 +1744,115 @@ export function AskKrishnaChat({
                     {res.guardrail && (
                       <p className="text-xs sm:text-sm leading-relaxed text-slate-300/90 italic">{res.guardrail}</p>
                     )}
+
+                    {res.devilsAdvocate && (() => {
+                      const da = res.devilsAdvocate;
+                      const isExpanded = Boolean(expandedDaMap[msg.id] ?? false);
+                      return (
+                        <div className="rounded-2xl border border-indigo-300/25 bg-[#080E20]/85 overflow-hidden">
+                          <button
+                            type="button"
+                            aria-expanded={isExpanded}
+                            onClick={() =>
+                              setExpandedDaMap((prev) => ({
+                                ...prev,
+                                [msg.id]: !isExpanded,
+                              }))
+                            }
+                            className="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-indigo-400/10 transition-colors cursor-pointer"
+                          >
+                            <div className="flex flex-wrap items-center gap-2 min-w-0">
+                              <span className="text-xs font-semibold text-indigo-200">{c.daToggle}</span>
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-400/15 text-indigo-100 border border-indigo-300/30 whitespace-nowrap">
+                                {c.daVerdict}: {da.judgmentLabel}
+                              </span>
+                            </div>
+                            {isExpanded ? (
+                              <ChevronUp className="w-4 h-4 text-indigo-200 shrink-0" aria-hidden="true" />
+                            ) : (
+                              <ChevronDown className="w-4 h-4 text-indigo-200 shrink-0" aria-hidden="true" />
+                            )}
+                          </button>
+
+                          {isExpanded && (
+                            <div className="px-4 py-3.5 space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed border-t border-indigo-300/15">
+                              {da.assumptions.length > 0 && (
+                                <div className="space-y-1">
+                                  <p className="text-[11px] font-semibold text-amber-300">{c.daAssumptions}</p>
+                                  <ul className="list-disc pl-4 space-y-1 text-slate-200/95">
+                                    {da.assumptions.map((item, idx) => (
+                                      <li key={idx}>{item}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+
+                              {da.counterarguments.length > 0 && (
+                                <div className="space-y-1">
+                                  <p className="text-[11px] font-semibold text-cyan-300">{c.daCounters}</p>
+                                  <ul className="list-disc pl-4 space-y-1 text-slate-200/95">
+                                    {da.counterarguments.map((item, idx) => (
+                                      <li key={idx}>{item}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+
+                              {da.biases.length > 0 && (
+                                <div className="space-y-1">
+                                  <p className="text-[11px] font-semibold text-violet-300">{c.daBiases}</p>
+                                  <ul className="list-disc pl-4 space-y-1 text-slate-200/95">
+                                    {da.biases.map((b) => (
+                                      <li key={b.id}>
+                                        <strong className="text-violet-200">{b.label}:</strong> {b.note}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
+                                <div className="rounded-xl p-2.5 bg-emerald-400/[0.06] border border-emerald-300/20">
+                                  <p className="font-semibold text-emerald-300 mb-0.5">{c.daTextual}</p>
+                                  <p className="text-slate-200/95">{da.interpretations.textualMeaning}</p>
+                                </div>
+                                <div className="rounded-xl p-2.5 bg-indigo-400/[0.06] border border-indigo-300/20">
+                                  <p className="font-semibold text-indigo-200 mb-0.5">{c.daTraditional}</p>
+                                  <p className="text-slate-200/95">{da.interpretations.traditionalCommentary}</p>
+                                </div>
+                                <div className="rounded-xl p-2.5 bg-cyan-400/[0.06] border border-cyan-300/20">
+                                  <p className="font-semibold text-cyan-200 mb-0.5">{c.daModern}</p>
+                                  <p className="text-slate-200/95">{da.interpretations.modernInterpretation}</p>
+                                </div>
+                                <div className="rounded-xl p-2.5 bg-amber-400/[0.06] border border-amber-300/20">
+                                  <p className="font-semibold text-amber-200 mb-0.5">{c.daApplication}</p>
+                                  <p className="text-slate-200/95">{da.interpretations.reasonedApplication}</p>
+                                </div>
+                              </div>
+
+                              <div className="text-xs space-y-1 pt-1 border-t border-indigo-300/15 text-slate-300">
+                                <p><strong className="text-emerald-300">{c.daCertain}:</strong> {da.certaintyBoundary.certain}</p>
+                                <p><strong className="text-amber-300">{c.daInterpretive}:</strong> {da.certaintyBoundary.interpretive}</p>
+                                <p className="italic"><strong className="not-italic text-slate-200">{c.daLimits}:</strong> {da.limitations}</p>
+                              </div>
+
+                              {res.monTriptiSteps && res.monTriptiSteps.length > 0 && (
+                                <div className="space-y-1.5 pt-2 border-t border-indigo-300/15">
+                                  <p className="text-[11px] font-semibold text-[#E9C87A]">{c.daSixSteps}</p>
+                                  <ol className="space-y-1.5 text-xs text-slate-200/95">
+                                    {res.monTriptiSteps.map((st) => (
+                                      <li key={st.step} className="rounded-lg px-2.5 py-1.5 bg-white/[0.03] border border-white/10">
+                                        <strong className="text-[#E9C87A]">{st.step}. {st.title}:</strong> {st.summary}
+                                      </li>
+                                    ))}
+                                  </ol>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
 
                     <SacredLotusDivider />
 
@@ -2072,7 +2248,13 @@ export function AskKrishnaChat({
             )}
           </div>
           <p className="text-[11px] leading-relaxed text-center text-slate-400 px-1 pb-0.5 break-words">
-            {c.privacyNote}{' '}
+            {resolveApiBaseUrl()
+              ? language === 'bn'
+                ? 'সংলাপের ইতিহাস আপনার ডিভাইসে থাকে; অনলাইনে প্রশ্ন করলে শুধু ওই প্রশ্ন ও সাম্প্রতিক কয়েকটি বার্তা পরিচয় গোপন রেখে পাঠানো হয়।'
+                : language === 'hi'
+                  ? 'संवाद इतिहास आपके उपकरण पर रहता है; ऑनलाइन पूछने पर केवल वह प्रश्न व हाल के कुछ संदेश बिना पहचान के भेजे जाते हैं।'
+                  : 'Full chat history stays on your device; when online, only your question and brief recent turns are sent anonymously.'
+              : c.privacyNote}{' '}
             <button
               type="button"
               onClick={() => setShowTermsModal(true)}

@@ -77,7 +77,7 @@ export function detectQuerySuitabilityContext(
 
   const isDirectActionRequest =
     intent === 'action_plan' ||
-    /(আজ আমি ঠিক কী করব|আজ কী করব|এখন কী করব|এখন কি করব|কোনটা করা উচিত|সমাধান দাও|রাস্তা দেখাও|what should i do|what do i do right now|ekhon ki korbo|aj ami thik ki korbo|ab kya karu|ab kya karun)/.test(low);
+    /(আজ আমি ঠিক কী করব|আজ কী করব|এখন কী করব|এখন কি করব|আমি কী করব|আমি কি করব|কোনটা করা উচিত|সমাধান দাও|রাস্তা দেখাও|what should i do|what do i do right now|ekhon ki korbo|ami ki korbo|aj ami thik ki korbo|ab kya karu|ab kya karun|kya karu|kya karun)/.test(low);
 
   const requireKrishnaPrimary =
     explicitRefsCount === 0 &&

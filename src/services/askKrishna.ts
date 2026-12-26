@@ -6,7 +6,11 @@ import {
   type ResponseDepth,
 } from '../core/gitaIntelligence';
 import type { AddressStyle, InterpretationLens } from '../core/discourseTemplates';
-import { containsAnyCrisisSignal } from '../core/safetyShield';
+import {
+  containsAnyCrisisSignal,
+  evaluateSafetyShield,
+  getCompassionateTier1Message,
+} from '../core/safetyShield';
 import type { SemanticIndexData } from '../data/semanticIndex';
 import { resolveApiBaseUrl } from './knowledgeSync';
 import type { Language, VerseRecord } from '../types/gita';
@@ -124,6 +128,53 @@ export async function askKrishna(
   options?: { signal?: AbortSignal; forceOffline?: boolean; baseUrl?: string | null }
 ): Promise<AskKrishnaResponse> {
   const depth: ResponseDepth = params.depth ?? 'full';
+  // CRITICAL SAFETY INVARIANT (F-02): evaluate crisis shield BEFORE any network request
+  const localSafety = evaluateSafetyShield(params.question);
+  if (localSafety.triggered) {
+    return {
+      ok: true,
+      corpusVersion: '2026.12.v9',
+      safetyTriggered: true,
+      safetyTier: localSafety.tier,
+      safetyCategory: localSafety.category,
+      tier2Banner: null,
+      injectionBlocked: false,
+      outOfScope: false,
+      outOfScopeCategory: null,
+      lowConfidence: false,
+      clarifySuggestions: [],
+      lang: params.lang,
+      lens: params.lens,
+      addressStyle: params.addressStyle,
+      depth,
+      emotion: 'neutral',
+      intent: 'new_question',
+      archetype: 'inner_study',
+      opening: getCompassionateTier1Message(params.lang, localSafety.category, localSafety.context),
+      insight: '',
+      companionInsight: null,
+      guardrail: null,
+      comparison: null,
+      doubtCard: null,
+      atlasCard: null,
+      glossaryHighlights: [],
+      simpleSummary: null,
+      exampleStory: null,
+      storyParable: null,
+      steps: [],
+      sankalpaSuggestion: null,
+      reflectionQuestions: [],
+      verses: [],
+      relatedVerseIds: [],
+      followUpSuggestions: [],
+    };
+  }
+
+  // Strip any crisis text out of prior turns before sending over the network or processing locally
+  const sanitizedHistory = params.history
+    .slice(-MAX_HISTORY_TURNS)
+    .filter((turn) => !(turn.role === 'user' && turn.text && containsAnyCrisisSignal(turn.text)));
+
   const baseUrl = options?.forceOffline
     ? null
     : options?.baseUrl !== undefined
@@ -147,7 +198,7 @@ export async function askKrishna(
             lens: params.lens,
             addressStyle: params.addressStyle,
             depth,
-            history: params.history.slice(-MAX_HISTORY_TURNS),
+            history: sanitizedHistory,
           }),
           signal: controller.signal,
         });
@@ -189,7 +240,7 @@ export async function askKrishna(
       lens: params.lens,
       addressStyle: params.addressStyle,
       depth,
-      history: params.history.slice(-MAX_HISTORY_TURNS),
+      history: sanitizedHistory,
     },
     index,
     async (ids: string[]) => {
@@ -283,7 +334,8 @@ export function loadAskThreads(): AskChatThread[] {
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed
+    let scrubbedAny = false;
+    const cleaned = parsed
       .filter(
         (t): t is AskChatThread =>
           Boolean(t) &&
@@ -292,10 +344,40 @@ export function loadAskThreads(): AskChatThread[] {
           Array.isArray((t as AskChatThread).messages)
       )
       .slice(0, MAX_THREADS)
-      .map((t) => ({
-        ...t,
-        messages: t.messages.slice(-MAX_MESSAGES_PER_THREAD),
-      }));
+      .map((t) => {
+        const filteredMessages = t.messages
+          .slice(-MAX_MESSAGES_PER_THREAD)
+          .filter((m) => {
+            if (m?.role === 'user' && typeof m.text === 'string' && evaluateSafetyShield(m.text).triggered) {
+              scrubbedAny = true;
+              return false;
+            }
+            if (m?.role === 'assistant' && m.response?.safetyTriggered) {
+              scrubbedAny = true;
+              return false;
+            }
+            return true;
+          });
+        const nextTitle =
+          typeof t.title === 'string' && evaluateSafetyShield(t.title).triggered
+            ? ''
+            : t.title;
+        if (nextTitle !== t.title) scrubbedAny = true;
+        return {
+          ...t,
+          title: nextTitle,
+          messages: filteredMessages,
+        };
+      })
+      .filter((t) => t.messages.length > 0);
+    if (scrubbedAny) {
+      try {
+        window.localStorage.setItem(ASK_HISTORY_STORAGE_KEY, JSON.stringify(cleaned));
+      } catch {
+        // Gracefully skip if device storage is restricted
+      }
+    }
+    return cleaned;
   } catch {
     return [];
   }

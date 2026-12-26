@@ -127,7 +127,15 @@ export function SafetyGate({ language, safetyResult, onReturn }: SafetyGateProps
           </div>
         </div>
 
-        <p className="text-base leading-relaxed text-[var(--ink)]">{s.body}</p>
+        <p className="text-base leading-relaxed text-[var(--ink)]">
+          {safetyResult.context === 'third_party_danger'
+            ? language === 'bn'
+              ? 'আপনি যার কথা বলছেন, তিনি এই মুহূর্তে গুরুতর ঝুঁকিতে থাকতে পারেন। দয়া করে একা সামলানোর চেষ্টা না করে অবিলম্বে স্থানীয় জরুরি সেবা, তাঁর পরিবার বা কাছাকাছি দায়িত্বশীল মানুষের সঙ্গে যোগাযোগ করুন।'
+              : language === 'hi'
+                ? 'जिस व्यक्ति के बारे में आप बता रहे हैं, वह इस समय गंभीर जोखिम में हो सकता है। कृपया तुरंत स्थानीय आपातकालीन सेवा, उनके परिवार या किसी जिम्मेदार व्यक्ति से संपर्क करें।'
+                : 'Someone you care about may be in immediate danger. Please do not try to handle this alone—contact local emergency services, their family, or a trusted person nearby right away.'
+            : s.body}
+        </p>
 
         {safetyResult.category && (
           <p className="text-xs text-[var(--ink-faint)] font-mono-tabular">

@@ -49,10 +49,13 @@ jobs:
         working-directory: worker
         run: npx tsc --noEmit
 
-      - name: Run frontend and security regression tests
+      - name: Run frontend, security and red-team regression tests
         run: npm test
 
-      - name: Run canonical benchmark & red-team suite
+      - name: Run read-only knowledge autopsy audit
+        run: npm run autopsy > /tmp/autopsy-report.json && node -e "const fs = require('node:fs'); const r = JSON.parse(fs.readFileSync('/tmp/autopsy-report.json', 'utf8')); console.log('autopsy:', r.findingsCount, r.byStatus);"
+
+      - name: Run canonical benchmark suite
         run: npx tsx --test tests/benchmarks/gitaclarity.benchmark.ts
 
       - name: Verify production frontend build

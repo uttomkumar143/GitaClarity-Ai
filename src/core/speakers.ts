@@ -139,6 +139,11 @@ for (const [ch, start, end, speaker] of SPEAKER_RANGES) {
   }
 }
 
+export function getVerifiedVerseSpeaker(verseId: string): VerseSpeaker | null {
+  const norm = verseId.trim().toUpperCase();
+  return SPEAKER_MAP.get(norm) ?? null;
+}
+
 export function getVerseSpeaker(verseId: string): VerseSpeaker {
   const norm = verseId.trim().toUpperCase();
   return SPEAKER_MAP.get(norm) ?? 'krishna';

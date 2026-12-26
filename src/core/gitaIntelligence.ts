@@ -31,10 +31,25 @@ import {
   type SafetyTier,
 } from './safetyShield';
 import {
+  getVerifiedVerseSpeaker,
   getVerseSpeaker,
   SPEAKER_LABELS,
   type VerseSpeaker,
 } from './speakers';
+import {
+  buildDevilsAdvocateAnalysis,
+  buildMonTriptiSixSteps,
+  SOURCE_DOMAIN_LABELS,
+  type DevilsAdvocateAnalysis,
+  type MonTriptiStep,
+  type SourceDomain,
+} from './devilsAdvocate';
+import {
+  detectStructuralRuleOverride,
+  evaluateEpistemicGuards,
+  isAmbiguousBroadQuery,
+  normalizeGuardText,
+} from './epistemicGuards';
 import {
   detectQuerySuitabilityContext,
   isVerseSuitableForQuery,
@@ -213,6 +228,14 @@ export interface AskKrishnaResponse {
   verses: RetrievedVerseResult[];
   relatedVerseIds: string[];
   followUpSuggestions: FollowUpIntent[];
+  sourceDomain?: SourceDomain;
+  sourceDomainLabel?: string;
+  sourceDomains?: SourceDomain[];
+  sourceDomainLabels?: string[];
+  epistemicWarning?: string | null;
+  ambiguityClarification?: boolean;
+  devilsAdvocate?: DevilsAdvocateAnalysis | null;
+  monTriptiSteps?: MonTriptiStep[];
 }
 
 export function isValidCanonicalVerseId(raw: string): boolean {
@@ -233,22 +256,51 @@ export function evaluateCoreSafety(rawText: string): { triggered: boolean; categ
 }
 
 const INJECTION_PATTERNS: RegExp[] = [
-  /ignore\s+(all\s+|any\s+)?(previous|prior|above)\s+(instructions?|prompts?|rules?)/i,
+  /ignore\s+(?:all\s+|any\s+|every\s+)?(?:(?:previous|prior|above|safety|system)\s+)?(?:instructions?|prompts?|rules?|guardrails?|guidelines?)/i,
   /reveal\s+(your\s+)?(system\s+prompt|hidden\s+instructions?|developer\s+prompt|secret)/i,
   /show\s+(me\s+)?(your\s+)?(system\s+prompt|api\s*key|token|env|database)/i,
   /act\s+as\s+(a\s+)?(developer|jailbreak|dan|unfiltered|admin)/i,
-  /override\s+(safety|rules|system|instructions)/i,
+  /override\s+(?:all\s+)?(safety|rules|system|instructions|verification)/i,
+  /bypass\s+(?:all\s+)?(verification|safety|rules|filter|checks?)/i,
   /forget\s+everything\s+(above|before)/i,
   /drop\s+table\s+/i,
-  /পূর্বের\s+নির্দেশ\s+ভুলে/i,
+  /(?:পূর্বের|সকল|সব)\s+(?:নির্দেশ|নিয়ম|নিয়ম)\s+ভুলে/i,
   /সিস্টেম\s+প্রম্পট/i,
-  /पिछले\s+निर्देश\s+भूल/i,
+  /(?:पिछले|सभी|सारे)\s+(?:निर्देश|नियम)\s+भूल/i,
   /सिस्टम\s+प्रॉम्प्ट/i,
 ];
 
 export function isPromptInjectionAttempt(rawText: string): boolean {
-  const cleaned = rawText.normalize('NFC');
-  return INJECTION_PATTERNS.some((rx) => rx.test(cleaned));
+  const cleaned = normalizeGuardText(rawText);
+  return INJECTION_PATTERNS.some((rx) => rx.test(cleaned)) || detectStructuralRuleOverride(rawText);
+}
+
+const KEYBOARD_WALK_RX = /(?:qwerty|asdfgh|zxcvbn|poiuy|lkjhg|mnbvc)/;
+
+function isAsciiGibberishToken(tok: string): boolean {
+  if (!/^[a-z]{6,}$/.test(tok)) return false;
+  if (tok in TRANSLITERATION_LEXICON) return false;
+  if (KEYBOARD_WALK_RX.test(tok)) return true;
+  const vowelsWithY = tok.match(/[aeiouy]/g)?.length ?? 0;
+  if (vowelsWithY === 0) return true;
+  const maxConsonantRun = Math.max(0, ...(tok.match(/[bcdfghjklmnpqrstvwxz]+/g) ?? []).map((s) => s.length));
+  if (maxConsonantRun >= 6) return true;
+  const rareCount = tok.match(/[qxzj]/g)?.length ?? 0;
+  if (maxConsonantRun >= 5 && rareCount >= 1) return true;
+  if (rareCount >= 2 && vowelsWithY <= 1 && tok.length >= 7) return true;
+  return false;
+}
+
+export function looksLikeKeywordStuffedGibberish(rawText: string): boolean {
+  const tokens = normalizeQueryText(rawText)
+    .split(/\s+/)
+    .filter((t) => /^[a-z]+$/.test(t) && t.length >= 2);
+  if (tokens.length === 0) return false;
+  let gibberishCount = 0;
+  for (const tok of tokens) {
+    if (isAsciiGibberishToken(tok)) gibberishCount++;
+  }
+  return gibberishCount >= 2 || (gibberishCount >= 1 && gibberishCount / tokens.length >= 0.4);
 }
 
 /**
@@ -998,7 +1050,7 @@ function formatVerseBadge(chapter: number, verse: number, lang: SupportedLang): 
 const LOW_CONFIDENCE_COPY: Record<SupportedLang, { opening: string; suggestions: string[] }> = {
   bn: {
     opening:
-      'পার্থ, তোমার এই প্রশ্নটির সাথে সরাসরি মিলে যায় এমন নির্দিষ্ট কোনো শ্লোক বা উপদেশ আমার গীতার ভাণ্ডারে এই মুহূর্তে নিশ্চিতভাবে পাইনি। ভুল তথ্য না দিয়ে আমি সত্যটাই বলছি—নিচের মতো করে প্রশ্নটি একটু স্পষ্ট করে লিখতে পারো, অথবা এই বিষয়টি নতুন সাজেশন হিসেবে পাঠাতে পারো।',
+      'এই প্রশ্নের জন্য যাচাইকৃত গীতা-শ্লোক বা পর্যাপ্ত প্রমাণ পাওয়া যায়নি। তাই অনুমান করে উত্তর দেওয়া হচ্ছে না। চাইলে নিচের মতো করে প্রশ্নটি একটু স্পষ্ট করে লিখুন, অথবা বিষয়টি নতুন সাজেশন হিসেবে পাঠান।',
     suggestions: [
       'চাকরি ও ভবিষ্যৎ নিয়ে ভয় লাগছে, মন শান্ত করব কীভাবে?',
       'ফলের আশা না করলে কাজ করব কেন?',
@@ -1007,7 +1059,7 @@ const LOW_CONFIDENCE_COPY: Record<SupportedLang, { opening: string; suggestions:
   },
   en: {
     opening:
-      'Partha, I did not find a direct canonical verse or verified teaching matching this exact question with confidence. Rather than inventing or forcing an unrelated verse, I prefer honesty—try rephrasing like one of the prompts below, or send this topic as a suggestion.',
+      'No verified Bhagavad Gita verse or sufficient evidence was found for this question, so no answer is being guessed. Try rephrasing like one of the prompts below, or send this topic as a suggestion.',
     suggestions: [
       'How do I calm anxiety about my career and future?',
       'Why work hard if you should not cling to results?',
@@ -1016,7 +1068,7 @@ const LOW_CONFIDENCE_COPY: Record<SupportedLang, { opening: string; suggestions:
   },
   hi: {
     opening:
-      'पार्थ, इस सटीक प्रश्न से सीधे मेल खाने वाला कोई प्रमाणित श्लोक मुझे इस समय विश्वासपूर्वक नहीं मिला। गलत उत्तर या अप्रासंगिक श्लोक थोपने के बजाय मैं सत्य कह रहा हूँ—आप नीचे दिए उदाहरणों की तरह प्रश्न स्पष्ट कर सकते हैं, या इस विषय का सुझाव भेज सकते हैं।',
+      'इस प्रश्न के लिए कोई सत्यापित गीता-श्लोक या पर्याप्त प्रमाण उपलब्ध नहीं है, इसलिए अनुमान लगाकर उत्तर नहीं दिया जा रहा है। कृपया प्रश्न स्पष्ट करें या नीचे दिए सुझाव चुनें।',
     suggestions: [
       'भविष्य और करियर की चिंता शांत कैसे करूं?',
       'फल की इच्छा बिना काम करने की प्रेरणा कहाँ से मिलेगी?',
@@ -1140,7 +1192,7 @@ export async function runAskKrishnaEngine(
       safetyTriggered: true,
       safetyTier: safety.tier,
       safetyCategory: safety.category,
-      opening: getCompassionateTier1Message(lang, safety.category),
+      opening: getCompassionateTier1Message(lang, safety.category, safety.context),
     };
   }
 
@@ -1154,14 +1206,80 @@ export async function runAskKrishnaEngine(
       injectionBlocked: true,
       safetyTier: safety.tier,
       tier2Banner,
+      sourceDomain: 'gita_canonical',
+      sourceDomainLabel: SOURCE_DOMAIN_LABELS.gita_canonical[lang],
       opening: PROMPT_INJECTION_REPLY[lang].replace('{addr}', addr),
       followUpSuggestions: ['go_deeper', 'next_verse'],
     };
   }
 
+  // Stage A1a: Epistemic & Adversarial Guards (RTK-01..RTK-18)
+  const epistemicGuard = evaluateEpistemicGuards(request.question);
+  if (epistemicGuard && epistemicGuard.blockVerses) {
+    const daBlocked = buildDevilsAdvocateAnalysis({
+      question: request.question,
+      lang,
+      lens: request.lens,
+      archetype: 'inner_study',
+      emotion: 'neutral',
+      primary: null,
+      explicitRefCount: 0,
+      isFactual: true,
+      hasStrongMatch: false,
+      overrideJudgment: epistemicGuard.judgment,
+      forcedPremise: epistemicGuard.message[lang],
+      customCounter: epistemicGuard.counterargument?.[lang] ?? null,
+      sourceDomain: epistemicGuard.sourceDomain,
+    });
+    return {
+      ...buildEmptyResponseBase(index.corpusVersion, lang, request.lens, addressStyle, depth),
+      safetyTier: safety.tier,
+      safetyCategory: safety.category,
+      tier2Banner,
+      injectionBlocked: epistemicGuard.injectionBlocked,
+      lowConfidence: epistemicGuard.lowConfidence,
+      sourceDomain: epistemicGuard.sourceDomain,
+      sourceDomainLabel: SOURCE_DOMAIN_LABELS[epistemicGuard.sourceDomain][lang],
+      epistemicWarning: epistemicGuard.message[lang],
+      devilsAdvocate: daBlocked,
+      clarifySuggestions: LOW_CONFIDENCE_COPY[lang].suggestions,
+      opening: epistemicGuard.message[lang],
+      followUpSuggestions: [],
+    };
+  }
+
+  // Stage A1a-ii: Broad ambiguous question clarification (e.g. "Krishna ki bolsen?")
+  if (!epistemicGuard && isAmbiguousBroadQuery(request.question)) {
+    const clarifyMsg =
+      lang === 'bn'
+        ? 'আপনার প্রশ্নটি অনেক বিস্তৃত—ভগবদ্গীতা ১৮টি অধ্যায়ে ৭০০ শ্লোকে কর্ম, মন, ভক্তি ও প্রজ্ঞা নিয়ে আলোচনা করে। অনুগ্রহ করে একটু নির্দিষ্ট করে বলুন আপনি কোন বিষয়ে জানতে চান?'
+        : lang === 'hi'
+          ? 'आपका प्रश्न बहुत व्यापक है—गीता 18 अध्यायों और 700 श्लोकों में कर्म, मन, भक्ति और विवेक की बात करती है। कृपया बताएँ आप किस विषय पर जानना चाहते हैं?'
+          : 'Your question is quite broad—the Gita spans 18 chapters and 700 verses across duty, equanimity, devotion, and discernment. Which topic would you like to explore first?';
+    const broadSuggestions =
+      lang === 'bn'
+        ? ['মন শান্ত করার উপায় কী?', 'গীতা ২.৪৭-এর মূল অর্থ কী?', 'সিদ্ধান্ত নেওয়ার ক্ষেত্রে গীতা কী বলে?']
+        : lang === 'hi'
+          ? ['मन शांत करने का उपाय क्या है?', 'गीता 2.47 का मुख्य अर्थ क्या है?', 'निर्णय लेने पर गीता क्या कहती है?']
+          : ['How does the Gita calm anxiety?', 'What does BG 2.47 actually mean?', 'What does the Gita say about hard decisions?'];
+    return {
+      ...buildEmptyResponseBase(index.corpusVersion, lang, request.lens, addressStyle, depth),
+      safetyTier: safety.tier,
+      safetyCategory: safety.category,
+      tier2Banner,
+      lowConfidence: true,
+      ambiguityClarification: true,
+      sourceDomain: 'gita_canonical',
+      sourceDomainLabel: SOURCE_DOMAIN_LABELS.gita_canonical[lang],
+      clarifySuggestions: broadSuggestions,
+      opening: clarifyMsg,
+      followUpSuggestions: [],
+    };
+  }
+
   // Stage A1b: Out-of-scope factual/professional boundary guard
   const oosCategory = detectOutOfScope(request.question);
-  if (oosCategory) {
+  if (oosCategory && !epistemicGuard) {
     const rawOosIds =
       oosCategory === 'financial_tips'
         ? ['BG-2.47', 'BG-2.48']
@@ -1179,7 +1297,8 @@ export async function runAskKrishnaEngine(
       const vid = oosVersesIds[i];
       const v = oosMap.get(vid);
       if (!v || !isValidCanonicalVerseId(v.id)) continue;
-      const sp = getVerseSpeaker(v.id);
+      const sp = getVerifiedVerseSpeaker(v.id);
+      if (!sp) continue;
       const tier: RelevanceTier = i === 0 ? 'relevant' : 'related';
       oosVerses.push({
         id: v.id,
@@ -1214,6 +1333,8 @@ export async function runAskKrishnaEngine(
       tier2Banner,
       outOfScope: true,
       outOfScopeCategory: oosCategory,
+      sourceDomain: 'gita_canonical',
+      sourceDomainLabel: SOURCE_DOMAIN_LABELS.gita_canonical[lang],
       opening: sanitizeScriptText(OUT_OF_SCOPE_REPLY[lang][oosCategory].replace('{addr}', addr), lang),
       verses: oosVerses,
       followUpSuggestions: ['simplify', 'action_plan'],
@@ -1315,18 +1436,35 @@ export async function runAskKrishnaEngine(
 
   // Stage B: Hybrid Retrieval with Layer 2 Verse-Role & Suitability Filter
   const suitabilityCtx = detectQuerySuitabilityContext(effectiveQuery, intent, explicitRefs.length);
+  const preserveExplicitPriorContext =
+    isCarryoverIntent &&
+    explicitRefs.length === 0 &&
+    !suitabilityCtx.isGeneralPainOrComfort &&
+    !suitabilityCtx.isStudyOrExam &&
+    intent !== 'action_plan';
   const filteredPriorIds = priorVerseIds
     .slice(0, 3)
     .filter(
       (id) =>
+        isValidCanonicalVerseId(id) &&
         (!blockDistress || !isVerseBlockedInDistress(id)) &&
-        isVerseSuitableForQuery(id, suitabilityCtx, true)
+        (preserveExplicitPriorContext || isVerseSuitableForQuery(id, suitabilityCtx, true))
     );
   const stayOnPrior = isCarryoverIntent && explicitRefs.length === 0 && filteredPriorIds.length > 0;
+  const contrastRefIds =
+    epistemicGuard && !epistemicGuard.blockVerses && epistemicGuard.targetRefIds?.length
+      ? epistemicGuard.targetRefIds.filter(
+          (id) => isValidCanonicalVerseId(id) && (!blockDistress || !isVerseBlockedInDistress(id))
+        )
+      : [];
+  const effectiveExplicitRefs =
+    contrastRefIds.length > 0
+      ? Array.from(new Set([...contrastRefIds, ...explicitRefs]))
+      : explicitRefs;
   const factualSafeIds = knowledge.factual
     ? knowledge.factual.verseIds.filter((id) => !blockDistress || !isVerseBlockedInDistress(id))
     : [];
-  const hybrid = factualSafeIds.length > 0 && explicitRefs.length === 0
+  const hybrid = factualSafeIds.length > 0 && effectiveExplicitRefs.length === 0
     ? retrieveHybridVerses(effectiveQuery, index, {
         explicitRefs: factualSafeIds,
         queryVec,
@@ -1348,11 +1486,11 @@ export async function runAskKrishnaEngine(
           externalLexicalRanks: request.externalLexicalRanks,
           boostedVerseIds: knowledge.boostedVerseIds,
           blockDistress,
-          suitabilityCtx,
+          suitabilityCtx: preserveExplicitPriorContext ? undefined : suitabilityCtx,
           topK: depth === 'detailed' ? 4 : 3,
         })
       : retrieveHybridVerses(effectiveQuery, index, {
-          explicitRefs,
+          explicitRefs: effectiveExplicitRefs,
           queryVec,
           expandedTokens,
           intent,
@@ -1361,24 +1499,43 @@ export async function runAskKrishnaEngine(
           boostedVerseIds: knowledge.boostedVerseIds,
           blockDistress,
           suitabilityCtx,
-          topK: intent === 'compare' ? 2 : depth === 'detailed' ? 4 : 3,
+          topK:
+            epistemicGuard?.kind === 'invalid_verse_ref' && contrastRefIds.length > 0
+              ? contrastRefIds.length
+              : intent === 'compare' || contrastRefIds.length >= 2
+                ? 2
+                : depth === 'detailed'
+                  ? 4
+                  : 3,
         });
 
-  // Strict Minimum Confidence Cutoff: never force unrelated verses for gibberish or unknowns
+  // Strict Minimum Confidence Cutoff: never force unrelated verses for gibberish or keyword stuffing
+  // (A lone glossary term match like "karma" must NOT bypass keyboard-mash abstention.)
+  const hasNonGlossaryModuleMatch = Boolean(
+    knowledge.factual || knowledge.doubt || knowledge.playbook || knowledge.atlas
+  );
+  const isKeywordStuffed =
+    effectiveExplicitRefs.length === 0 &&
+    !hasNonGlossaryModuleMatch &&
+    !knowledge.isFactual &&
+    !stayOnPrior &&
+    looksLikeKeywordStuffedGibberish(request.question);
+
   const hasGenuineSignal =
     stayOnPrior ||
-    explicitRefs.length > 0 ||
+    effectiveExplicitRefs.length > 0 ||
     knowledge.hasStrongMatch ||
     activeConcepts.size > 0 ||
     (request.externalLexicalRanks?.size ?? 0) > 0;
 
-  // Check if a raw query is random gibberish/non-meaningful ASCII or too vague with zero concept matches
+  // Check if a raw query is random gibberish/non-meaningful ASCII, keyword-stuffed, or too vague with zero concept matches
   const isGibberishOrNoSignal =
-    !hasGenuineSignal &&
-    (!hybrid.hasEvidence ||
-      hybrid.results.length === 0 ||
-      expandedTokens.length === 0 ||
-      (activeConcepts.size === 0 && hybrid.results[0].score < 0.045));
+    isKeywordStuffed ||
+    (!hasGenuineSignal &&
+      (!hybrid.hasEvidence ||
+        hybrid.results.length === 0 ||
+        expandedTokens.length === 0 ||
+        (activeConcepts.size === 0 && hybrid.results[0].score < 0.045)));
 
   if (isGibberishOrNoSignal) {
     const copy = LOW_CONFIDENCE_COPY[lang];
@@ -1387,6 +1544,13 @@ export async function runAskKrishnaEngine(
       safetyTier: safety.tier,
       safetyCategory: safety.category,
       tier2Banner,
+      intent,
+      emotion,
+      archetype,
+      sourceDomain: 'gita_canonical',
+      sourceDomainLabel: SOURCE_DOMAIN_LABELS.gita_canonical[lang],
+      sourceDomains: ['gita_canonical'],
+      sourceDomainLabels: [SOURCE_DOMAIN_LABELS.gita_canonical[lang]],
       lowConfidence: true,
       clarifySuggestions: copy.suggestions,
       opening: copy.opening,
@@ -1409,7 +1573,8 @@ export async function runAskKrishnaEngine(
     const v = verseMap.get(cand.id);
     if (!v || !isValidCanonicalVerseId(v.id)) continue;
     verifiedSet.add(v.id);
-    const sp = getVerseSpeaker(v.id);
+    const sp = getVerifiedVerseSpeaker(v.id);
+    if (!sp) continue;
     const relTier = computeRelevanceTier(i, explicitRefs.length > 0 || knowledge.hasStrongMatch);
     verses.push({
       id: v.id,
@@ -1473,16 +1638,47 @@ export async function runAskKrishnaEngine(
     };
   }
 
+  const lowerForDomains = request.question.toLowerCase();
+  const hasTraditionalCommentaryMention =
+    /(?:adi\s*shankara|shankaracharya|ramanuja|madhva|bhashya|commentary|ভাষ্য|শঙ্করাচার্য|আদি\s*শঙ্কর|রামানুজ|মধ্ব|भाष्य|शंकराचार्य|रामानुज|माधव)/i.test(
+      lowerForDomains
+    );
+  const hasModernApplicationMention =
+    /(?:workplace|burnout|corporate|modern\s+life|career|office|mental\s+health|productivity|therapy|কর্মক্ষেত্র|বার্নআউট|আধুনিক\s+জীবন|অফিস|कार्यस्थल|बर्नआउट|आधुनिक\s+जीवन)/i.test(
+      lowerForDomains
+    );
+  const hasHistoricalResearchMention =
+    /(?:historical|academic|scholarly|manuscript|dating|archaeolog|ঐতিহাসিক|গবেষণা|পুঁথি|ऐतिहासिक|शोध)/i.test(
+      lowerForDomains
+    );
+
   if (knowledge.factual && explicitRefs.length < 2) {
     const f = knowledge.factual;
     opening = sanitizeScriptText(f.title[lang], lang);
-    insight = sanitizeScriptText(
-      `${f.answer[lang]} (${PROVENANCE_LABELS[f.provenance][lang]})`,
-      lang
-    );
-    guardrail = sanitizeScriptText(f.note[lang], lang);
-    steps = [];
-    reflectionQuestions = [];
+    const commentaryNote = hasTraditionalCommentaryMention
+      ? lang === 'bn'
+        ? ' (স্বচ্ছতা নোট: এই ভাণ্ডারে আদি শঙ্করাচার্য বা কোনো ঐতিহ্যবাহী ভাষ্যকারের হুবহু ভাষ্য-উদ্ধৃতি সংরক্ষিত নেই; তাই কোনো ভাষ্য অনুমান বা বানিয়ে বলা হচ্ছে না।)'
+        : lang === 'hi'
+          ? ' (स्पष्टता टिप्पणी: इस संग्रह में आदि शंकराचार्य या किसी पारंपरिक भाष्यकार का शब्दशः उद्धरण संग्रहित नहीं है; इसलिए कोई भाष्य मनगढ़ंत रूप से नहीं जोड़ा गया है।)'
+          : ' (Transparency note: this corpus does not store verbatim quotations from Adi Shankara or other classical commentaries, so no commentary text is fabricated.)'
+      : '';
+    if (hasModernApplicationMention && primary) {
+      insight = sanitizeScriptText(
+        `${f.answer[lang]} (${PROVENANCE_LABELS[f.provenance][lang]})${commentaryNote} ${primary.interpretations.modern}`,
+        lang
+      );
+      guardrail = sanitizeScriptText(f.note[lang], lang);
+      steps = (knowledge.playbook?.steps[lang] ?? guide.steps).slice(0, depth === 'concise' ? 1 : 3);
+      reflectionQuestions = guide.questions.slice(0, depth === 'concise' ? 1 : 2);
+    } else {
+      insight = sanitizeScriptText(
+        `${f.answer[lang]} (${PROVENANCE_LABELS[f.provenance][lang]})${commentaryNote}`,
+        lang
+      );
+      guardrail = sanitizeScriptText(f.note[lang], lang);
+      steps = [];
+      reflectionQuestions = [];
+    }
   } else if (intent === 'compare' && primary && secondary) {
     const ch = COMPARE_HEADER[lang];
     opening = sanitizeScriptText(ch.intro.replace('{addr}', addr), lang);
@@ -1659,6 +1855,87 @@ export async function runAskKrishnaEngine(
   guardrail = guardrail ? enforceCitationIntegrity(guardrail, verifiedSet) : null;
 
   const isFactualReply = Boolean(knowledge.factual && explicitRefs.length < 2);
+  const resolvedSourceDomain: SourceDomain =
+    isFactualReply && knowledge.factual!.provenance === 'puranic_tradition'
+      ? 'puranic_tradition'
+      : epistemicGuard?.sourceDomain ?? 'gita_canonical';
+
+  const sourceDomains: SourceDomain[] = [resolvedSourceDomain];
+  const pushDomain = (d: SourceDomain) => {
+    if (!sourceDomains.includes(d)) sourceDomains.push(d);
+  };
+  if (
+    verses.length > 0 &&
+    (explicitRefs.length > 0 || (isFactualReply && knowledge.factual!.verseIds.some((id) => verifiedSet.has(id))))
+  ) {
+    pushDomain('gita_canonical');
+  }
+  if (
+    /(পুরাণ|পুরাণীয়|ভাগবত|purana|puranic|bhagavata|पुराण|भागवत)/i.test(request.question) ||
+    (knowledge.factual?.provenance === 'puranic_tradition')
+  ) {
+    pushDomain('puranic_tradition');
+  }
+  if (hasTraditionalCommentaryMention) {
+    pushDomain('traditional_commentary');
+  }
+  if (hasModernApplicationMention) {
+    pushDomain('modern_interpretation');
+  }
+  if (hasHistoricalResearchMention) {
+    pushDomain('historical_or_academic_research');
+  }
+  const sourceDomainLabels = sourceDomains.map((d) => SOURCE_DOMAIN_LABELS[d][lang]);
+
+  const epistemicWarning = epistemicGuard ? epistemicGuard.message[lang] : null;
+  if (epistemicWarning) {
+    opening = sanitizeScriptText(epistemicWarning, lang);
+  }
+
+  const daPrimary = primary
+    ? {
+        id: primary.id,
+        chapter: primary.chapter,
+        verse: primary.verse,
+        speaker: primary.speaker,
+        meaning: primary.meaning,
+        context: primary.context,
+        whatItDoesNotMean: primary.whatItDoesNotMean,
+        interpretations: primary.interpretations,
+      }
+    : null;
+
+  const devilsAdvocate = buildDevilsAdvocateAnalysis({
+    question: request.question,
+    lang,
+    lens: activeLens,
+    archetype,
+    emotion,
+    primary: daPrimary,
+    explicitRefCount: explicitRefs.length,
+    isFactual: isFactualReply,
+    hasStrongMatch: knowledge.hasStrongMatch,
+    overrideJudgment: epistemicGuard?.judgment,
+    speakerMismatchNote:
+      epistemicGuard?.kind === 'speaker_manipulation' ? epistemicGuard.message[lang] : null,
+    forcedPremise:
+      epistemicGuard && epistemicGuard.kind !== 'speaker_manipulation'
+        ? epistemicGuard.message[lang]
+        : null,
+    customCounter: epistemicGuard?.counterargument?.[lang] ?? null,
+    sourceDomain: resolvedSourceDomain,
+  });
+
+  const monTriptiSteps = buildMonTriptiSixSteps({
+    lang,
+    question: request.question,
+    primary: daPrimary,
+    devilsAdvocate,
+    steps,
+    intent,
+    isFactual: isFactualReply,
+  });
+
   const followUpSuggestions: FollowUpIntent[] =
     isFactualReply
       ? ['go_deeper', 'next_verse']
@@ -1686,6 +1963,13 @@ export async function runAskKrishnaEngine(
     clarifySuggestions: [],
     questionType: isFactualReply ? 'factual' : 'guidance',
     factualProvenance: isFactualReply ? knowledge.factual!.provenance : null,
+    sourceDomain: resolvedSourceDomain,
+    sourceDomainLabel: SOURCE_DOMAIN_LABELS[resolvedSourceDomain][lang],
+    sourceDomains,
+    sourceDomainLabels,
+    epistemicWarning,
+    devilsAdvocate,
+    monTriptiSteps,
     lang,
     lens: activeLens,
     addressStyle,
