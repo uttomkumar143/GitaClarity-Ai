@@ -178,6 +178,10 @@ export function DashboardPreview({
             <img
               src="/assets/crops/cta_lotus.jpg"
               alt=""
+              width={152}
+              height={86}
+              loading="lazy"
+              decoding="async"
               className="w-7 h-5 object-cover rounded mix-blend-screen shrink-0"
               referrerPolicy="no-referrer"
             />
@@ -218,6 +222,10 @@ export function DashboardPreview({
             src="/assets/crops/dashboard_lotus.jpg"
             alt=""
             aria-hidden="true"
+            width={180}
+            height={120}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="pointer-events-none select-none absolute right-0 bottom-0 w-52 sm:w-64 h-40 object-cover opacity-55 mix-blend-screen"
             style={{

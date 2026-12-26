@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, startTransition, Suspense, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   CheckSquare,
@@ -141,22 +141,43 @@ export default function App() {
     savePersistedState(state);
   }, [state]);
 
-  // Load full 700-verse offline corpus asynchronously (on idle or first non-home route) so Home boots fast.
+  // Load full 700-verse offline corpus asynchronously (after load/idle or first non-home route) so Home boots fast.
   const baseVersesRef = useRef<VerseRecord[] | null>(null);
+  const syncedVersesRef = useRef<VerseRecord[] | null>(null);
+  const routeRef = useRef<NavRoute>(route);
+  routeRef.current = route;
   const corpusLoadPromiseRef = useRef<Promise<VerseRecord[]> | null>(null);
   const [corpusReady, setCorpusReady] = useState(false);
   const [syncedVerses, setSyncedVerses] = useState<VerseRecord[]>(() =>
     applySyncedOverlay([FEATURED_BG_2_47], loadSyncedOverlay())
   );
 
-  const ensureCorpusLoaded = () => {
-    if (baseVersesRef.current) return Promise.resolve(baseVersesRef.current);
+  const commitMergedVerses = (merged: VerseRecord[], force = false) => {
+    syncedVersesRef.current = merged;
+    if (!force && routeRef.current === 'home' && merged.length === 700) {
+      const featured = merged.find((v) => v.id === 'BG-2.47');
+      if (featured && featured.checksum === FEATURED_BG_2_47.checksum) {
+        return;
+      }
+    }
+    startTransition(() => {
+      setSyncedVerses(merged);
+      setCorpusReady(true);
+    });
+  };
+
+  const ensureCorpusLoaded = (forceCommit = false) => {
+    if (baseVersesRef.current) {
+      if (forceCommit && syncedVersesRef.current && !corpusReady) {
+        commitMergedVerses(syncedVersesRef.current, true);
+      }
+      return Promise.resolve(baseVersesRef.current);
+    }
     if (!corpusLoadPromiseRef.current) {
       corpusLoadPromiseRef.current = import('./data/verses').then((mod) => {
         baseVersesRef.current = mod.VERIFIED_VERSES;
         const merged = applySyncedOverlay(mod.VERIFIED_VERSES, loadSyncedOverlay());
-        setSyncedVerses(merged);
-        setCorpusReady(true);
+        commitMergedVerses(merged, forceCommit || routeRef.current !== 'home');
         return mod.VERIFIED_VERSES;
       });
     }
@@ -164,45 +185,60 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (route !== 'home' && !baseVersesRef.current) {
-      void ensureCorpusLoaded();
+    if (route !== 'home') {
+      void ensureCorpusLoaded(true);
     }
   }, [route]);
 
   useEffect(() => {
     let active = true;
+    let idleId = 0;
+    let timerId = 0;
     const win = window as unknown as {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
     const startBackgroundWork = () => {
-      void ensureCorpusLoaded().then((fullBase) => {
+      if (!active) return;
+      void ensureCorpusLoaded(false).then((fullBase) => {
         if (!active) return;
         void syncVerifiedKnowledge().then((result) => {
           if (!active || result.status !== 'synced') return;
           const merged = applySyncedOverlay(fullBase, result.overlay);
-          setSyncedVerses(merged);
+          commitMergedVerses(merged, routeRef.current !== 'home');
           if (result.overlay.corpusVersion) {
-            setState((prev) =>
-              prev.corpusVersion !== result.overlay.corpusVersion
-                ? { ...prev, corpusVersion: result.overlay.corpusVersion }
-                : prev
-            );
+            startTransition(() => {
+              setState((prev) =>
+                prev.corpusVersion !== result.overlay.corpusVersion
+                  ? { ...prev, corpusVersion: result.overlay.corpusVersion }
+                  : prev
+              );
+            });
           }
         });
       });
     };
-    if (typeof win.requestIdleCallback === 'function') {
-      const id = win.requestIdleCallback(startBackgroundWork, { timeout: 3500 });
-      return () => {
-        active = false;
-        if (typeof win.cancelIdleCallback === 'function') win.cancelIdleCallback(id);
-      };
+    const schedule = () => {
+      if (!active) return;
+      if (typeof win.requestIdleCallback === 'function') {
+        idleId = win.requestIdleCallback(startBackgroundWork, { timeout: 5000 });
+      } else {
+        timerId = window.setTimeout(startBackgroundWork, 3500);
+      }
+    };
+    const onLoad = () => {
+      timerId = window.setTimeout(schedule, 2500);
+    };
+    if (document.readyState === 'complete') {
+      onLoad();
+    } else {
+      window.addEventListener('load', onLoad, { once: true });
     }
-    const timer = window.setTimeout(startBackgroundWork, 2500);
     return () => {
       active = false;
-      window.clearTimeout(timer);
+      window.removeEventListener('load', onLoad);
+      if (idleId && typeof win.cancelIdleCallback === 'function') win.cancelIdleCallback(idleId);
+      if (timerId) window.clearTimeout(timerId);
     };
   }, []);
 

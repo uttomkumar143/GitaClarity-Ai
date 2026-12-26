@@ -222,8 +222,9 @@ export function CosmicLotusCanvas({ className = '' }: { className?: string }) {
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
     let rafId = 0;
-    let timeoutId = 0;
     let disposed = false;
+    let isVisible = true;
+    let isTabVisible = typeof document !== 'undefined' ? !document.hidden : true;
 
     const handleResize = () => {
       if (!container || disposed) return;
@@ -232,45 +233,21 @@ export function CosmicLotusCanvas({ className = '' }: { className?: string }) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      if (prefersReduced) {
+      if (prefersReduced || isSoftwareGl) {
         renderer.render(scene, camera);
       }
     };
     window.addEventListener('resize', handleResize);
 
-    // Frame loop with software-WebGL afterDraw pacing
+    // Frame loop with software-WebGL static single-frame fallback + visibility gating
     const startTime = performance.now();
     let lastTime = startTime;
 
-    const afterDraw = (cb: () => void) => {
-      const gl = renderer.getContext() as WebGL2RenderingContext;
-      if (!gl || (typeof gl.isContextLost === 'function' && gl.isContextLost())) {
-        return;
-      }
-      if (typeof gl.fenceSync !== 'function') {
-        timeoutId = window.setTimeout(cb, 100);
-        return;
-      }
-      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-      gl.flush();
-      const poll = () => {
-        if (disposed || (typeof gl.isContextLost === 'function' && gl.isContextLost())) {
-          if (sync) gl.deleteSync(sync);
-          return;
-        }
-        const st = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
-        if (st === gl.UNSIGNALED) {
-          timeoutId = window.setTimeout(poll, 8);
-        } else {
-          if (sync) gl.deleteSync(sync);
-          timeoutId = window.setTimeout(cb, 90);
-        }
-      };
-      timeoutId = window.setTimeout(poll, 8);
-    };
-
     const tick = () => {
-      if (disposed) return;
+      if (disposed || !isVisible || !isTabVisible) {
+        rafId = 0;
+        return;
+      }
       const now = performance.now();
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
@@ -283,7 +260,7 @@ export function CosmicLotusCanvas({ className = '' }: { className?: string }) {
       camera.position.y = 1.4 - currentY;
       camera.lookAt(0.4, -0.2, 0);
 
-      if (!prefersReduced) {
+      if (!prefersReduced && !isSoftwareGl) {
         particles.rotation.y = t * 0.03;
         goldRing.rotation.z = t * 0.14;
         cyanRing.rotation.z = -t * 0.1;
@@ -294,17 +271,43 @@ export function CosmicLotusCanvas({ className = '' }: { className?: string }) {
 
       renderer.render(scene, camera);
 
-      if (prefersReduced) return;
-      if (isSoftwareGl) afterDraw(tick);
-      else rafId = window.requestAnimationFrame(tick);
+      if (prefersReduced || isSoftwareGl) return;
+      rafId = window.requestAnimationFrame(tick);
     };
+
+    const resumeIfActive = () => {
+      if (disposed || prefersReduced || isSoftwareGl) return;
+      if (isVisible && isTabVisible && !rafId) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      resumeIfActive();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined' && !prefersReduced && !isSoftwareGl
+        ? new IntersectionObserver(
+            (entries) => {
+              isVisible = entries.some((e) => e.isIntersecting);
+              resumeIfActive();
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+    observer?.observe(container);
 
     tick();
 
     return () => {
       disposed = true;
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.cancelAnimationFrame(rafId);
-      window.clearTimeout(timeoutId);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('resize', handleResize);
       pGeo.dispose();

@@ -19,18 +19,53 @@ export function CosmicHero({ language, onStartClarity, onNavigate, onQuickAsk }:
   const [mountCanvas, setMountCanvas] = useState(false);
 
   useEffect(() => {
+    let done = false;
+    let idleId = 0;
+    let timerId = 0;
     const win = window as unknown as {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
-    if (typeof win.requestIdleCallback === 'function') {
-      const id = win.requestIdleCallback(() => setMountCanvas(true), { timeout: 2200 });
-      return () => {
-        if (typeof win.cancelIdleCallback === 'function') win.cancelIdleCallback(id);
-      };
+
+    const cleanupListeners = () => {
+      window.removeEventListener('scroll', trigger);
+      window.removeEventListener('pointermove', trigger);
+      window.removeEventListener('touchstart', trigger);
+      window.removeEventListener('load', scheduleAfterLoad);
+    };
+
+    const trigger = () => {
+      if (done) return;
+      done = true;
+      cleanupListeners();
+      setMountCanvas(true);
+    };
+
+    const scheduleAfterLoad = () => {
+      if (done) return;
+      if (typeof win.requestIdleCallback === 'function') {
+        idleId = win.requestIdleCallback(trigger, { timeout: 3000 });
+      } else {
+        timerId = window.setTimeout(trigger, 1800);
+      }
+    };
+
+    window.addEventListener('scroll', trigger, { passive: true, once: true });
+    window.addEventListener('pointermove', trigger, { passive: true, once: true });
+    window.addEventListener('touchstart', trigger, { passive: true, once: true });
+
+    if (document.readyState === 'complete') {
+      timerId = window.setTimeout(scheduleAfterLoad, 1200);
+    } else {
+      window.addEventListener('load', scheduleAfterLoad, { once: true });
     }
-    const timer = window.setTimeout(() => setMountCanvas(true), 1200);
-    return () => window.clearTimeout(timer);
+
+    return () => {
+      done = true;
+      cleanupListeners();
+      if (idleId && typeof win.cancelIdleCallback === 'function') win.cancelIdleCallback(idleId);
+      if (timerId) window.clearTimeout(timerId);
+    };
   }, []);
 
   const copy = {

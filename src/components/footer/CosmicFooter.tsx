@@ -89,6 +89,10 @@ export function CosmicFooter({
                 <img
                   src="/assets/crops/cta_lotus.jpg"
                   alt="Glowing golden lotus"
+                  width={152}
+                  height={86}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover mix-blend-screen scale-110"
                   style={{

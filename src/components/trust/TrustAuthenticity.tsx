@@ -85,12 +85,11 @@ export function TrustAuthenticity({ language, publishedCount: propCount, onOpenS
             ))}
           </ul>
 
-          {/* Golden Laurel VERIFIED GITA CORPUS SVG Emblem */}
+          {/* Golden Laurel VERIFIED GITA CORPUS Emblem */}
           <button
             type="button"
             onClick={onOpenSources}
-            aria-label={`${copy.sealTop} ${copy.sealMid} ${copy.sealBot} — ${copy.sourcesLink}`}
-            className="shrink-0 mx-auto sm:mx-0 group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9C87A] rounded-full"
+            className="relative w-[126px] h-[126px] shrink-0 mx-auto sm:mx-0 group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9C87A] rounded-full flex items-center justify-center"
           >
             <svg
               aria-hidden="true"
@@ -99,7 +98,7 @@ export function TrustAuthenticity({ language, publishedCount: propCount, onOpenS
               viewBox="0 0 140 140"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_0_18px_rgba(245,196,81,0.42)]"
+              className="w-full h-full transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_0_18px_rgba(245,196,81,0.42)]"
             >
               <defs>
                 <linearGradient id="laurelGold" x1="20" y1="15" x2="120" y2="125" gradientUnits="userSpaceOnUse">
@@ -151,44 +150,6 @@ export function TrustAuthenticity({ language, publishedCount: propCount, onOpenS
               {/* Top Star */}
               <circle cx="70" cy="14" r="2.2" fill="#FFF2B8" />
 
-              {/* Seal Text */}
-              <text
-                x="70"
-                y="54"
-                textAnchor="middle"
-                fill="url(#laurelGold)"
-                fontSize="10"
-                fontWeight="700"
-                letterSpacing="1.6"
-                fontFamily="Plus Jakarta Sans, sans-serif"
-              >
-                {copy.sealTop}
-              </text>
-              <text
-                x="70"
-                y="75"
-                textAnchor="middle"
-                fill="#FFF5CE"
-                fontSize="21"
-                fontWeight="800"
-                letterSpacing="1.2"
-                fontFamily="Cormorant Garamond, Georgia, serif"
-              >
-                {copy.sealMid}
-              </text>
-              <text
-                x="70"
-                y="90"
-                textAnchor="middle"
-                fill="url(#laurelGold)"
-                fontSize="9.5"
-                fontWeight="700"
-                letterSpacing="2"
-                fontFamily="Plus Jakarta Sans, sans-serif"
-              >
-                {copy.sealBot}
-              </text>
-
               {/* Small Golden Lotus Mark at Bottom of Inner Ring */}
               <path
                 d="M70 98C67.5 103 65 106 65 108.5C65 111 67.5 112 70 112C72.5 112 75 111 75 108.5C75 106 72.5 103 70 98Z"
@@ -200,6 +161,18 @@ export function TrustAuthenticity({ language, publishedCount: propCount, onOpenS
                 fillOpacity="0.88"
               />
             </svg>
+            <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-3 text-center leading-none">
+              <span className="text-[9px] font-bold tracking-[0.14em] text-[#F5C75E]">
+                {copy.sealTop}
+              </span>{' '}
+              <span className="font-serif-display text-[19px] font-bold tracking-[0.06em] text-[#FFF5CE] my-0.5">
+                {copy.sealMid}
+              </span>{' '}
+              <span className="text-[8.5px] font-bold tracking-[0.18em] text-[#F5C75E]">
+                {copy.sealBot}
+              </span>
+              <span className="sr-only"> — {copy.sourcesLink}</span>
+            </span>
           </button>
         </div>
       </div>
