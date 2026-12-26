@@ -536,7 +536,7 @@ export default function App() {
 
           {/* SECTION 06 & SECTION 07 — My Gita Live Progress Preview + Trust & Authenticity */}
           <section
-            className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6"
+            className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pb-12"
             aria-label="Progress preview and authenticity verification"
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -547,7 +547,6 @@ export default function App() {
                   savedCount={state.savedVerseIds.length}
                   daysActiveCount={state.daysActive.length}
                   featuredVerse={featuredDaily}
-                  onNavigate={navigate}
                   onReadFullVerse={openVerseInLibrary}
                 />
               </div>

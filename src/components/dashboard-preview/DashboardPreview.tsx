@@ -5,19 +5,11 @@ import {
   Bookmark,
   BookOpen,
   CalendarDays,
-  CheckSquare,
-  Compass,
-  Home,
-  Layers,
   Pause,
   Play,
-  Settings,
-  Sparkles,
-  User,
-  Wind,
 } from 'lucide-react';
 import { gitaAudioController, type AudioState } from '../../services/audio';
-import type { Language, NavRoute, VerseRecord } from '../../types/gita';
+import type { Language, VerseRecord } from '../../types/gita';
 
 interface DashboardPreviewProps {
   language: Language;
@@ -25,7 +17,6 @@ interface DashboardPreviewProps {
   savedCount: number;
   daysActiveCount: number;
   featuredVerse: VerseRecord;
-  onNavigate: (route: NavRoute) => void;
   onReadFullVerse: (verseId: string) => void;
 }
 
@@ -35,7 +26,6 @@ export function DashboardPreview({
   savedCount,
   daysActiveCount,
   featuredVerse,
-  onNavigate,
   onReadFullVerse,
 }: DashboardPreviewProps) {
   const scopeId = `home-preview-${featuredVerse.id}`;
@@ -92,16 +82,6 @@ export function DashboardPreview({
       pause: 'Pause',
       readFull: 'Read Full Verse',
       chapterRef: `Bhagavad Gita ${featuredVerse.chapter}.${featuredVerse.verse}`,
-      sidebar: {
-        home: 'Home',
-        decide: 'Decision Engine',
-        daily: 'Daily 5 Verses',
-        mygita: 'My Gita',
-        topics: 'Topics',
-        meditate: 'Meditate & Journal',
-        actions: 'Action Log',
-        settings: 'Settings',
-      },
     },
     bn: {
       heading: 'আমার গীতা অগ্রগতি',
@@ -113,16 +93,6 @@ export function DashboardPreview({
       pause: 'থামান',
       readFull: 'সম্পূর্ণ শ্লোক পড়ুন',
       chapterRef: `ভগবদ্গীতা ${featuredVerse.chapter}.${featuredVerse.verse}`,
-      sidebar: {
-        home: 'হোম',
-        decide: 'সিদ্ধান্ত ইঞ্জিন',
-        daily: 'দৈনিক ৫ শ্লোক',
-        mygita: 'আমার গীতা',
-        topics: 'বিষয়সমূহ',
-        meditate: 'ধ্যান ও জার্নাল',
-        actions: 'অ্যাকশন লগ',
-        settings: 'সেটিংস',
-      },
     },
     hi: {
       heading: 'मेरी गीता प्रगति',
@@ -134,29 +104,8 @@ export function DashboardPreview({
       pause: 'रोकें',
       readFull: 'पूरा श्लोक पढ़ें',
       chapterRef: `भगवद्गीता ${featuredVerse.chapter}.${featuredVerse.verse}`,
-      sidebar: {
-        home: 'होम',
-        decide: 'निर्णय इंजन',
-        daily: 'दैनिक 5 श्लोक',
-        mygita: 'मेरी गीता',
-        topics: 'विषय',
-        meditate: 'ध्यान व जर्नल',
-        actions: 'एक्शन लॉग',
-        settings: 'सेटिंग्स',
-      },
     },
   }[language];
-
-  const miniNav: Array<{ id: NavRoute; Icon: typeof Home; label: string }> = [
-    { id: 'home', Icon: Home, label: copy.sidebar.home },
-    { id: 'decide', Icon: Compass, label: copy.sidebar.decide },
-    { id: 'daily', Icon: Sparkles, label: copy.sidebar.daily },
-    { id: 'mygita', Icon: User, label: copy.sidebar.mygita },
-    { id: 'topics', Icon: Layers, label: copy.sidebar.topics },
-    { id: 'meditate', Icon: Wind, label: copy.sidebar.meditate },
-    { id: 'actions', Icon: CheckSquare, label: copy.sidebar.actions },
-    { id: 'settings', Icon: Settings, label: copy.sidebar.settings },
-  ];
 
   const shortSanskrit = featuredVerse.sanskrit.split('\n')[0] || featuredVerse.sanskrit;
 
@@ -171,52 +120,9 @@ export function DashboardPreview({
       {/* Subtle 3D glass glow halo behind card */}
       <div className="pointer-events-none absolute -inset-2 rounded-[28px] bg-gradient-to-br from-violet-500/20 via-indigo-400/10 to-[#F7CE68]/15 blur-xl" />
 
-      <div className="relative h-full glass-cosmic-strong rounded-[24px] overflow-hidden border border-indigo-200/30 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.9)] flex flex-col sm:flex-row">
-        {/* Mini Embedded App Sidebar */}
-        <div className="sm:w-[172px] shrink-0 bg-[#090F2D]/90 border-b sm:border-b-0 sm:border-r border-indigo-300/20 p-4 flex flex-col gap-3">
-          <div className="flex items-center gap-2 pb-2 border-b border-indigo-300/15">
-            <img
-              src="/assets/crops/cta_lotus.jpg"
-              alt=""
-              width={152}
-              height={86}
-              loading="lazy"
-              decoding="async"
-              className="w-7 h-5 object-cover rounded mix-blend-screen shrink-0"
-              referrerPolicy="no-referrer"
-            />
-            <span className="font-serif-display text-sm font-semibold text-white truncate">
-              Gita<span className="text-[#F7CE68]">Clarity</span> AI
-            </span>
-          </div>
-
-          <nav
-            className="grid grid-cols-2 sm:grid-cols-1 gap-1"
-            aria-label="Dashboard preview navigation"
-          >
-            {miniNav.map(({ id, Icon, label }) => {
-              const isHighlighted = id === 'home';
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => onNavigate(id)}
-                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer text-left ${
-                    isHighlighted
-                      ? 'bg-gradient-to-r from-[#5B21B6]/90 to-[#7C3AED]/85 text-white shadow-[0_0_16px_rgba(139,92,246,0.35)]'
-                      : 'text-slate-300/85 hover:text-white hover:bg-indigo-500/15'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Main Preview Panel with Glowing Lotus Artwork Backdrop */}
-        <div className="relative flex-1 p-5 sm:p-6 flex flex-col justify-between gap-5 overflow-hidden bg-[#0B1234]/88">
+      <div className="relative h-full glass-cosmic-strong rounded-[24px] overflow-hidden border border-indigo-200/30 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.9)] flex flex-col">
+        {/* Main Progress & Today's Wisdom Panel with Glowing Lotus Artwork Backdrop */}
+        <div className="relative flex-1 p-5 sm:p-7 flex flex-col justify-between gap-5 overflow-hidden bg-[#0B1234]/88">
           {/* Glowing lotus crop softly anchored in bottom-right */}
           <img
             src="/assets/crops/dashboard_lotus.jpg"
@@ -297,7 +203,7 @@ export function DashboardPreview({
           </div>
 
           {/* Today's Wisdom Card */}
-          <div className="relative z-10 space-y-2.5 max-w-md pt-1">
+          <div className="relative z-10 space-y-2.5 max-w-xl pt-1">
             <p className="text-sm font-semibold text-white">{copy.todayLabel}</p>
             <p className="font-devanagari text-base sm:text-lg text-[#FFF3C4] leading-snug">
               ‘{shortSanskrit}’
