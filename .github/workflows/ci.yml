@@ -53,7 +53,7 @@ jobs:
         run: npm test
 
       - name: Run read-only knowledge autopsy audit
-        run: npm run autopsy > /tmp/autopsy-report.json && node -e "const fs = require('node:fs'); const r = JSON.parse(fs.readFileSync('/tmp/autopsy-report.json', 'utf8')); console.log('autopsy:', r.findingsCount, r.byStatus);"
+        run: npm run --silent autopsy > /tmp/autopsy-report.json && node -e "const fs = require('node:fs'); const raw = fs.readFileSync('/tmp/autopsy-report.json', 'utf8'); const idx = raw.indexOf('{'); if (idx < 0) throw new Error('No JSON in autopsy output'); const r = JSON.parse(raw.slice(idx)); console.log('autopsy:', r.findingsCount, r.byStatus);"
 
       - name: Run canonical benchmark suite
         run: npx tsx --test tests/benchmarks/gitaclarity.benchmark.ts
@@ -68,8 +68,17 @@ jobs:
           npm audit --omit=dev --audit-level=high
           (cd worker && npm audit --omit=dev --audit-level=high)
 
-      - name: Scan build output for accidental secret patterns
+      - name: Scan build output for accidental secret patterns and source maps
         run: |
+          test -f dist/_headers || { echo "Missing dist/_headers"; exit 1; }
+          if find dist -name '*.map' | grep -q .; then
+            echo "Source map detected in dist/"
+            exit 1
+          fi
+          if grep -rl "sourceMappingURL" dist/; then
+            echo "sourceMappingURL detected in dist/"
+            exit 1
+          fi
           if grep -rnE "cfat_|AIzaSy|sk-proj-|OPENAI_API_KEY|GEMINI_API_KEY" dist/; then
             echo "Secret pattern detected in dist/"
             exit 1
