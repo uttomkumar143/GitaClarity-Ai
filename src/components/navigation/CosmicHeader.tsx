@@ -11,9 +11,11 @@ import {
   MessageCircleHeart,
   Settings,
   Sparkles,
+  UserCircle2,
   Wind,
   X,
 } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 import { TOPIC_HUBS } from '../../data/starters';
 import { UI_STRINGS } from '../../data/translations';
 import type { Language, NavRoute, TopicId } from '../../types/gita';
@@ -36,6 +38,7 @@ export function CosmicHeader({
   onOpenAbout,
 }: CosmicHeaderProps) {
   const s = UI_STRINGS[language];
+  const { user, openAuthModal } = useAuth();
   const [openMenu, setOpenMenu] = useState<'features' | 'topics' | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
@@ -281,6 +284,36 @@ export function CosmicHeader({
 
           <button
             type="button"
+            onClick={() => openAuthModal('login')}
+            aria-label={
+              user
+                ? user.displayName || user.email
+                : language === 'bn'
+                  ? 'অ্যাকাউন্ট / লগইন'
+                  : language === 'hi'
+                    ? 'खाता / लॉगिन'
+                    : 'Account / Sign In'
+            }
+            className={`min-h-[38px] inline-flex items-center justify-center gap-1.5 px-2.5 xl:px-3 rounded-full border transition-all cursor-pointer whitespace-nowrap ${
+              user
+                ? 'border-[#E9C87A]/60 bg-[#C89B3C]/18 text-[#E9C87A]'
+                : 'border-[#C89B3C]/30 bg-[#0D1430]/85 text-slate-200 hover:border-[#E9C87A]/70 hover:text-[#E9C87A]'
+            }`}
+          >
+            <UserCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="hidden xl:inline text-xs font-medium">
+              {user
+                ? (user.displayName || user.email.split('@')[0]).slice(0, 14)
+                : language === 'bn'
+                  ? 'অ্যাকাউন্ট / লগইন'
+                  : language === 'hi'
+                    ? 'खाता / लॉगिन'
+                    : 'Sign In'}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => handleNavClick('settings')}
             aria-label={s.nav.settings}
             className={`min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-full border transition-colors cursor-pointer ${
@@ -334,6 +367,26 @@ export function CosmicHeader({
               </button>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              openAuthModal('login');
+            }}
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#C89B3C]/40 bg-[#C89B3C]/12 text-xs font-semibold text-[#E9C87A] cursor-pointer"
+          >
+            <UserCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>
+              {user
+                ? `${user.displayName || user.email}`
+                : language === 'bn'
+                  ? 'অ্যাকাউন্ট / লগইন (ঐচ্ছিক)'
+                  : language === 'hi'
+                    ? 'खाता / लॉगिन (वैकल्पिक)'
+                    : 'Account / Sign In (Optional)'}
+            </span>
+          </button>
 
           <div className="flex items-center justify-between gap-2 pt-2 border-t border-indigo-300/15">
             <div className="flex items-center gap-1 p-0.5 rounded-full bg-[#111942] border border-indigo-300/25">

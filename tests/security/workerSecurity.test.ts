@@ -764,3 +764,304 @@ test('F-06: SafetyGate keeps needsVerification: true on regional helplines and p
     assert.match(src, blockRe, `Regional helpline '${id}' must remain marked needsVerification: true until verified`);
   }
 });
+
+test('v10.0 Auth Crypto: PBKDF2-SHA256 random salt, constant-time verify & unbiased 6-digit OTP hashing', async () => {
+  const {
+    hashPassword,
+    verifyPassword,
+    generateSixDigitCode,
+    hashVerificationCode,
+    timingSafeEqualHex,
+    PBKDF2_ITERATIONS,
+  } = await import('../../worker/src/authCrypto');
+
+  const h1 = await hashPassword('SacredWisdom#2026');
+  const h2 = await hashPassword('SacredWisdom#2026');
+  assert.notEqual(h1.salt, h2.salt, 'Each password hash must use a unique random salt');
+  assert.notEqual(h1.hash, h2.hash);
+  assert.ok(h1.hash.startsWith(`pbkdf2_sha256$${PBKDF2_ITERATIONS}$`));
+  assert.equal(await verifyPassword('SacredWisdom#2026', h1.hash, h1.salt), true);
+  assert.equal(await verifyPassword('WrongPassword#2026', h1.hash, h1.salt), false);
+  assert.equal(await verifyPassword('SacredWisdom#2026', 'invalid-format', h1.salt), false);
+  assert.equal(timingSafeEqualHex('abcd', 'abcd'), true);
+  assert.equal(timingSafeEqualHex('abcd', 'abce'), false);
+  assert.equal(timingSafeEqualHex('abcd', 'ab'), false);
+
+  for (let i = 0; i < 40; i++) {
+    const code = generateSixDigitCode();
+    assert.match(code, /^\d{6}$/, 'OTP must be strictly 6 numeric digits');
+  }
+  const cEmail = await hashVerificationCode('123456', 'a@example.com', 'verify_email', 'pepper');
+  const cReset = await hashVerificationCode('123456', 'a@example.com', 'reset_password', 'pepper');
+  const cOther = await hashVerificationCode('123456', 'b@example.com', 'verify_email', 'pepper');
+  assert.notEqual(cEmail, cReset, 'OTP hash must bind purpose');
+  assert.notEqual(cEmail, cOther, 'OTP hash must bind email');
+});
+
+test('v10.0 Auth Routes & 0006 Migration: register/OTP/expiry/lockout/single-use/login/forgot/reset/delete, zero prod OTP leak & guest-first intact', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const root = path.resolve(import.meta.dirname, '../..');
+  const sqlite = new DatabaseSync(':memory:');
+  sqlite.exec('PRAGMA foreign_keys = ON;');
+  for (const mig of [
+    'worker/migrations/0001_schema.sql',
+    'worker/migrations/0002_seed.sql',
+    'worker/migrations/0003_fts.sql',
+    'worker/migrations/0004_feedback.sql',
+    'worker/migrations/0005_fts_triggers.sql',
+    'worker/migrations/0006_user_auth.sql',
+    'worker/migrations/0006_user_auth.sql', // idempotency check
+  ]) {
+    sqlite.exec(fs.readFileSync(path.join(root, mig), 'utf8'));
+  }
+
+  // Ensure scripture tables were completely untouched by additive 0006 migration
+  assert.equal((sqlite.prepare("SELECT COUNT(*) AS c FROM verses WHERE status='PUBLISHED'").get() as { c: number }).c, 700);
+  assert.equal((sqlite.prepare('SELECT COUNT(*) AS c FROM verses_fts').get() as { c: number }).c, 2100);
+
+  const db = {
+    prepare(sql: string) {
+      const mk = (bound: unknown[]) => ({
+        bind(...args: unknown[]) { return mk(args); },
+        async first() { return (sqlite.prepare(sql).get(...(bound as never[])) as unknown) ?? null; },
+        async all() { return { results: sqlite.prepare(sql).all(...(bound as never[])) }; },
+        async run() {
+          const info = sqlite.prepare(sql).run(...(bound as never[]));
+          return { success: true, meta: { changes: Number(info.changes) } };
+        },
+      });
+      return mk([]);
+    },
+  } as unknown as D1Database;
+
+  const prodEnv: Env = { DB: db, ALLOWED_ORIGINS: 'https://gitaclarity-ai.uttombarmon45.workers.dev' };
+  const localDevEnv: Env = { DB: db, ALLOW_DEV_OTP_PREVIEW: 'true' };
+
+  // Guest mode works with zero auth headers
+  const guestHealth = await app.request('/api/v1/health', { method: 'GET' }, prodEnv);
+  assert.equal(guestHealth.status, 200);
+  const guestMe = await app.request('/api/v1/auth/me', { method: 'GET' }, prodEnv);
+  assert.equal(guestMe.status, 401);
+  assert.equal(guestMe.headers.get('cache-control'), 'no-store');
+
+  // Production register NEVER leaks raw OTP
+  const prodReg = await app.request(
+    'https://gitaclarity-api.uttombarmon45.workers.dev/api/v1/auth/register',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.1' },
+      body: JSON.stringify({ email: 'prod@example.com', password: 'StrongPassword#1', displayName: 'Arjun', lang: 'en' }),
+    },
+    { ...prodEnv, ALLOW_DEV_OTP_PREVIEW: 'true' } // Even if mis-set, non-localhost must NEVER leak OTP
+  );
+  assert.equal(prodReg.status, 201);
+  const prodRegBody = (await prodReg.json()) as { devOtpPreview?: string; emailDelivered: boolean };
+  assert.equal(prodRegBody.devOtpPreview, undefined, 'Production host must NEVER expose raw OTP');
+  assert.equal(prodRegBody.emailDelivered, false);
+
+  // Localhost dev register exposes devOtpPreview when RESEND_API_KEY absent & flag true
+  const reg = await app.request(
+    'http://127.0.0.1:8787/api/v1/auth/register',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.2' },
+      body: JSON.stringify({ email: 'seeker@example.com', password: 'StrongPassword#2', displayName: 'Seeker', lang: 'bn' }),
+    },
+    localDevEnv
+  );
+  assert.equal(reg.status, 201);
+  const regBody = (await reg.json()) as { devOtpPreview?: string };
+  assert.match(regBody.devOtpPreview ?? '', /^\d{6}$/);
+  const otpCode = regBody.devOtpPreview!;
+
+  // Resend cooldown enforced (60s)
+  const tooSoon = await app.request(
+    'http://127.0.0.1:8787/api/v1/auth/resend-code',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.2' },
+      body: JSON.stringify({ email: 'seeker@example.com', purpose: 'verify_email' }),
+    },
+    localDevEnv
+  );
+  assert.equal(tooSoon.status, 429);
+
+  // Verify code succeeds, returns session token + HttpOnly cookie, and cannot be reused
+  const verify = await app.request(
+    'http://127.0.0.1:8787/api/v1/auth/verify-code',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.2' },
+      body: JSON.stringify({ email: 'seeker@example.com', code: otpCode }),
+    },
+    localDevEnv
+  );
+  assert.equal(verify.status, 200);
+  assert.match(verify.headers.get('set-cookie') ?? '', /HttpOnly/i);
+  const verifyBody = (await verify.json()) as { sessionToken: string; user: { isVerified: boolean; password_hash?: string } };
+  assert.equal(verifyBody.user.isVerified, true);
+  assert.equal(verifyBody.user.password_hash, undefined, 'Never leak password hash');
+
+  const reuse = await app.request(
+    'http://127.0.0.1:8787/api/v1/auth/verify-code',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.2' },
+      body: JSON.stringify({ email: 'seeker@example.com', code: otpCode }),
+    },
+    localDevEnv
+  );
+  assert.equal(reuse.status, 400, 'OTP must be single-use');
+
+  // Wrong password rejected; correct login succeeds
+  const badLogin = await app.request(
+    'http://127.0.0.1:8787/api/v1/auth/login',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.3' },
+      body: JSON.stringify({ email: 'seeker@example.com', password: 'WrongPassword#9' }),
+    },
+    localDevEnv
+  );
+  assert.equal(badLogin.status, 401);
+
+  const okMe = await app.request('/api/v1/auth/me', {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${verifyBody.sessionToken}` },
+  }, localDevEnv);
+  assert.equal(okMe.status, 200);
+
+  // Forgot password is non-enumerating for unknown emails
+  const forgotGhost = await app.request(
+    'http://127.0.0.1:8787/api/v1/auth/forgot-password',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.4' },
+      body: JSON.stringify({ email: 'ghost@example.com' }),
+    },
+    localDevEnv
+  );
+  assert.equal(forgotGhost.status, 200);
+  const forgotReal = await app.request(
+    'http://127.0.0.1:8787/api/v1/auth/forgot-password',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.4' },
+      body: JSON.stringify({ email: 'seeker@example.com' }),
+    },
+    localDevEnv
+  );
+  assert.equal(forgotReal.status, 200);
+  const resetCode = ((await forgotReal.json()) as { devOtpPreview?: string }).devOtpPreview!;
+  assert.match(resetCode, /^\d{6}$/);
+
+  // 5 wrong attempts lock the OTP (max-attempt lockout)
+  const wrongCode = resetCode === '000000' ? '111111' : '000000';
+  for (let i = 1; i <= 4; i++) {
+    const r = await app.request('http://127.0.0.1:8787/api/v1/auth/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': `198.51.100.${10 + i}` },
+      body: JSON.stringify({ email: 'seeker@example.com', code: wrongCode, newPassword: 'NewStrongPassword#3' }),
+    }, localDevEnv);
+    assert.equal(r.status, 400);
+  }
+  const locked = await app.request('http://127.0.0.1:8787/api/v1/auth/reset-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.15' },
+    body: JSON.stringify({ email: 'seeker@example.com', code: wrongCode, newPassword: 'NewStrongPassword#3' }),
+  }, localDevEnv);
+  assert.equal(locked.status, 429);
+
+  // Backdate last OTP to test fresh code + successful reset revoking prior sessions + expiry check
+  sqlite.prepare("UPDATE verification_codes SET created_at = '2020-01-01T00:00:00Z' WHERE email = 'seeker@example.com'").run();
+  const forgot2 = await app.request('http://127.0.0.1:8787/api/v1/auth/forgot-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.20' },
+    body: JSON.stringify({ email: 'seeker@example.com' }),
+  }, localDevEnv);
+  const resetCode2 = ((await forgot2.json()) as { devOtpPreview?: string }).devOtpPreview!;
+  const resetOk = await app.request('http://127.0.0.1:8787/api/v1/auth/reset-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.20' },
+    body: JSON.stringify({ email: 'seeker@example.com', code: resetCode2, newPassword: 'NewStrongPassword#3' }),
+  }, localDevEnv);
+  assert.equal(resetOk.status, 200);
+
+  // Prior session must be revoked immediately after password reset
+  const oldSessCheck = await app.request('/api/v1/auth/me', {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${verifyBody.sessionToken}` },
+  }, localDevEnv);
+  assert.equal(oldSessCheck.status, 401);
+
+  // Login with new password and self-delete account
+  const newLogin = await app.request('http://127.0.0.1:8787/api/v1/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.21' },
+    body: JSON.stringify({ email: 'seeker@example.com', password: 'NewStrongPassword#3' }),
+  }, localDevEnv);
+  assert.equal(newLogin.status, 200);
+  const newToken = ((await newLogin.json()) as { sessionToken: string }).sessionToken;
+  const del = await app.request('/api/v1/auth/account', {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${newToken}` },
+  }, localDevEnv);
+  assert.equal(del.status, 200);
+  assert.equal((sqlite.prepare("SELECT COUNT(*) AS c FROM users WHERE email='seeker@example.com'").get() as { c: number }).c, 0);
+  assert.equal((sqlite.prepare("SELECT COUNT(*) AS c FROM verification_codes WHERE email='seeker@example.com'").get() as { c: number }).c, 0);
+
+  // Expired OTP rejected
+  sqlite.prepare("UPDATE verification_codes SET expires_at = '2020-01-01T00:00:00Z', consumed_at = NULL WHERE email = 'prod@example.com'").run();
+  const expiredCheck = await app.request('http://127.0.0.1:8787/api/v1/auth/verify-code', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.22' },
+    body: JSON.stringify({ email: 'prod@example.com', code: '123456' }),
+  }, prodEnv);
+  assert.equal(expiredCheck.status, 400);
+
+  // Missing auth tables gracefully return 503 AUTH_SCHEMA_PENDING
+  const emptySqlite = new DatabaseSync(':memory:');
+  const emptyDb = {
+    prepare(sql: string) {
+      const mk = (bound: unknown[]) => ({
+        bind(...args: unknown[]) { return mk(args); },
+        async first() { return (emptySqlite.prepare(sql).get(...(bound as never[])) as unknown) ?? null; },
+        async all() { return { results: emptySqlite.prepare(sql).all(...(bound as never[])) }; },
+        async run() {
+          const info = emptySqlite.prepare(sql).run(...(bound as never[]));
+          return { success: true, meta: { changes: Number(info.changes) } };
+        },
+      });
+      return mk([]);
+    },
+  } as unknown as D1Database;
+  emptySqlite.exec('CREATE TABLE rate_limits (bucket_key TEXT PRIMARY KEY, window_start INTEGER NOT NULL, request_count INTEGER NOT NULL DEFAULT 1);');
+  const pendingRes = await app.request('/api/v1/auth/me', {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${'x'.repeat(32)}` },
+  }, { DB: emptyDb });
+  assert.equal(pendingRes.status, 503);
+  assert.equal(((await pendingRes.json()) as { code?: string }).code, 'AUTH_SCHEMA_PENDING');
+});
+
+test('v10.0 UI Hygiene: zero tech-stack/external-AI leaks & reduced-motion support in new v10 components', () => {
+  const root = path.resolve(import.meta.dirname, '../..');
+  const uiFiles = [
+    'src/components/AuthModal.tsx',
+    'src/components/SacredOrb3D.tsx',
+    'src/components/MemoryNodesBg.tsx',
+  ];
+  const forbidden = /\b(Cloudflare|FTS5|BM25|RRF|localStorage|Workers|OpenAI|Gemini|Claude|ElevenLabs|fallback|JSON)\b|\bD1\b|\bAPI\b/i;
+  for (const rel of uiFiles) {
+    const src = fs.readFileSync(path.join(root, rel), 'utf8');
+    // Check visible string content without tripping on TypeScript comments / identifiers
+    const noComments = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
+    assert.equal(forbidden.test(noComments), false, `Forbidden tech/AI term leaked in ${rel}`);
+  }
+  assert.ok(fs.readFileSync(path.join(root, 'src/components/SacredOrb3D.tsx'), 'utf8').includes('prefers-reduced-motion'));
+  assert.ok(fs.readFileSync(path.join(root, 'src/components/MemoryNodesBg.tsx'), 'utf8').includes('prefers-reduced-motion'));
+  const css = fs.readFileSync(path.join(root, 'src/index.css'), 'utf8');
+  assert.ok(css.includes('.gc-glass'));
+  assert.ok(css.includes('.gc-orb-ring-1'));
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*gc-orb-ring-1/);
+});

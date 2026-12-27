@@ -22,6 +22,7 @@ import { SEMANTIC_INDEX } from '../../src/data/semanticIndex';
 import { computeVerseIntegrityV2, type CanonicalizableVerse } from '../../src/utils/checksum';
 import { isValidCorpusVersion } from '../../src/utils/ed25519Signing';
 import { chunkSqlInParams, DEFAULT_D1_PARAM_BUDGET, parsePaginationQuery } from './dbChunking';
+import { createAuthRouter } from './routes/auth';
 import { signSyncEnvelope } from './syncSigning';
 
 export interface Env {
@@ -37,6 +38,14 @@ export interface Env {
   SYNC_SIGNING_KEY_ID?: string;
   /** Optional envelope TTL in seconds (bounded 60..86400, default 900). */
   SYNC_SIGNATURE_TTL_SECONDS?: string;
+  /** Optional transactional email provider secret for 6-digit account verification codes. */
+  RESEND_API_KEY?: string;
+  /** Optional verified sender address for account verification emails. */
+  AUTH_EMAIL_FROM?: string;
+  /** Optional server-side pepper mixed into SHA-256 verification code hashes. */
+  AUTH_OTP_PEPPER?: string;
+  /** Strictly local-dev opt-in to preview OTP codes on localhost/127.0.0.1 when RESEND_API_KEY is absent. */
+  ALLOW_DEV_OTP_PREVIEW?: string;
 }
 
 interface VerseRow {
@@ -116,12 +125,13 @@ app.use('*', async (c, next) => {
   if (c.req.method === 'OPTIONS') {
     if (isAllowed && origin) {
       c.header('Access-Control-Allow-Origin', origin);
+      c.header('Access-Control-Allow-Credentials', 'true');
     }
     if (rawOrigin) {
       c.header('Vary', 'Origin');
     }
-    c.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    c.header('Access-Control-Allow-Headers', 'Content-Type, Range');
+    c.header('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    c.header('Access-Control-Allow-Headers', 'Content-Type, Range, Authorization');
     c.header('Access-Control-Expose-Headers', 'Accept-Ranges, Content-Length, Content-Range, ETag, X-Request-Id');
     c.header('Access-Control-Max-Age', '600');
     c.header('X-Content-Type-Options', 'nosniff');
@@ -134,6 +144,7 @@ app.use('*', async (c, next) => {
 
   if (isAllowed && origin) {
     c.header('Access-Control-Allow-Origin', origin);
+    c.header('Access-Control-Allow-Credentials', 'true');
   }
   if (rawOrigin) {
     c.header('Vary', 'Origin');
@@ -1070,5 +1081,14 @@ app.post('/api/v1/ask/feedback', async (c) => {
     201
   );
 });
+
+// 9. Optional User Accounts, Sessions & Custom 6-Digit Verification Codes
+app.route(
+  '/api/v1/auth',
+  createAuthRouter<{ Bindings: Env }>({
+    checkRateLimit: checkAndIncrementRateLimit,
+    getClientIp,
+  })
+);
 
 export default app;

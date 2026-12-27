@@ -63,6 +63,9 @@ const ShareCard = lazy(() =>
 const DhyanaJournalView = lazy(() =>
   import('./components/DhyanaJournalView').then((m) => ({ default: m.DhyanaJournalView }))
 );
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
 
 import { FEATURED_BG_2_47 } from './data/featuredVerse';
 import { UI_STRINGS } from './data/translations';
@@ -800,6 +803,10 @@ export default function App() {
       )}
 
       <OfflineBanner language={lang} />
+
+      <Suspense fallback={null}>
+        <AuthModal language={lang} />
+      </Suspense>
 
       {/* Mobile Bottom Navigation Bar (5 Tabs) */}
       <nav

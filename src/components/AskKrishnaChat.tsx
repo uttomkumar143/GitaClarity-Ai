@@ -59,6 +59,7 @@ import { resolveApiBaseUrl } from '../services/knowledgeSync';
 import { logMood } from '../services/personalNotes';
 import { evaluateSafetyGate } from '../utils/safetyGate';
 import { AudioPlayer } from './AudioPlayer';
+import { SacredOrb3D } from './SacredOrb3D';
 import { SafetyGate } from './SafetyGate';
 import { TermsSafetyModal } from './TermsSafetyModal';
 import chariotDesktopWebp from '../assets/images/krishna-arjuna-chariot-desktop.webp';
@@ -1395,8 +1396,8 @@ export function AskKrishnaChat({
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070B14] via-[#070B14]/25 to-transparent"
                 />
-                <figcaption className="absolute bottom-0 inset-x-0 px-4 py-3 flex flex-wrap items-end justify-between gap-2">
-                  <div className="space-y-0.5">
+                <figcaption className="absolute bottom-0 inset-x-0 px-4 py-3 flex items-end justify-between gap-3">
+                  <div className="space-y-0.5 min-w-0">
                     <p className="text-[11px] font-semibold tracking-wider text-[#E9C87A] drop-shadow">
                       {language === 'bn'
                         ? 'ধর্মক্ষেত্রে কুরুক্ষেত্রে · পার্থসারথি সংবাদ'
@@ -1412,6 +1413,7 @@ export function AskKrishnaChat({
                           : 'Calm, verified guidance drawn directly from 700 canonical verses'}
                     </p>
                   </div>
+                  <SacredOrb3D size={60} className="hidden sm:flex shrink-0 -mb-1" />
                 </figcaption>
               </figure>
 

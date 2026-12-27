@@ -28,6 +28,7 @@ import {
 import { KRISHNA_108_NAMES, KRISHNA_108_STATS } from '../core/krishna108Names';
 import { SANSKRIT_GLOSSARY, type GlossaryCategory } from '../core/sanskritGlossary';
 import { DOUBT_RESOLVERS } from '../core/doubtResolver';
+import { MemoryNodesBg } from './MemoryNodesBg';
 import type { Language } from '../types/gita';
 
 export type AtlasTab = 'krishna' | 'names108' | 'arjuna' | 'encyclopedia' | 'doubts' | 'glossary';
@@ -260,7 +261,16 @@ export function GitaAtlasView({
       {/* TAB 1: Shri Krishna & His Teachings */}
       {activeTab === 'krishna' && (
         <div className="space-y-6">
-          <section className="rounded-2xl bg-[#0A1020] border border-[#C89B3C]/30 p-6 sm:p-8 space-y-4">
+          <section className="gc-glass-gold relative overflow-hidden rounded-2xl p-6 sm:p-8 space-y-4">
+            <MemoryNodesBg
+              language={language}
+              onSelectChapter={(ch) => {
+                setActiveTab('encyclopedia');
+                setExpandedChapter(ch);
+              }}
+              className="opacity-55"
+            />
+            <div className="relative z-10 space-y-4">
             <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-[#E9C87A]">
               {PARTHASARATHI_CONTEXT.title[language]}
             </h2>
@@ -290,6 +300,7 @@ export function GitaAtlasView({
                   </div>
                 </div>
               ))}
+            </div>
             </div>
           </section>
 

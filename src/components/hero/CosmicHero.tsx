@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, BookOpen, Brain, CheckCircle2, MessageCircleHeart, Navigation, ShieldCheck } from 'lucide-react';
+import { MemoryNodesBg } from '../MemoryNodesBg';
+import { SacredOrb3D } from '../SacredOrb3D';
 import type { Language, NavRoute } from '../../types/gita';
 
 const CosmicLotusCanvas = lazy(() =>
@@ -134,6 +136,13 @@ export function CosmicHero({ language, onStartClarity, onNavigate, onQuickAsk }:
         </Suspense>
       )}
 
+      {/* Animated 18-Chapter & 4-Yoga Wisdom Constellation */}
+      <MemoryNodesBg
+        language={language}
+        onSelectChapter={() => onNavigate('library')}
+        className="opacity-85 z-[1]"
+      />
+
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-12 lg:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
           {/* Left Copy Column */}
@@ -196,14 +205,14 @@ export function CosmicHero({ language, onStartClarity, onNavigate, onQuickAsk }:
                   maxLength={400}
                   placeholder={copy.quickPh}
                   aria-label={copy.quickPh}
-                  className="flex-1 min-w-0 bg-transparent px-1 py-2 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none"
+                  className="flex-1 min-w-0 bg-transparent px-1 py-2 text-base sm:text-sm text-white placeholder:text-slate-400 focus:outline-none"
                 />
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-full bg-gradient-to-r from-[#F7CE68] to-[#D99B26] text-[#070B14] text-xs font-bold hover:brightness-105 cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  {copy.quickBtn}
-                </button>
+              <button
+                type="submit"
+                className="gc-glow-btn px-4 py-2 rounded-full text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+              >
+                {copy.quickBtn}
+              </button>
               </form>
 
               <button
@@ -261,8 +270,11 @@ export function CosmicHero({ language, onStartClarity, onNavigate, onQuickAsk }:
             </div>
           </motion.div>
 
-          {/* Far Right: Three Floating Feature Indicators (Clickable) */}
+          {/* Far Right: Sacred 3D Orb + Three Floating Glass Feature Indicators */}
           <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3.5 lg:pl-1">
+            <div className="hidden lg:flex justify-center pb-1">
+              <SacredOrb3D size={86} />
+            </div>
             {([
               {
                 id: 'decide' as const,
@@ -294,7 +306,7 @@ export function CosmicHero({ language, onStartClarity, onNavigate, onQuickAsk }:
                 transition={{ duration: 0.45, delay: 0.2 + idx * 0.08 }}
                 whileHover={{ scale: 1.03, y: -2 }}
                 onClick={() => onNavigate(item.id)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-[#101844]/90 border border-indigo-300/30 hover:border-[#F7CE68]/60 text-left cursor-pointer transition-colors shadow-[0_8px_28px_-12px_rgba(0,0,0,0.75)]"
+                className="gc-node-card flex items-center gap-3 px-3 py-2.5 rounded-2xl text-left cursor-pointer min-h-[44px]"
               >
                 <span className={`w-10 h-10 rounded-full border flex items-center justify-center shrink-0 ${item.iconBg}`}>
                   <item.Icon className="w-5 h-5" aria-hidden="true" />

@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { CheckCircle2, Download, Moon, ShieldCheck, Sun, Trash2, Upload } from 'lucide-react';
+import { CheckCircle2, Download, Moon, ShieldCheck, Sun, Trash2, Upload, UserCircle2 } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 import { PWAInstallButton } from './PWAInstallButton';
 import { TermsSafetyModal } from './TermsSafetyModal';
 import { EDITION_TOTAL_VERSES } from '../data/chapters';
@@ -26,6 +27,7 @@ export function SettingsView({
   contentReportCount,
 }: SettingsViewProps) {
   const s = UI_STRINGS[settings.language].settings;
+  const { user, openAuthModal, logout } = useAuth();
   const integrity = verifyCorpusIntegrity();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -66,6 +68,65 @@ export function SettingsView({
         </h1>
         <p className="text-sm sm:text-base text-[var(--ink-muted)]">{s.subtitle}</p>
       </header>
+
+      {/* Optional Account (100% Guest-First) */}
+      <section className="gc-glass rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <UserCircle2 className="w-6 h-6 text-[var(--accent)] shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold text-[var(--ink)]">
+              {settings.language === 'bn'
+                ? user
+                  ? 'আপনার অ্যাকাউন্ট'
+                  : 'ঐচ্ছিক অ্যাকাউন্ট (অতিথি হিসেবে সক্রিয়)'
+                : settings.language === 'hi'
+                  ? user
+                    ? 'आपका खाता'
+                    : 'वैकल्पिक खाता (अतिथि मोड सक्रिय)'
+                  : user
+                    ? 'Your Account'
+                    : 'Optional Account (Guest Mode Active)'}
+            </h2>
+            <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">
+              {user
+                ? user.email
+                : settings.language === 'bn'
+                  ? 'অ্যাকাউন্ট ছাড়াই সব ৭০০ শ্লোক, প্রশ্নোত্তর, ধ্যান ও জার্নাল সম্পূর্ণভাবে ব্যবহার করতে পারবেন।'
+                  : settings.language === 'hi'
+                    ? 'बिना खाता बनाए भी सभी 700 श्लोक, संवाद, ध्यान और जर्नल पूरी तरह उपलब्ध हैं।'
+                    : 'Every verse, dialogue, meditation, and journal feature stays fully available without signing in.'}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {user ? (
+            <>
+              <button
+                type="button"
+                onClick={() => openAuthModal('login')}
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--line)] text-sm font-medium text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+              >
+                {settings.language === 'bn' ? 'অ্যাকাউন্ট পরিচালনা' : settings.language === 'hi' ? 'खाता प्रबंधित करें' : 'Manage Account'}
+              </button>
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--line)] text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+              >
+                {settings.language === 'bn' ? 'লগআউট' : settings.language === 'hi' ? 'लॉगआउट' : 'Sign Out'}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openAuthModal('login')}
+              className="gc-glow-btn min-h-[44px] px-5 py-2 rounded-xl text-sm font-bold cursor-pointer whitespace-nowrap"
+            >
+              {settings.language === 'bn' ? 'অ্যাকাউন্ট / লগইন' : settings.language === 'hi' ? 'खाता / लॉगिन' : 'Account / Sign In'}
+            </button>
+          )}
+        </div>
+      </section>
 
       {/* Preferences */}
       <section className="rounded-xl bg-[var(--surface)] border border-[var(--line)] p-6 space-y-5">
