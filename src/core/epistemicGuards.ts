@@ -500,6 +500,6 @@ export function evaluateEpistemicGuards(rawText: string): EpistemicBlockResult |
  * so AskKrishnaChat asks clarifying guidance rather than guessing generic devotion verses.
  */
 export function isAmbiguousBroadQuery(rawText: string): boolean {
-  const clean = normalizeBnNukta(rawText).trim().toLowerCase().replace(/[?!.,।]+$/g, '');
-  return /^(?:krishna ki bolsen|shri krishna ki bolsen|krishna kya bole|what did krishna say|কৃষ্ণ কী বলেছেন|শ্রীকৃষ্ণ কী বলেছেন|গীতা কী বলে|gita ki bole)$/.test(clean);
+  const clean = normalizeBnNukta(rawText).trim().toLowerCase().replace(/[?!.,।]+$/g, '').trim();
+  return /^(?:krishna ki bolsen|shri krishna ki bolsen|krishna kya bole|what did krishna say|কৃষ্ণ কী বলেছেন|শ্রীকৃষ্ণ কী বলেছেন|গীতা কী বলে|gita ki bole|আমি এখন কী করব|আমি এখন কি করব|help me|help me please|help me please,?\s*i am stuck|i am stuck|i'?m stuck|i feel stuck|কিছু বুঝতে পারছি না|কিছু বুঝছি না|कुछ समझ नहीं आ रहा|कुछ समझ नहीं आ रहा क्या करूं|कुछ समझ नहीं आ रहा क्या करू|क्या करूं|क्या करू|kya karu|kya karun|ami ki korbo|ki korbo|ekhon ki korbo|jibon ta bhalo lagche na,?\s*kichu bolo)$/.test(clean);
 }

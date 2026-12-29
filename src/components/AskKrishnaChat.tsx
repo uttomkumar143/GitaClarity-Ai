@@ -685,7 +685,7 @@ export function AskKrishnaChat({
   }, [input]);
 
   const buildHistory = (msgs: AskChatMessage[]): AskHistoryTurn[] => {
-    return msgs.slice(-10).map((m) =>
+    return msgs.slice(-20).map((m) =>
       m.role === 'user'
         ? { role: 'user', text: m.text.slice(0, 320) }
         : {

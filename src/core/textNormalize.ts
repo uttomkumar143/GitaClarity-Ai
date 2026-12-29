@@ -57,29 +57,72 @@ export function normalizePhoneticVariants(raw: string): string {
     // Avatar variants
     .replace(/(?:আবতার|অবতাৰ|অবতার|अवतार)/g, 'অবতার')
     .replace(/\b(?:avatar|avtaar|avtar|incarnation)\b/g, 'অবতার')
-    // Mahabharat vs Gita compound phrases (must run BEFORE single-word gita replacement)
+    // Mahabharat vs Gita compound phrases (must run BEFORE single-word gita replacement; both orders!)
     .replace(/\bmahabharat(?:a)?\s+(?:ar|aur|and|o|vs)\s+(?:gita|gitar|geeta|geetar|গীতা)\b/g, 'মহাভারত ও গীতা')
+    .replace(/\b(?:gita|gitar|geeta|geetar|গীতা)\s+(?:ar|aur|and|o|vs)\s+mahabharat(?:a)?\b/g, 'মহাভারত ও গীতা')
+    .replace(/(?:गीता|গীতা|গিতা)\s+(?:और|एवं|व|ও|আর|বনাম)\s+(?:महाभारत|মহাভারত)/g, 'মহাভারত ও গীতা')
+    .replace(/(?:महाभारत|মহাভারত)\s+(?:और|एवं|व|ও|আর|বনাম)\s+(?:गीता|গীতা|গিতা)/g, 'মহাভারত ও গীতা')
+    .replace(/(?:महाभारत)/g, 'মহাভারত')
     // Gita variants
     .replace(/(?:গিতা|গীতা|गीता)/g, 'গীতা')
     .replace(/\b(?:gita|gitar|geeta|geetar)\b/g, 'গীতা')
+    // Common real-world BN phonetic / typing variants (search-only)
+    .replace(/(?:ভবিস্যৎ|ভবিষৎ)/g, 'ভবিষ্যৎ')
+    .replace(/(^|\s)খুভ(?=\s|$)/g, '$1খুব')
+    .replace(/দুশ্চন্তা/g, 'দুশ্চিন্তা')
+    .replace(/হচ্চে/g, 'হচ্ছে')
+    .replace(/থাকচে/g, 'থাকছে')
+    .replace(/করচি/g, 'করছি')
+    .replace(/গেচে/g, 'গেছে')
+    .replace(/আসচে/g, 'আসছে')
+    .replace(/কীবহবে/g, 'কীভাবে')
+    .replace(/কন্ট্রল/g, 'কন্ট্রোল')
+    .replace(/(?:পরিক্ষায়|পরিক্ষায়)/g, 'পরীক্ষায়')
+    .replace(/পরিক্ষা/g, 'পরীক্ষা')
+    .replace(/আত্মবিশাস/g, 'আত্মবিশ্বাস')
+    .replace(/(^|\s)শ্লক(?=\s|$)/g, '$1শ্লোক')
+    .replace(/(^|\s)অরথ(?=\s|$)/g, '$1অর্থ')
+    .replace(/(?:স্থিতপ্রগ্গ|স্থিতপ্রগ্য|स्थितप्रग्य)/g, 'স্থিতপ্রজ্ঞ')
+    .replace(/মানুশের/g, 'মানুষের')
+    .replace(/(^|\s)লক্ষন(?=\s|$)/g, '$1লক্ষণ')
+    .replace(/কৃষ্ণর/g, 'কৃষ্ণের')
+    // Common real-world HI phonetic / typing variants (search-only)
+    .replace(/भविश्य/g, 'भविष्य')
+    .replace(/बहूत/g, 'बहुत')
+    .replace(/कन्टरोल/g, 'कंट्रोल')
+    .replace(/अधाय/g, 'अध्याय')
+    .replace(/पढाइ/g, 'पढ़ाई')
+    .replace(/(^|\s)नहि(?=\s|$)/g, '$1नहीं')
+    .replace(/(^|\s)नही(?=\s|$)/g, '$1नहीं')
+    .replace(/(^|\s)करू(?=\s|$)/g, '$1करूं')
+    .replace(/गुस्से/g, 'गुस्सा')
     // Banglish / Hinglish / BN student & study variants (search-only)
     .replace(/(?:পরা\s*লেখাই|পড়া\s*লেখাই|পরালেখা|পড়া\s*শুনা|পড়াশুনা|পড়াশোনায়|পড়াশোনা|পড়ালেখায়)/g, 'পড়ালেখা')
     .replace(/\b(?:poralekha|pora\s+lekha|porasuna|pora\s+suna|porasona|padhai|parhai)\b/g, 'পড়ালেখা')
     // Emotional pain / suffering normalization (separate from death/bereavement)
     .replace(/(?:অনেক\s+কষ্টে\s+আছি|খুব\s+কষ্টে\s+আছি|কষ্টে\s+আছি|খুব\s+কষ্ট\s+হচ্ছে|অনেক\s+কষ্ট\s+হচ্ছে)/g, 'অনেক কষ্টে আছি')
     .replace(/\b(?:koste\s+achi|koshte\s+achi|onek\s+kosto|khub\s+koshto|khub\s+kosto)\b/g, 'অনেক কষ্টে আছি')
-    // Banglish / Hinglish factual vocabulary
-    .replace(/\b(?:baba\s+ma|ma\s+baba|mata\s+pita|pita\s+mata)\b/g, 'পিতা মাতা')
+    // Banglish / Hinglish factual & everyday vocabulary
+    .replace(/\b(?:baba\s+ma|baba\s+maar|ma\s+baba|mata\s+pita|pita\s+mata)\b/g, 'পিতা মাতা')
     .replace(/\b(?:oddhay|odhyay|adhyaya|adhyay)\b/g, 'অধ্যায়')
     .replace(/\b(?:shlok|slok|shloka|sloka)\b/g, 'শ্লোক')
-    .replace(/\b(?:koyta|koyti|koyta|kitne|kitni)\b/g, 'কয়টি')
+    .replace(/\b(?:koyta|koyti|koto\s+gulo|kotogulo|kitne|kitni)\b/g, 'কয়টি')
+    .replace(/\b(?:jonmo|janm|janma)\s+(?:kha|kaha|kahan|kothay)\b/g, 'জন্ম কোথায়')
     .replace(/\b(?:jonmo|janm|janma)\b/g, 'জন্ম')
     .replace(/\b(?:kothay|kaha|kahan)\b/g, 'কোথায়')
     .replace(/\b(?:mahabharat|mahabharata)\b/g, 'মহাভারত')
-    .replace(/\b(?:parthokko|parthokya)\b/g, 'পার্থক্য')
+    .replace(/\b(?:parthokko|parthokya|fark|frk)\b/g, 'পার্থক্য')
     .replace(/\b(?:konsa|kon\s+sa|kaun\s+se|kaun\s+sa)\b/g, 'কোন')
     .replace(/\b(?:yug|yuga)\b/g, 'যুগ')
     .replace(/\b(?:kisne\s+sunai|kisne\s+kaha|kisne\s+bola)\b/g, 'কে বলেছিলেন')
+    .replace(/\b(?:srishri|shri\s+shri)\b/g, 'শ্রী')
+    .replace(/\b(?:chakkri)\b/g, 'chakri')
+    .replace(/\b(?:tenshon)\b/g, 'tension')
+    .replace(/\b(?:hochche)\b/g, 'hocche')
+    .replace(/\b(?:frnd)\b/g, 'friend')
+    .replace(/\b(?:amk)\b/g, 'amake')
+    .replace(/\b(?:bhut)\b/g, 'bahut')
+    .replace(/\b(?:rhi)\b/g, 'rahi')
     // "108 sacred names" / Ashtottara Shatanama variants (search-only)
     .replace(/(?:একশো\s*আট|একশ\s*আট|১০৮\s*টি|১০৮\s*টা|108\s*ta|108\s*ti)/g, '108')
     .replace(/(?:অষ্টোত্তর\s*শতনাম|অষ্টোত্তর|শতনাম|अष्टोत्तर\s*शतनाम|अष्टोत्तर|शतनाम)/g, '108 নাম')
@@ -104,23 +147,23 @@ export function isFactualQuestion(raw: string): boolean {
   const s = normalizeQueryText(cleanRaw);
   const low = cleanRaw.toLowerCase();
   if (!s) return false;
-  // Do NOT classify personal distress/action-seeking dilemmas as factual trivia
-  if (/(কী করব|কি করব|কীভাবে সামলাব|কীভাবে শান্ত|how do i|what should i do|ki korbo|kya karu|kya karun|mon kharap|breakup|stress|anxiety|fear|grief|anger|hurt|fail|lonely|ভয়|কষ্ট|দুঃখ|রাগ|ব্যর্থ|চিন্তা|অবসন্ন|একা|शांति कैसे|डर|दुख|क्रोध|असफल|आलस्य|অলসতা|পুনর্জন্ম|पुनर्जन्म)/.test(low)) {
+  // Do NOT classify personal distress, guilt, conflict, or action-seeking dilemmas as factual trivia
+  if (/(কী করব|কি করব|কীভাবে সামলাব|কীভাবে শান্ত|how do i|what should i do|ki korbo|kya karu|kya karun|mon kharap|breakup|stress|anxiety|fear|grief|anger|angry|hurt|fail|lonely|guilt|regret|shame|insult|argue|fight|toxic|burnout|depress|exhaust|overwhelm|embarrass|confus|dilemma|stuck|reject|divorce|betray|kharap|jhogra|opoman|thak|bahas|pareshan|udash|tension|pressure|ভয়|ভয়|কষ্ট|দুঃখ|রাগ|ব্যর্থ|চিন্তা|অবসন্ন|একা|অপরাধবোধ|পছতাওয়া|লজ্জা|অপমান|অবিচার|হতাশ|বিষণ্ণ|অস্থির|तनाव|शांति कैसे|डर|दुख|क्रोध|गुस्स|असफल|आलस्य|पछतावा|शर्म|नाराज|अपमान|अकेला|थक|बहस|झगड़ा|झगडा|उलझन|পুনর্জন্ম|पुनर्जन्म)/.test(low)) {
     return false;
   }
   if (/(১০৮|108|१०८|একশো আট|অষ্টোত্তর|শতনাম|ashtottara|shatanama)/.test(low) && /(নাম|nam|name|names|নামাবলি|नामावली|अष्टोत्तर|शतनाम|অষ্টোত্তর|শতনাম)/.test(low)) {
     return true;
   }
-  if (/(কততম|কত তম|কয়টি|কতগুলো|কতজন|কত জন|দাম কত|বয়স|উচ্চতা|কোথায়|কখন|জন্মস্থান|জন্মগ্রহণ|কবে জন্মে|কোথায় জন্মে|মৃত্যু কবে|বাবার নাম|মায়ের নাম|পিতা-মাতা|পিতা ও মাতা|পিতা কে|মাতা কে|বাবা কে|মা কে|বক্তা কে|রচয়িতা|লেখক|কোন যুগে|কোন স্থানে|কে ছিলেন|কে ছিল|কার ছেলে|কার পুত্র)/.test(low)) {
+  if (/(কততম|কত তম|কয়টি|কয়টি|কতগুলো|কতজন|কত জন|দাম কত|বয়স|উচ্চতা|কোথায়|কোথায়|কখন|জন্মস্থান|জন্মগ্রহণ|কবে জন্মে|কোথায় জন্মে|মৃত্যু কবে|বাবার নাম|মায়ের নাম|মায়ের নাম|পিতা-মাতা|পিতা ও মাতা|পিতা কে|মাতা কে|বাবা কে|মা কে|বক্তা কে|রচয়িতা|লেখক|কোন যুগে|কোন স্থানে|কে ছিলেন|কে ছিল|কার ছেলে|কার পুত্র|কোন শ্লোকে|উল্লেখ কোথায়|উল্লেখ কোথায়)/.test(low)) {
     return true;
   }
-  if (/(?:^|\s)(?:কত|কতো|কটি|কয়টা)(?:\s|$)/.test(s)) {
+  if (/(?:^|\s)(?:কত|কতো|কটি|কয়টা|কয়টা)(?:\s|$)/.test(s)) {
     return true;
   }
-  if (/(कौन से|कितने|कितनी|उम्र|ऊंचाई|कहाँ|कब|जन्मस्थान|जन्म कब|जन्म कहाँ|जन्म हुआ|कब जन्मे|कहाँ जन्मे|माता-पिता|माता पिता|पिता कौन|माता कौन|पिता का नाम|माता का नाम|कौन थे|कौन था|कौन थी|किसने|कौन सा|कीमत|दाम|राजधानी)/.test(low)) {
+  if (/(कौन से|कितने|कितनी|उम्र|ऊंचाई|कहाँ|कब|जन्मस्थान|जन्म कब|जन्म कहाँ|जन्म हुआ|कब जन्मे|कहाँ जन्मे|माता-पिता|माता पिता|पिता कौन|माता कौन|पिता का नाम|माता का नाम|कौन थे|कौन था|कौन थी|किसने|कौन सा|कीमत|दाम|राजधानी|किस श्लोक में|उल्लेख कहाँ)/.test(low)) {
     return true;
   }
-  if (/\b(which avatar|what avatar|how many|how tall|how old|height of|age of|weight of|capital of|prime minister|president of|who invented|population of|who spoke|who wrote|who narrated|where was|when was|whose son|who are|birthplace|parents of|which yuga|which era|price of|cost of|koto tomo|kototomo|koyti|koyta|kothay|kokhon|kar chele|baba ma|mata pita|kaun se|kaun tha|kaun thi|kitne|kitni|jonmo|janm|kisne|sunai|height)\b/.test(s)) {
+  if (/\b(which avatar|what avatar|how many|how tall|how old|height of|age of|weight of|capital of|prime minister|president of|who invented|population of|who spoke|who wrote|who narrated|where was|when was|whose son|who are|birthplace|parents of|which yuga|which era|price of|cost of|koto tomo|kototomo|koto gulo|kotogulo|koyti|koyta|kothay|kokhon|kar chele|baba ma|mata pita|kaun se|kaun tha|kaun thi|kitne|kitni|jonmo|janm|kisne|sunai|height)\b/.test(s) || /\b(?:where is .+ mentioned|which verse .+ mention(?:s|ed)?)\b/.test(s)) {
     return true;
   }
   return false;
@@ -170,10 +213,23 @@ const STOPWORDS = new Set<string>([
   'hu', 'hoon', 'gaya', 'gayi', 'ho', 'hota', 'kuch', 'koi', 'sab', 'batao',
 ]);
 
+const PROTECTED_HI_STEMS = new Set<string>([
+  'गीता', 'माता', 'पिता', 'सकता', 'सकती', 'सकते', 'चाहता', 'चाहती', 'चाहते',
+  'कर्ता', 'दाता', 'चिंता', 'समता', 'ममता', 'एकता', 'क्षमता', 'सफलता', 'असफलता',
+  'सरलता', 'स्थिरता', 'नम्रता', 'कृतज्ञता', 'सत्यता', 'पवित्रता', 'गुस्सा', 'गुस्से',
+  'कैसे', 'जैसे', 'ऐसे', 'लेकर', 'देकर', 'पाकर', 'होकर', 'आकर', 'जाकर',
+  'करना', 'जीना', 'होना', 'जाना', 'आना', 'लेना', 'देना', 'सहना', 'रहना',
+]);
+
+const PROTECTED_BN_STEMS = new Set<string>([
+  'গীতা', 'মাতা', 'পিতা', 'চিন্তা', 'সমতা', 'মমতা', 'একতা', 'ক্ষমতা', 'সফলতা', 'অসফলতা',
+  'সরলতা', 'স্থিরতা', 'নম্রতা', 'কৃতজ্ঞতা', 'সত্যতা', 'সততা', 'অভিজ্ঞতা', 'চেষ্টা', 'কষ্টে',
+]);
+
 export function stemToken(token: string): string {
   if (token.length <= 2) return token;
 
-  // ASCII English light stemming
+  // ASCII English light stemming (protect -ous/-is/-us/-ss adjectives & nouns)
   if (/^[a-z]+$/.test(token)) {
     if (token.length > 5 && token.endsWith('ing')) return token.slice(0, -3);
     if (token.length > 4 && token.endsWith('ies')) return token.slice(0, -3) + 'y';
@@ -182,13 +238,23 @@ export function stemToken(token: string): string {
     if (token.length > 4 && token.endsWith('tion')) return token.slice(0, -3);
     if (token.length > 4 && token.endsWith('ed')) return token.slice(0, -2);
     if (token.length > 4 && token.endsWith('es')) return token.slice(0, -2);
-    if (token.length > 3 && token.endsWith('s') && !token.endsWith('ss')) return token.slice(0, -1);
+    if (
+      token.length > 3 &&
+      token.endsWith('s') &&
+      !token.endsWith('ss') &&
+      !token.endsWith('ous') &&
+      !token.endsWith('us') &&
+      !token.endsWith('is')
+    ) {
+      return token.slice(0, -1);
+    }
     return token;
   }
 
   // Gentle Bengali suffix stripping (preserving root meaning)
   if (/[\u0980-\u09FF]/.test(token) && token.length >= 4) {
-    const bnSuffixes = ['গুলোর', 'গুলো', 'গুলির', 'দেরকে', 'ভাবে', 'ভাবেই', ' থেকে', 'তেও', 'েরই', 'েরও', 'দের', 'কে', 'রে', 'তে', 'ের', 'য়', 'ই', 'ও'];
+    if (PROTECTED_BN_STEMS.has(token)) return token;
+    const bnSuffixes = ['গুলোর', 'গুলো', 'গুলির', 'দেরকে', 'ভাবে', 'ভাবেই', 'থেকে', 'তেও', 'েরই', 'েরও', 'দের', 'কে', 'রে', 'তে', 'ের', 'য়', 'ই', 'ও'];
     for (const sfx of bnSuffixes) {
       if (token.endsWith(sfx) && token.length - sfx.length >= 2) {
         return token.slice(0, -sfx.length);
@@ -197,11 +263,13 @@ export function stemToken(token: string): string {
     return token;
   }
 
-  // Gentle Devanagari suffix stripping
+  // Gentle Devanagari suffix stripping (protect common roots like गीता/माता/पिता/गुस्से/लेकर)
   if (/[\u0900-\u097F]/.test(token) && token.length >= 4) {
+    if (token === 'गुस्से') return 'गुस्सा';
+    if (PROTECTED_HI_STEMS.has(token)) return token;
     const hiSuffixes = ['ताओं', 'ियों', 'ों', 'ियां', 'िए', 'कर', 'ता', 'ती', 'ते', 'ना', 'नी', 'ने', 'का', 'की', 'के', 'को', 'से', 'में'];
     for (const sfx of hiSuffixes) {
-      if (token.endsWith(sfx) && token.length - sfx.length >= 2) {
+      if (token.endsWith(sfx) && token.length - sfx.length >= 3) {
         return token.slice(0, -sfx.length);
       }
     }
@@ -253,6 +321,38 @@ export function trigramJaccard(a: Set<string>, b: Set<string>): number {
   return union === 0 ? 0 : inter / union;
 }
 
+/**
+ * Bounded Damerau-Levenshtein distance (treats adjacent transpositions like lonley/lonely as distance 1).
+ * Returns maxDist + 1 when distance exceeds maxDist.
+ */
+export function damerauLevenshtein(a: string, b: string, maxDist = 2): number {
+  const la = a.length;
+  const lb = b.length;
+  if (Math.abs(la - lb) > maxDist) return maxDist + 1;
+  if (a === b) return 0;
+  if (la === 0) return lb <= maxDist ? lb : maxDist + 1;
+  if (lb === 0) return la <= maxDist ? la : maxDist + 1;
+
+  const dp: number[][] = Array.from({ length: la + 1 }, () => new Array<number>(lb + 1).fill(0));
+  for (let i = 0; i <= la; i++) dp[i][0] = i;
+  for (let j = 0; j <= lb; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= la; i++) {
+    let rowMin = maxDist + 1;
+    for (let j = 1; j <= lb; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        val = Math.min(val, dp[i - 2][j - 2] + 1);
+      }
+      dp[i][j] = val;
+      if (val < rowMin) rowMin = val;
+    }
+    if (rowMin > maxDist) return maxDist + 1;
+  }
+  return dp[la][lb];
+}
+
 export function isScriptMatch(text: string, lang: 'bn' | 'en' | 'hi'): boolean {
   if (lang === 'bn') {
     // Allow Bengali + shared danda punctuation (।, ॥ = U+0964-U+0965); block Devanagari letters/digits
@@ -277,9 +377,18 @@ export function deterministicHash(input: string): number {
   return hash >>> 0;
 }
 
+function splitClauses(raw: string): string[] {
+  const clean = normalizeBnNukta(raw).toLowerCase();
+  return clean
+    .split(/(?:[,;।!?—–.\n]+|\s+(?:কিন্তু|তবে|তবুও|শুধু|বরং|but|yet|however|though|although|only|just|whereas|par|per|kintu|tobuo|lekin|magar|bas|लेकिन|परंतु|मगर|सिर्फ|बस)\s+)/i)
+    .map((c) => c.trim())
+    .filter(Boolean);
+}
+
 /**
- * Detects negation/inability cues across BN, EN, HI, Banglish, and Hinglish
- * so queries like "আমি মন শান্ত রাখতে পারছি না" never invert intent or treat "শান্ত" as already calm.
+ * Clause-scoped negation/inability detection across BN, EN, HI, Banglish, and Hinglish
+ * so queries like "আমি মন শান্ত রাখতে পারছি না" never invert intent AND
+ * "আমার ভয় নেই, আমি কৃতজ্ঞ ও শান্ত" never false-triggers cannotCalmMind.
  */
 export function detectNegations(raw: string): {
   hasNegation: boolean;
@@ -289,32 +398,77 @@ export function detectNegations(raw: string): {
   cannotSleep: boolean;
   cannotForgive: boolean;
   noMotivation: boolean;
+  notAngry: boolean;
+  notJealous: boolean;
+  notQuitting: boolean;
+  noRevenge: boolean;
 } {
   const s = normalizeQueryText(raw);
   const rawLower = normalizeBnNukta(raw).toLowerCase();
-  const hasNegation =
-    /\b(cant|can't|cannot|not able|unable|don't|dont|won't|wont|never|not|no|nahi|nhi|parchi na|parina|hocche na|hobe na|asche na|aseni|bose na|bosche na|chai na|nei|mat)\b/.test(s) ||
-    /(পারছি না|পারি না|হচ্ছে না|হয় না|আসছে না|মন মানছে না|নেই|নয়|না|চাই না|नहीं|नहीं हो रहा|नहीं आती|पा रहा|पा रही)/.test(rawLower);
+  const clauses = splitClauses(raw);
+
+  const clauseNegRx =
+    /\b(cant|can't|cannot|not able|unable|don't|dont|won't|wont|never|not|no|nahi|nhi|parchi na|parina|hocche na|hobe na|asche na|aseni|bose na|bosche na|chai na|nei|noi|mat)\b|(পারছি না|পারি না|হচ্ছে না|হয় না|হয় না|আসছে না|মন মানছে না|নেই|নই|নয়|নয়|না|চাই না|নহি|নাহি|नहीं|नहि|नही|नहीं हो रहा|नहीं आती|नहीं आ रहा|नहीं लग रहा|पा रहा|पा रही)/i;
+
+  const hasNegation = clauseNegRx.test(rawLower) || clauseNegRx.test(s);
+
+  const calmFailRx =
+    /(?:মন|মনটা|শান্ত|স্থির)\s*(?:\S+\s+){0,3}(?:রাখতে\s+পারছি\s+না|করতে\s+পারছি\s+না|পারছি\s+না|হচ্ছে\s+না|হয়\s+না|হয়\s+না|থাকছে\s+না|পাচ্ছি\s+না|नहीं\s+हो\s+रहा|नहीं\s+रख\s+पा|नहीं\s+रह\s+पा)|(?:can'?t|cannot|unable\s+to|not\s+able\s+to)\s+(?:\S+\s+){0,2}(?:calm|steady|quiet|peace)|(?:calm|peace|shanto|sthir|shant)\s+(?:\S+\s+){0,2}(?:pacchi\s+na|hocche\s+na|hobe\s+na|parchi\s+na|nahi\s+ho|nahi\s+mil)/i;
+
+  const cannotCalmMind = clauses.some((cl) => calmFailRx.test(cl));
+
+  const noFear =
+    /(ভয় পাচ্ছি না|ভয় পাচ্ছি না|ভয় নেই|ভয় নেই|ডর নেই|দুশ্চিন্তা নেই|চিন্তা নেই|টেনশন নেই|भय नहीं|डर नहीं|डर नही|चिंता नहीं|आतंक नहीं|no fear|not afraid|not scared|not anxious|no anxiety|not worried|don'?t feel anxious|bhoy pabo na|bhoy nei|dar nahi|darr nahi|tension nahi)/i.test(rawLower);
+
+  const cannotFocus = clauses.some(
+    (cl) =>
+      clauseNegRx.test(cl) &&
+      (/(মনোযোগ|একাগ্র|ধ্যান|পড়াশোনায়|পড়ালেখায়|মন বসে|মন বসছে|মন বসাতে|पढ़ाई में मन|ध्यान|एकाग्र)/i.test(cl) ||
+        /\b(focus|concentrate|meditate|study|dhyan|mon bose|mon bosche)\b/i.test(cl))
+  );
+
+  const cannotSleep = clauses.some(
+    (cl) =>
+      clauseNegRx.test(cl) &&
+      (/(ঘুম|निंद|नींद)/i.test(cl) || /\b(sleep|ghum|neend)\b/i.test(cl))
+  );
+
+  const cannotForgive = clauses.some(
+    (cl) =>
+      clauseNegRx.test(cl) &&
+      (/(ক্ষমা|माफ|माफ़|क्षमा)/i.test(cl) || /\b(forgive|khoma|maaf)\b/i.test(cl))
+  );
+
+  const noMotivation = clauses.some(
+    (cl) =>
+      clauseNegRx.test(cl) &&
+      (/(উৎসাহ|ইচ্ছা|আগ্রহ|प्रेरणा|उत्साह)/i.test(cl) || /\b(motivation|energy|iccha|utsah)\b/i.test(cl))
+  );
+
+  const notAngry =
+    /(রাগী নই|রাগ নেই|রাগ করছি না|রাগ হয়নি|রাগ হয়নি|রাগ নয়|ক্রোধ নেই|not angry|not mad|not furious|don'?t feel angry|no anger|गुस्सा नहीं|गुस्सा नही|क्रोध नहीं|raag nei|raagi noi|gussa nahi)/i.test(rawLower);
+
+  const notJealous =
+    /(হিংসা করি না|হিংসা নেই|ঈর্ষা করি না|ঈর্ষা নেই|not jealous|not envious|no jealousy|no envy|ईर्ष्या नहीं|ईर्ष्या नही|जलन नहीं|hingsha kori na|jalan nahi)/i.test(rawLower);
+
+  const notQuitting =
+    /(ছাড়তে চাই না|ছাড়তে চাই না|কাজ ছাড়ব না|don'?t want to quit|don'?t want to abandon|not giving up|not quitting|छोड़ना नहीं चाहता|छोड़ना नहीं चाहती|chharte chai na)/i.test(rawLower);
+
+  const noRevenge =
+    /(প্রতিশোধ নিতে চাই না|প্রতিশোধ চাই না|বদলা নিতে চাই না|don'?t want revenge|not seeking revenge|no revenge|बदला नहीं लेना|प्रतिशोध नहीं|protishodh nite chai na)/i.test(rawLower);
 
   return {
     hasNegation,
-    cannotCalmMind:
-      hasNegation &&
-      (/(শান্ত|স্থির|মন)/.test(rawLower) || /\b(calm|peace|steady|shanto|sthir|shant)\b/.test(s)),
-    noFear:
-      /(ভয় পাচ্ছি না|ভয় নেই|ডর নেই|भय नहीं|डर नहीं|आतंक नहीं|no fear|not afraid|not scared|bhoy pabo na|bhoy nei|dar nahi)/.test(rawLower),
-    cannotFocus:
-      hasNegation &&
-      (/(মনোযোগ|একাগ্র|ধ্যান|পড়াশোনায়|মন বসে)/.test(rawLower) || /\b(focus|concentrate|meditate|study|dhyan|mon bose)\b/.test(s)),
-    cannotSleep:
-      hasNegation &&
-      (/(ঘুম|निंद|नींद)/.test(rawLower) || /\b(sleep|ghum|neend)\b/.test(s)),
-    cannotForgive:
-      hasNegation &&
-      (/(ক্ষমা|माफ|क्षमा)/.test(rawLower) || /\b(forgive|khoma|maaf)\b/.test(s)),
-    noMotivation:
-      hasNegation &&
-      (/(উৎসাহ|ইচ্ছা|আগ্রহ|प्रेरणा|उत्साह)/.test(rawLower) || /\b(motivation|energy|iccha|utsah)\b/.test(s)),
+    cannotCalmMind,
+    noFear,
+    cannotFocus,
+    cannotSleep,
+    cannotForgive,
+    noMotivation,
+    notAngry,
+    notJealous,
+    notQuitting,
+    noRevenge,
   };
 }
 

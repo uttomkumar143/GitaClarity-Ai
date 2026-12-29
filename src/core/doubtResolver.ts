@@ -222,7 +222,7 @@ const RAW_DOUBTS: readonly RawDoubt[] = [
     ['किसी भी उपदेश को अपने विवेक और अनुभव की कसौटी पर परखें।', 'संदेह को दबाएँ नहीं—विनम्रता से प्रश्न पूछें।', 'अपने निर्णयों की जिम्मेदारी शांत भाव से स्वयं लें।']],
 
   ['atheist_rational_benefit',
-    ['নাস্তিক গীতা', 'যুক্তিবাদী', 'atheist gita', 'non religious', 'नास्तिक गीता', 'tarkshil'],
+    ['নাস্তিক গীতা', 'যুক্তিবাদী', 'atheist gita', 'non religious', 'blind faith', 'rational peace', 'rationalist', 'नास्तिक गीता', 'tarkshil'],
     ['BG-2.48', 'BG-6.5', 'BG-18.63'],
     ['নাস্তিক বা যুক্তিবাদী মানুষও কি গীতা থেকে উপকার পেতে পারে?', 'Can an atheist or rationalist benefit from the Gita?', 'क्या नास्तिक या तर्कशील व्यक्ति भी गीता से लाभ पा सकता है?'],
     ['পার্থ, অবশ্যই পারে—এবং এই প্রশ্নটি করার মধ্যেই তোমার খোলা ও সৎ মনটি প্রকাশ পেয়েছে।', 'Partha, absolutely yes—and asking openly shows intellectual honesty.', 'पार्थ, बिल्कुल हाँ—ऐसा प्रश्न पूछना ही खुले व ईमानदार मन की पहचान है।'],

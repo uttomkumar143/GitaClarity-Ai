@@ -945,6 +945,7 @@ app.post('/api/v1/ask', async (c) => {
     }
   }
 
+  const expansionMod = await import('../../src/core/knowledgeExpansion');
   const response = await runAskKrishnaEngine(
     {
       question: req.question,
@@ -991,6 +992,10 @@ app.post('/api/v1/ask', async (c) => {
         });
       }
       return map;
+    },
+    {
+      extraPlaybooks: expansionMod.EXTRA_PLAYBOOKS,
+      extraLexicon: expansionMod.EXTRA_TRANSLITERATION_LEXICON,
     }
   );
 
