@@ -50,7 +50,7 @@ export const FEELING_STARTERS: FeelingStarter[] = [
     id: 'grieving',
     label: { en: 'I am grieving', bn: 'শোকে ভারী মন', hi: 'मैं शोक में हूँ' },
     category: 'grief',
-    verseIds: ['BG-2.14', 'BG-2.20', 'BG-1.46'],
+    verseIds: ['BG-2.14', 'BG-6.5', 'BG-9.22'],
     promptHint: {
       en: 'I am going through loss and grief right now and feel heavy.',
       bn: 'আমি একটি গভীর ক্ষতির শোকের মধ্য দিয়ে যাচ্ছি এবং মন ভারী হয়ে আছে।',

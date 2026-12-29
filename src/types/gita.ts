@@ -111,6 +111,15 @@ export interface DecisionOption {
   title: string;
   benefit: string;
   risk: string;
+  longTermCost?: string;
+  worstCaseRisk?: string;
+  reversibility?: 'easy' | 'moderate' | 'hard';
+  reversibilityLabel?: string;
+  riskLevel?: 'low' | 'medium' | 'high';
+  riskLevelLabel?: string;
+  horizon?: 'short' | 'long';
+  horizonLabel?: string;
+  impactedValues?: string;
 }
 
 export interface ActionTask {
@@ -141,6 +150,10 @@ export interface DecisionRecord {
   selectedOption?: 'A' | 'B' | 'C';
   followUpNote?: string;
   checkedInAt?: string;
+  guna?: 'sattva' | 'rajas' | 'tamas';
+  biasLabel?: string;
+  devilsAdvocateQuestions?: string[];
+  guardrailNote?: string;
 }
 
 export interface JournalEntry {

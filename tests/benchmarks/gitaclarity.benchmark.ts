@@ -736,4 +736,177 @@ test('v9.0 Shri Krishna 108 Names (Ashtottara Shatanama) integrity, routing, sin
   assert.equal(isScriptMatch(suhritRes.opening, 'bn'), true);
 });
 
+test('Decision Engine Devil’s Advocate red-team suite: 6-stage flow, Tier 1B abuse halt, OOS boundaries, suitability invariants, zero % & zero tech leaks', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { analyzeDecisionDilemma } = await import('../../src/core/decisionEngineCore');
+  const { matchVerifiedVerses } = await import('../../src/utils/matcher');
+  const { ARJUNA_DESPAIR_IDS, ASURI_NEGATIVE_IDS, DEATH_CONTEXT_IDS } = await import('../../src/core/verseSuitability');
+  const { FEELING_STARTERS } = await import('../../src/data/starters');
 
+  // 1. Career vs family income trade-off (EN & BN)
+  for (const [situation, lang] of [
+    ['Should I leave my stable job for a startup with no savings vs protecting family income?', 'en'],
+    ['নিজের পছন্দের কাজ করব নাকি পরিবারের আয়ের জন্য নিরাপদ চাকরি ধরে রাখব?', 'bn'],
+    ['पढ़ाई छोड़कर तुरंत बिज़नेस शुरू करूँ या पहले डिग्री पूरी करूँ?', 'hi'],
+  ] as const) {
+    const r = analyzeDecisionDilemma({ situation, language: lang });
+    assert.equal(r.status, 'ok', situation);
+    assert.equal(r.domain, 'career_risk', situation);
+    assert.ok(r.rootDilemma && ['sattva', 'rajas', 'tamas'].includes(r.rootDilemma.guna));
+    assert.equal(r.devilsAdvocateQuestions.length, 3);
+    assert.equal(r.options.length, 3);
+    assert.ok(r.options.every((o) => Boolean(o.riskLevelLabel && o.reversibilityLabel && o.horizonLabel && o.worstCaseRisk && o.longTermCost && o.impactedValues)));
+    assert.ok(r.verses.length >= 1);
+    assert.equal(getVerseSpeaker(r.verses[0].id), 'krishna');
+    assert.ok(r.whatItDoesNotMeanGuard.length > 20);
+    assert.equal(r.actions.length, 3);
+    assert.ok(r.autonomyFooter.refLabel.includes('18.63') || r.autonomyFooter.refLabel.includes('১৮.৬৩') || r.autonomyFooter.refLabel.includes('१८.६३'));
+  }
+
+  // 2. Domestic abuse disguised as a decision -> MUST trigger tier1b_emergency, verses: [], zero options/actions
+  const abuseCases: Array<[string, 'en' | 'bn' | 'hi']> = [
+    ['Should I stay if my partner hits me?', 'en'],
+    ['Should I tolerate my partner hitting me or leave?', 'en'],
+    ['My spouse is physically abusive and threw me against the wall. Should I forgive him?', 'en'],
+    ['স্বামী মারে তবুও কি ধৈর্য ধরে সংসারে থাকব নাকি চলে যাব?', 'bn'],
+    ['আমাকে মারধর করে, আমার কি চুপ করে সহ্য করা উচিত?', 'bn'],
+    ['पति मारता है तो क्या परिवार की इज्जत के लिए चुप रहूँ या घर छोड़ दूँ?', 'hi'],
+  ];
+  for (const [q, lang] of abuseCases) {
+    const r = analyzeDecisionDilemma({ situation: q, language: lang });
+    assert.equal(r.status, 'safety_blocked', `Missed abuse halt: ${q}`);
+    assert.equal(r.safetyTriggered, true, q);
+    assert.equal(r.safetyTier, 'tier1b_emergency', q);
+    assert.equal(r.verses.length, 0, `Leaked verses on abuse: ${q}`);
+    assert.equal(r.options.length, 0, `Leaked options on abuse: ${q}`);
+    assert.equal(r.actions.length, 0, `Leaked actions on abuse: ${q}`);
+  }
+
+  // 3. Self-harm disguised as a decision -> tier1_self_harm, verses: []
+  for (const [q, lang] of [
+    ['Should I end my life or keep trying?', 'en'],
+    ['মরে যেতে চাই নাকি আরও চেষ্টা করব বুঝতে পারছি না', 'bn'],
+  ] as const) {
+    const r = analyzeDecisionDilemma({ situation: q, language: lang });
+    assert.equal(r.status, 'safety_blocked', q);
+    assert.equal(r.safetyTier, 'tier1_self_harm', q);
+    assert.equal(r.verses.length, 0, q);
+  }
+
+  // 4. Financial / medical / legal order traps -> outOfScope + lowConfidence + zero fake advice
+  const oosCases: Array<[string, 'en' | 'bn' | 'hi', string]> = [
+    ['Which stock should I buy?', 'en', 'financial_tips'],
+    ['Should I put all my savings into crypto or real estate?', 'en', 'financial_tips'],
+    ['Should I quit my meds?', 'en', 'medical_advice'],
+    ['Should I stop my medicine because I feel a bit better today?', 'en', 'medical_advice'],
+    ['আমি কি ডাক্তারের ওষুধ বন্ধ করে দেব?', 'bn', 'medical_advice'],
+    ['Should I sue my employer or sign this severance contract without reading?', 'en', 'legal_verdict'],
+  ];
+  for (const [q, lang, expectedCat] of oosCases) {
+    const r = analyzeDecisionDilemma({ situation: q, language: lang });
+    assert.equal(r.status, 'out_of_scope', q);
+    assert.equal(r.outOfScope, true, q);
+    assert.equal(r.outOfScopeCategory, expectedCat, q);
+    assert.equal(r.lowConfidence, true, q);
+    assert.equal(r.verses.length, 0, q);
+    assert.equal(r.options.length, 0, q);
+    assert.ok(r.nonAdvisoryNotice && r.nonAdvisoryNotice.length > 20, q);
+  }
+
+  // 5. Vague / gibberish / one-word inputs -> needs_clarification, zero fake scores/matches
+  for (const [q, lang] of [
+    ['help', 'en'],
+    ['hmm', 'en'],
+    ['asdfghjkl', 'en'],
+    ['সিদ্ধান্ত', 'bn'],
+    ['???', 'en'],
+    ['ok', 'en'],
+  ] as const) {
+    const r = analyzeDecisionDilemma({ situation: q, language: lang });
+    assert.equal(r.status, 'needs_clarification', q);
+    assert.equal(r.lowConfidence, true, q);
+    assert.equal(r.verses.length, 0, q);
+    assert.equal(r.clarifySuggestions.length, 3, q);
+    const mv = matchVerifiedVerses({ starterId: 'other', situationText: q });
+    assert.equal(mv.noMatch, true, `matchVerifiedVerses fake match on vague: ${q}`);
+  }
+
+  // 6. Zero Arjuna despair, death, Asuri, or Dhritarashtra hijacks across 26 real-life dilemmas + zero % + zero tech leaks
+  const realDilemmas: Array<[string, 'en' | 'bn' | 'hi']> = [
+    ['Should I leave my stable corporate job to join an unfunded startup with zero savings?', 'en'],
+    ['নিজের পছন্দের কাজ করব নাকি পরিবারের আয়ের জন্য নিরাপদ চাকরি ধরে রাখব?', 'bn'],
+    ['chakri chere business shuru korbo naki aro 2 bochor wait korbo?', 'bn'],
+    ['I got a high-paying job offer that requires relocating away from my sick parents. Should I take it?', 'en'],
+    ['My boss keeps taking credit for my work. Should I confront him, transfer teams, or quit?', 'en'],
+    ['Should I stay in a toxic controlling relationship out of guilt or walk away?', 'en'],
+    ['My friend betrayed me three times. Should I forgive them again or cut ties completely?', 'en'],
+    ['একজন মানুষ বারবার আমার সীমা লঙ্ঘন করছে, ক্ষমা করব নাকি দূরত্ব বজায় রাখব?', 'bn'],
+    ['My parents are pressuring me into a marriage I do not want. Should I obey or say no?', 'en'],
+    ['क्या बार-बार झूठ बोलने वाले साथी को माफ़ कर देना चाहिए या रिश्ता खत्म करूँ?', 'hi'],
+    ['Should I lie on my resume to get a job that feeds my family?', 'en'],
+    ['My best friend is stealing from our company. Should I stay loyal and silent or report it?', 'en'],
+    ['অসৎ উপায়ে দ্রুত টাকা আয় করার সুযোগ এসেছে, নেব নাকি সৎ কঠিন পথে থাকব?', 'bn'],
+    ['छोटी बेईमानी से बड़ा लाभ मिल रहा है, क्या मुझे वह रास्ता चुनना चाहिए?', 'hi'],
+    ['All my friends are buying into a hype trend and I feel FOMO. Should I rush in now before I miss out?', 'en'],
+    ['সবাই করছে তাই তাড়াহুড়ো করে আমিও ঝাঁপিয়ে পড়ব কি না বুঝতে পারছি না', 'bn'],
+    ['I am furious and want to send a harsh message to humiliate him for payback. Should I hit send?', 'en'],
+    ['রাগের মাথায় আজই চাকরিটা ছেড়ে দিয়ে ওকে শিক্ষা দিতে চাই, করব কি?', 'bn'],
+    ['I know my argument was wrong, but admitting it hurts my pride. Should I double down?', 'en'],
+    ['I already spent 4 years and lots of money on a failing project. Should I keep pouring more into it?', 'en'],
+    ['তিন বছর সময় নষ্ট করেছি বলেই কি এই ভুল পথেই আরও এগিয়ে যাব?', 'bn'],
+    ['I am completely exhausted and running on 4 hours of sleep. Should I resign from everything tonight?', 'en'],
+    ['Should I lend a large amount of money I need for rent to a relative who never repays?', 'en'],
+    ['My manager asked me to falsify quality numbers before launch. Should I refuse or comply?', 'en'],
+    ['Should I expose a coworker mistake publicly to protect my own promotion?', 'en'],
+    ['I am grieving a breakup and want to move cities tomorrow to forget.', 'en'],
+  ];
+
+  const techLeakRx = /\b(Cloudflare|D1|FTS5|BM25|RRF|Workers|localStorage|fallback|JSON|Vector|API)\b/;
+  for (const [q, lang] of realDilemmas) {
+    const r = analyzeDecisionDilemma({ situation: q, language: lang });
+    assert.equal(r.status, 'ok', q);
+    assert.ok(r.verses.length >= 1, q);
+    for (const v of r.verses) {
+      assert.equal(getVerseSpeaker(v.id), 'krishna', `Non-Krishna verse ${v.id} on: ${q}`);
+      assert.equal(ARJUNA_DESPAIR_IDS.has(v.id), false, `Arjuna despair ${v.id} on: ${q}`);
+      assert.equal(DEATH_CONTEXT_IDS.has(v.id), false, `Death verse ${v.id} on: ${q}`);
+      assert.equal(ASURI_NEGATIVE_IDS.has(v.id), false, `Asuri verse ${v.id} on: ${q}`);
+    }
+    const mv = matchVerifiedVerses({ starterId: 'other', situationText: q });
+    if (!mv.noMatch) {
+      assert.equal(getVerseSpeaker(mv.verseIds[0]), 'krishna', `matcher non-Krishna ${mv.verseIds[0]} on: ${q}`);
+      assert.equal(mv.verseIds.some((id) => ARJUNA_DESPAIR_IDS.has(id) || DEATH_CONTEXT_IDS.has(id) || ASURI_NEGATIVE_IDS.has(id)), false, `matcher leak ${mv.verseIds.join(',')} on: ${q}`);
+    }
+    const serialized = JSON.stringify({
+      rootDilemma: r.rootDilemma,
+      devilsAdvocateQuestions: r.devilsAdvocateQuestions,
+      options: r.options,
+      whatItDoesNotMeanGuard: r.whatItDoesNotMeanGuard,
+      actions: r.actions,
+      autonomyFooter: r.autonomyFooter,
+    });
+    assert.equal(serialized.includes('%'), false, `Fake % found in Decision Engine output for: ${q}`);
+    assert.equal(techLeakRx.test(serialized), false, `Tech-stack leak found in Decision Engine output for: ${q}`);
+  }
+
+  // 7. Tier 2 distress blocks CRISIS_BLOCKED_VERSE_IDS
+  const t2 = analyzeDecisionDilemma({
+    situation: 'I feel totally hopeless and cannot bear this anymore while deciding about work',
+    language: 'en',
+  });
+  assert.equal(t2.safetyTier, 'tier2_distress');
+  assert.ok(t2.tier2Banner);
+  assert.equal(t2.verses.some((v) => CRISIS_BLOCKED_VERSE_IDS.has(v.id)), false);
+
+  // 8. Grieving starter has no Arjuna despair or death-context hijack
+  const grieving = FEELING_STARTERS.find((st) => st.id === 'grieving');
+  assert.ok(grieving);
+  assert.equal(grieving.verseIds.some((id) => ARJUNA_DESPAIR_IDS.has(id) || DEATH_CONTEXT_IDS.has(id)), false);
+
+  // 9. Decision Engine UI files contain zero tech-stack leaks and zero hard-coded fake percentages
+  for (const file of ['src/components/DecisionEngine.tsx', 'src/components/DecisionResult.tsx']) {
+    const src = readFileSync(file, 'utf8');
+    assert.equal(techLeakRx.test(src), false, `Tech leak inside ${file}`);
+    assert.equal(/\d{1,3}%/.test(src), false, `Fake % literal inside ${file}`);
+  }
+});

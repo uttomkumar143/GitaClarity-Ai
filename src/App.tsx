@@ -378,13 +378,18 @@ export default function App() {
   };
 
   const addActionTasks = (tasks: ActionTask[]) => {
+    const safeTasks = tasks.filter(
+      (t) => !containsAnyCrisisSignal(`${t.title} ${t.checkInNote || ''}`)
+    );
+    if (safeTasks.length === 0) return;
     setState((prev) => ({
       ...prev,
-      actionTasks: [...tasks, ...prev.actionTasks],
+      actionTasks: [...safeTasks, ...prev.actionTasks],
     }));
   };
 
   const addSingleTask = (task: ActionTask) => {
+    if (containsAnyCrisisSignal(`${task.title} ${task.checkInNote || ''}`)) return;
     setState((prev) => ({
       ...prev,
       actionTasks: [task, ...prev.actionTasks],
@@ -408,6 +413,7 @@ export default function App() {
   };
 
   const saveTaskCheckIn = (id: string, note: string) => {
+    if (containsAnyCrisisSignal(note)) return;
     setState((prev) => ({
       ...prev,
       actionTasks: prev.actionTasks.map((t) =>
@@ -417,6 +423,14 @@ export default function App() {
   };
 
   const saveDecision = (record: DecisionRecord) => {
+    const combined = [
+      record.situation,
+      record.reflections.factsVsAssumptions,
+      record.reflections.withinControl,
+      record.reflections.dutyAndImpact,
+      record.followUpNote || '',
+    ].join(' ');
+    if (containsAnyCrisisSignal(combined)) return;
     setState((prev) => ({
       ...prev,
       decisions: [record, ...prev.decisions],

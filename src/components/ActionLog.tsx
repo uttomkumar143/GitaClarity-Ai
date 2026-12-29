@@ -311,7 +311,17 @@ export function ActionLog({
                       <button
                         type="button"
                         onClick={() => {
-                          onSaveCheckIn(task.id, sanitizeUserText(noteDraft, 300));
+                          const cleanNote = sanitizeUserText(noteDraft, 300);
+                          if (cleanNote) {
+                            const gate = evaluateSafetyGate(cleanNote);
+                            if (gate.triggered) {
+                              setSafetyResult(gate);
+                              setNoteDraft('');
+                              setActiveNoteId(null);
+                              return;
+                            }
+                          }
+                          onSaveCheckIn(task.id, cleanNote);
                           setActiveNoteId(null);
                         }}
                         className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-semibold cursor-pointer whitespace-nowrap"

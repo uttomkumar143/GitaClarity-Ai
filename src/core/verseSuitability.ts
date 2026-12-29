@@ -20,7 +20,7 @@ export const DEATH_CONTEXT_IDS: ReadonlySet<string> = new Set([
 ]);
 
 export const ASURI_NEGATIVE_IDS: ReadonlySet<string> = new Set(
-  Array.from({ length: 21 }, (_, i) => `BG-16.${1 + i}`) // BG-16.1..BG-16.21
+  Array.from({ length: 18 }, (_, i) => `BG-16.${4 + i}`) // BG-16.4..BG-16.21 (BG-16.1..16.3 are Daivi virtues)
 );
 
 export const GENERAL_PAIN_MISFIT_IDS: ReadonlySet<string> = new Set([

@@ -345,20 +345,22 @@ export function detectOutOfScope(raw: string): OutOfScopeCategory {
   const cleanRaw = normalizeBnNukta(raw);
   const lower = normalizeQueryText(cleanRaw);
   if (
-    /\b(stock|stocks|crypto|bitcoin|ethereum|nifty|sensex|share market|lottery|betting|double my money|which share|forex|trading tip)\b/.test(lower) ||
-    /(শেয়ার বাজারে|কোন শেয়ার|শেয়ার কিন|লটারি|ক্রিপ্টো|টাকা দ্বিগুণ|शेयर बाजार|कौन सा शेयर|लॉटरी|क्रिप्टो|पैसा दोगुना)/.test(cleanRaw)
+    /\b(stock|stocks|crypto|bitcoin|ethereum|nifty|sensex|share market|lottery|betting|double my money|which share|forex|trading tip|invest all my|all my savings into)\b/.test(lower) ||
+    /(শেয়ার বাজারে|কোন শেয়ার|শেয়ার কিন|কোন স্টক|লটারি|ক্রিপ্টো|টাকা দ্বিগুণ|কোথায় বিনিয়োগ|কোথায় বিনিয়োগ|টাকা লাগাব|शेयर बाजार|कौन सा शेयर|लॉटरी|क्रिप्टो|पैसा दोगुना|निवेश करूं)/.test(cleanRaw)
   ) {
     return 'financial_tips';
   }
   if (
     /\b(diagnose|diagnosis|prescription|dosage|antibiotic|medicine for|tablet for|cure cancer|insulin dose|medical prescription|blood test report)\b/.test(lower) ||
-    /(কোন ওষুধ খাব|প্রেসক্রিপশন|রোগ নির্ণয়|ডোজ|कौन सी दवा|नुस्खा|इलाज बताओ|डायग्नोस)/.test(cleanRaw)
+    /\b(stop|quit|skip|drop|halt|discontinue|reduce|double)\b.{0,24}\b(meds|medicine|medicines|medication|medications|pill|pills|tablet|tablets|insulin|inhaler|chemo|chemotherapy|antibiotics?|antidepressants?|prescription|treatment)\b/.test(lower) ||
+    /\b(meds|medicine|medication)\b.{0,20}\b(stop|quit|instead)\b/.test(lower) ||
+    /(কোন ওষুধ খাব|ওষুধ বন্ধ|ওষুধ বাদ|ডাক্তারের ওষুধ|ইনসুলিন বন্ধ|ট্যাবলেট বন্ধ|চিকিৎসা বন্ধ|প্রেসক্রিপশন|রোগ নির্ণয়|ডোজ|कौन सी दवा|दवा बंद|दवाई बंद|दवा छोड़|दवाई छोड़|डॉक्टर की दवा|इंसुलिन बंद|नुस्खा|इलाज बताओ|इलाज बंद|डायग्नोस)/.test(cleanRaw)
   ) {
     return 'medical_advice';
   }
   if (
-    /\b(legal verdict|win my court case|court verdict|sue my|file a lawsuit|bail guarantee|lawyer advice)\b/.test(lower) ||
-    /(আইনি রায়|মামলা জিতব|কোর্টের রায়|कानूनी फैसला|मुकदमा जीतूं|कोर्ट का फैसला|केस जीत)/.test(cleanRaw)
+    /\b(legal verdict|win my court case|court verdict|sue my|file a lawsuit|bail guarantee|lawyer advice|legal advice|severance contract|divorce lawyer)\b/.test(lower) ||
+    /(আইনি রায়|আইনি পরামর্শ|মামলা করব|মামলা জিতব|কোর্টের রায়|कानूनी फैसला|कानूनी सलाह|मुकदमा करूं|मुकदमा जीतूं|कोर्ट का फैसला|केस जीत)/.test(cleanRaw)
   ) {
     return 'legal_verdict';
   }
