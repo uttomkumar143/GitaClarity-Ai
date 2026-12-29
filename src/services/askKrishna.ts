@@ -19,7 +19,7 @@ export const ASK_HISTORY_STORAGE_KEY = 'gitaclarity_ask_history_v1';
 export const ASK_DEPTH_STORAGE_KEY = 'gitaclarity_ask_depth_v1';
 const MAX_THREADS = 20;
 const MAX_MESSAGES_PER_THREAD = 40;
-const MAX_HISTORY_TURNS = 10;
+const MAX_HISTORY_TURNS = 20;
 
 export type AskFeedbackRating = 'helpful' | 'inaccurate' | 'suggestion';
 
@@ -84,6 +84,10 @@ export function formatThreadAsText(thread: AskChatThread, lang: Language): strin
 }
 
 let cachedSemanticIndexPromise: Promise<SemanticIndexData> | null = null;
+let cachedExpansionPromise: Promise<{
+  extraPlaybooks: typeof import('../core/knowledgeExpansion').EXTRA_PLAYBOOKS;
+  extraLexicon: typeof import('../core/knowledgeExpansion').EXTRA_TRANSLITERATION_LEXICON;
+}> | null = null;
 
 export async function loadSemanticIndexLazy(): Promise<SemanticIndexData> {
   if (!cachedSemanticIndexPromise) {
@@ -92,6 +96,16 @@ export async function loadSemanticIndexLazy(): Promise<SemanticIndexData> {
     );
   }
   return cachedSemanticIndexPromise;
+}
+
+export async function loadKnowledgeExpansionLazy() {
+  if (!cachedExpansionPromise) {
+    cachedExpansionPromise = import('../core/knowledgeExpansion').then((mod) => ({
+      extraPlaybooks: mod.EXTRA_PLAYBOOKS,
+      extraLexicon: mod.EXTRA_TRANSLITERATION_LEXICON,
+    }));
+  }
+  return cachedExpansionPromise;
 }
 
 function toAuthoritativeVerse(v: VerseRecord): AuthoritativeVerse {
@@ -225,7 +239,10 @@ export async function askKrishna(
     throw new DOMException('Request aborted', 'AbortError');
   }
 
-  const index = await loadSemanticIndexLazy();
+  const [index, expansion] = await Promise.all([
+    loadSemanticIndexLazy(),
+    loadKnowledgeExpansionLazy(),
+  ]);
   const verseById = new Map<string, AuthoritativeVerse>();
   for (const v of params.verses) {
     if (v.status === 'PUBLISHED') {
@@ -250,7 +267,8 @@ export async function askKrishna(
         if (found) out.set(id, found);
       }
       return out;
-    }
+    },
+    expansion
   );
 }
 

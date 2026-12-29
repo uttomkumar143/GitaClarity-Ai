@@ -43,13 +43,75 @@ export interface KnowledgeRouteResult {
   isFactual: boolean;
   doubt: DoubtResolverEntry | null;
   playbook: UpadeshPlaybook | null;
+  secondaryPlaybook: UpadeshPlaybook | null;
   atlas: AtlasHighlight | null;
   glossaryTerm: GlossaryEntry | null;
   boostedVerseIds: string[];
   hasStrongMatch: boolean;
 }
 
-function scoreTriggers(raw: string, norm: string, triggers: readonly string[]): number {
+const BOUNDARY_CHAR_RX = /[\s.,?!।॥:;()'"“”‘’\-—/\\[\]{}]/;
+// Common trailing Indic vowel signs/case endings allowed after a trigger length >= 3
+// when the LEFT edge is strictly a word boundary (blocks বৈ+রাগ+্য, ग+लत, क+दम, स्थित+प्र+ग्य).
+const BN_ALLOWED_SUFFIX_RX = /^(?:|ে|ের|র|কে|তে|য়|য়ে|ই|ও|টা|টি)$/;
+const HI_ALLOWED_SUFFIX_RX = /^(?:|े|ें|ों|ा|ी|ु|ू|ै|ैँ|ो|ौ|ं|ः)$/;
+
+function isIndicBoundaryMatch(haystack: string, needle: string, allowInflection: boolean): boolean {
+  if (!needle) return false;
+  let idx = haystack.indexOf(needle);
+  while (idx !== -1) {
+    const before = idx === 0 ? ' ' : haystack[idx - 1];
+    const leftOk = BOUNDARY_CHAR_RX.test(before);
+    const afterPos = idx + needle.length;
+    const after = afterPos >= haystack.length ? ' ' : haystack[afterPos];
+    let rightOk = BOUNDARY_CHAR_RX.test(after);
+
+    if (!rightOk && leftOk && allowInflection && needle.length >= 3) {
+      // Check up to 2 chars before next boundary
+      let end = afterPos;
+      while (end < haystack.length && !BOUNDARY_CHAR_RX.test(haystack[end]) && end - afterPos <= 3) {
+        end++;
+      }
+      if (end - afterPos <= 2 && (end >= haystack.length || BOUNDARY_CHAR_RX.test(haystack[end]))) {
+        const tail = haystack.slice(afterPos, end);
+        if (/[\u0980-\u09FF]/.test(needle) && BN_ALLOWED_SUFFIX_RX.test(tail)) rightOk = true;
+        else if (/[\u0900-\u097F]/.test(needle) && HI_ALLOWED_SUFFIX_RX.test(tail)) rightOk = true;
+      }
+    }
+
+    if (leftOk && rightOk) return true;
+    idx = haystack.indexOf(needle, idx + 1);
+  }
+  return false;
+}
+
+function isAsciiBoundaryMatch(haystack: string, needle: string): boolean {
+  if (!needle) return false;
+  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Allow optional plural 's' for nouns of length >= 5 (e.g., "argument" -> "arguments")
+  const pluralOpt = !needle.includes(' ') && needle.length >= 5 && /[a-z]$/.test(needle) && !needle.endsWith('s') ? 's?' : '';
+  const rx = new RegExp(`(?:^|[^a-z0-9])${escaped}${pluralOpt}(?:$|[^a-z0-9])`, 'i');
+  return rx.test(haystack);
+}
+
+function matchesTriggerBoundary(haystack: string, needle: string, allowInflection = true): boolean {
+  if (!needle || !haystack) return false;
+  if (needle.includes(' ')) {
+    // Multi-word phrase: check left boundary of first word and right boundary of last word
+    const idx = haystack.indexOf(needle);
+    if (idx === -1) return false;
+    const before = idx === 0 ? ' ' : haystack[idx - 1];
+    const afterPos = idx + needle.length;
+    const after = afterPos >= haystack.length ? ' ' : haystack[afterPos];
+    return BOUNDARY_CHAR_RX.test(before) && (BOUNDARY_CHAR_RX.test(after) || (allowInflection && /[\u0980-\u09FF\u0900-\u097F]/.test(needle) && afterPos < haystack.length && (BN_ALLOWED_SUFFIX_RX.test(haystack.slice(afterPos, afterPos + 1)) || HI_ALLOWED_SUFFIX_RX.test(haystack.slice(afterPos, afterPos + 1)))));
+  }
+  if (/^[a-z0-9'-]+$/i.test(needle)) {
+    return isAsciiBoundaryMatch(haystack, needle);
+  }
+  return isIndicBoundaryMatch(haystack, needle, allowInflection && needle.length >= 3);
+}
+
+function scoreTriggers(raw: string, norm: string, triggers: readonly string[], allowInflection = true): number {
   let score = 0;
   const rawLow = raw.toLowerCase();
   const phon = normalizePhoneticVariants(raw);
@@ -58,12 +120,13 @@ function scoreTriggers(raw: string, norm: string, triggers: readonly string[]): 
     const tNorm = normalizeQueryText(trig);
     const tPhon = normalizePhoneticVariants(trig);
     if (!tLow) continue;
-    if (
-      rawLow.includes(tLow) ||
-      (tNorm.length >= 3 && norm.includes(tNorm)) ||
-      (tPhon.length >= 3 && phon.includes(tPhon))
-    ) {
-      score += tLow.includes(' ') ? 3.2 : tLow.length >= 6 ? 2.4 : 1.7;
+    // Strict boundary for single words of any script — prevents hari/bhari, exam/example, রাগ/বৈরাগ্য, लत/गलत, तप/स्थितप्रग्य
+    const matched =
+      matchesTriggerBoundary(rawLow, tLow, allowInflection) ||
+      (tNorm.length >= 3 && matchesTriggerBoundary(norm, tNorm, allowInflection)) ||
+      (tPhon.length >= 3 && matchesTriggerBoundary(phon, tPhon, allowInflection));
+    if (matched) {
+      score += tLow.includes(' ') ? 3.2 : tLow.length >= 6 ? 2.4 : 1.75;
     }
   }
   return score;
@@ -73,9 +136,25 @@ function safeFilterVerses(ids: string[], blockDistress: boolean): string[] {
   return blockDistress ? ids.filter((id) => !isVerseBlockedInDistress(id)) : [...ids];
 }
 
+const EVERYDAY_TIME_RX =
+  /\b(?:spend(?:ing)?\s+time|free\s+time|first\s+time|every\s+time|any\s+time|same\s+time|part\s+time|full\s+time|on\s+time|next\s+time|last\s+time|good\s+time|hard\s+time|long\s+time|most\s+of\s+the\s+time|some\s+time|more\s+time|enough\s+time|less\s+time|waste\s+time)\b/i;
+
+const GITA_TIME_PHILO_RX =
+  /(?:what\s+is\s+time|time\s+in\s+(?:the\s+)?gita|kala|kalatattva|cosmic\s+time|impermanen|destroys?\s+all|কালতত্ত্ব|কাল\s+কী|সময়ের\s+দর্শন|গীতায়\s+সময়|समय\s+क्या\s+है|काल\s+तत्व|गीता\s+में\s+समय)/i;
+
+const ENVY_WORD_RX =
+  /(?:jealous|envy|envious|compar(?:e|ing|ison)|inferiority|rival|হিংসা|ঈর্ষা|তুলনা|ईर्ष्या|जलन|तुलना|jalan|hingsha)/i;
+
+const STUDY_OR_SCROLL_RX =
+  /(?:scroll|scrolling|study|studying|porashona|poralekha|padhai|phone|mobile|reel|reels|পড়াশোনা|পড়ালেখা|পড়া|पढ़ाई|ফোন|মোবাইল)/i;
+
 export function routeKnowledgeModules(
   rawQuery: string,
-  options: { blockDistress: boolean; lang: 'bn' | 'en' | 'hi' }
+  options: {
+    blockDistress: boolean;
+    lang: 'bn' | 'en' | 'hi';
+    extraPlaybooks?: readonly UpadeshPlaybook[];
+  }
 ): KnowledgeRouteResult {
   const norm = normalizeQueryText(rawQuery);
   const rawLow = normalizeDigits(rawQuery.normalize('NFC')).toLowerCase();
@@ -90,10 +169,14 @@ export function routeKnowledgeModules(
     for (const vid of safeFilterVerses(factual.verseIds, options.blockDistress)) boostSet.add(vid);
   }
 
-  // 1. Check Doubt Resolvers (37 tough objections) — skip if direct factual hit already found
+  // Note: When factual AND personal guidance/distress coexist (e.g. "how many verses and best verse for peace"),
+  // keep factual AND allow playbooks below so multi-intent handler can answer BOTH!
+  const allowGuidanceAlongFactual = Boolean(factual && !isFactual);
+
+  // 1. Check Doubt Resolvers (37 tough objections) — skip if pure direct factual hit already found
   let bestDoubt: DoubtResolverEntry | null = null;
   let bestDoubtScore = 0;
-  if (!factual) {
+  if (!factual || allowGuidanceAlongFactual) {
     for (const d of DOUBT_RESOLVERS) {
       if (options.blockDistress && d.suppressInCrisis) continue;
       const sc = scoreTriggers(rawQuery, norm, d.triggers);
@@ -108,46 +191,76 @@ export function routeKnowledgeModules(
     }
   }
 
-  // 2. Check Upadesh Playbooks (78 real-life dilemmas)
-  // NEVER trigger a generic emotional/decision playbook on a factual question!
+  // 2. Check Upadesh Playbooks (81 core + optional lazy-loaded expansion playbooks)
+  // NEVER trigger a generic emotional/decision playbook on a pure factual question!
   let bestPlaybook: UpadeshPlaybook | null = null;
+  let secondaryPlaybook: UpadeshPlaybook | null = null;
   let bestPbScore = 0;
-  if (!factual && !isFactual) {
-    for (const pb of UPADESH_PLAYBOOKS) {
+  let secondPbScore = 0;
+  if (!isFactual && (!factual || allowGuidanceAlongFactual)) {
+    const allPlaybooks: readonly UpadeshPlaybook[] = options.extraPlaybooks?.length
+      ? [...UPADESH_PLAYBOOKS, ...options.extraPlaybooks]
+      : UPADESH_PLAYBOOKS;
+
+    const scored: Array<{ pb: UpadeshPlaybook; sc: number }> = [];
+    for (const pb of allPlaybooks) {
       if (options.blockDistress && pb.suppressInCrisis) continue;
-      const sc = scoreTriggers(rawQuery, norm, pb.triggers);
-      if (sc > bestPbScore) {
-        bestPbScore = sc;
-        bestPlaybook = pb;
+      // Guard: bare 'social media' without envy/comparison must not hijack study/scroll queries
+      const effectiveTriggers =
+        pb.id === 'jealousy_comparison' && STUDY_OR_SCROLL_RX.test(rawLow) && !ENVY_WORD_RX.test(rawLow)
+          ? pb.triggers.filter((t) => t.toLowerCase() !== 'social media')
+          : pb.triggers;
+      const sc = scoreTriggers(rawQuery, norm, effectiveTriggers);
+      if (sc >= 1.75) {
+        scored.push({ pb, sc });
       }
     }
-    if (bestPbScore < 1.8) bestPlaybook = null;
-    if (bestPlaybook) {
+    scored.sort((a, b) => b.sc - a.sc);
+    if (scored[0]) {
+      bestPlaybook = scored[0].pb;
+      bestPbScore = scored[0].sc;
       for (const vid of safeFilterVerses(bestPlaybook.verseIds, options.blockDistress)) boostSet.add(vid);
     }
+    if (scored[1] && scored[1].pb.id !== bestPlaybook?.id && scored[1].sc >= 1.75 && bestPbScore - scored[1].sc <= 3.5) {
+      // Pick a genuinely distinct secondary playbook for dual-problem multi-intent queries
+      const primaryTop = bestPlaybook?.verseIds[0];
+      const alt = scored.slice(1).find((cand) => cand.pb.id !== bestPlaybook?.id && cand.pb.verseIds[0] !== primaryTop);
+      if (alt) {
+        secondaryPlaybook = alt.pb;
+        secondPbScore = alt.sc;
+        for (const vid of safeFilterVerses(secondaryPlaybook.verseIds.slice(0, 2), options.blockDistress)) {
+          boostSet.add(vid);
+        }
+      }
+    }
+    void secondPbScore;
   }
 
   // 3. Check Gita Atlas / Encyclopedia / Epithets / Chapters
   let atlas: AtlasHighlight | null = null;
 
-  // 3a. Krishna Epithets ("কেশব শব্দের অর্থ", "vasudeva", "hrishikesha", etc.)
+  // 3a. Krishna Epithets ("কেশব শবদের অর্থ", "vasudeva", "hrishikesha", etc.)
+  // Strict word-boundary matching so "hari" NEVER matches Hinglish "bhari"!
+  const bnMap: Record<string, string> = {
+    keshava: 'কেশব', hrishikesha: 'হৃষীকেশ', madhusudana: 'মধুসূদন', govinda: 'গোবিন্দ',
+    janardana: 'জনার্দন', achyuta: 'অচ্যুত', vasudeva: 'বাসুদেব', yogeshwara: 'যোগেশ্বর',
+    purushottama: 'পুরুষোত্তম', jagannivasa: 'জগন্নিবাস', madhava: 'মাধব', varshneya: 'বার্ষ্ণেয়',
+    kamalapatraksha: 'কমলপত্রাক্ষ', parameshvara: 'পরমেশ্বর', mahayogeshvara: 'মহাযোগেশ্বর', hari: 'হরি',
+  };
   for (const ep of KRISHNA_EPITHETS) {
     const names = [ep.sanskrit, ep.iast.toLowerCase(), ep.id];
-    const bnMap: Record<string, string> = {
-      keshava: 'কেশব', hrishikesha: 'হৃষীকেশ', madhusudana: 'মধুসূদন', govinda: 'গোবিন্দ',
-      janardana: 'জনার্দন', achyuta: 'অচ্যুত', vasudeva: 'বাসুদেব', yogeshwara: 'যোগেশ্বর',
-      purushottama: 'পুরুষোত্তম', jagannivasa: 'জগন্নিবাস', madhava: 'মাধব', varshneya: 'বার্ষ্ণেয়',
-      kamalapatraksha: 'কমলপত্রাক্ষ', parameshvara: 'পরমেশ্বর', mahayogeshvara: 'মহাযোগেশ্বর', hari: 'হরি',
-    };
     const bnName = bnMap[ep.id];
-    if (names.some((n) => rawLow.includes(n.toLowerCase())) || (bnName && rawLow.includes(bnName))) {
+    const matched =
+      names.some((n) => matchesTriggerBoundary(rawLow, n.toLowerCase(), false)) ||
+      Boolean(bnName && matchesTriggerBoundary(rawLow, bnName, true));
+    if (matched) {
       const safeIds = safeFilterVerses(ep.verseIds, options.blockDistress);
       atlas = {
         kind: 'epithet',
         id: ep.id,
         title: {
-          bn: `${ep.sanskrit} (${bnName || ep.iast})`,
-          en: `${ep.sanskrit} · ${ep.iast}`,
+          bn: `${bnName || ep.iast}`,
+          en: `${ep.iast}`,
           hi: `${ep.sanskrit} (${ep.iast})`,
         },
         summary: {
@@ -257,7 +370,7 @@ export function routeKnowledgeModules(
     boostSet.add('BG-2.54');
   }
 
-  // 3c. 18-Chapter Summary Queries ("অধ্যায় ২ সারসংক্ষেপ", "chapter 12 summary", "১৮ অধ্যায়ের সারসংক্ষেপ")
+  // 3c. 18-Chapter Summary Queries ("অধ্যায় ২ সারসংক্ষেপ", "chapter 12 summary", "summarize chapter 12")
   if (!atlas) {
     const allChMatch = /(18.*chapter|১৮.*অধ্যায়|18.*अध्याय|all chapters|সম্পূর্ণ গীতার সার)/.test(rawLow);
     if (allChMatch) {
@@ -276,8 +389,8 @@ export function routeKnowledgeModules(
       boostSet.add('BG-12.13');
       boostSet.add('BG-18.63');
     } else {
-      const chMatch = /(?:chapter|ch|অধ্যায়|अध्याय)\s*([1-9][0-9]?)\b/.exec(rawLow);
-      if (chMatch && /(summary|overview|about|সারসংক্ষেপ|মূল কথা|বিষয়|सारांश|सार)/.test(rawLow)) {
+      const chMatch = /(?:chapter|ch|অধ্যায়|অধ্যায়|अध्याय)\s*([1-9][0-9]?)\b/.exec(rawLow);
+      if (chMatch && /(summariz|summaris|summary|overview|about|brief|explain\s+chapter|সারসংক্ষেপ|সংক্ষিপ্ত|মূল কথা|বিষয়|सारांश|सार)/.test(rawLow)) {
         const chNum = Number(chMatch[1]);
         const entry = CHAPTER_ATLAS.find((c) => c.number === chNum);
         if (entry) {
@@ -306,13 +419,24 @@ export function routeKnowledgeModules(
     let bestTScore = 0;
     for (const t of GITA_TATTVAS) {
       if (t.id === 'kshetra_kshetrajna' && /(কুরুক্ষেত্র|kurukshetra|कुरुक्षेत्र)/.test(rawLow)) continue;
-      const sc = scoreTriggers(rawQuery, norm, t.triggers);
+      // Guard: kalatattva must NOT trigger on everyday "spend time" / "sometimes" without Gita time philosophy framing
+      if (t.id === 'kalatattva' && (EVERYDAY_TIME_RX.test(rawLow) || !GITA_TIME_PHILO_RX.test(rawLow))) {
+        const nonTimeTriggers = t.triggers.filter((tr) => !/^(?:time|সময়|সময়|समय)$/i.test(tr));
+        const sc = scoreTriggers(rawQuery, norm, nonTimeTriggers, true);
+        if (sc > bestTScore) {
+          bestTScore = sc;
+          bestTattva = t;
+        }
+        continue;
+      }
+      // Allow case endings on length >= 3 triggers (e.g. আত্মা -> আত্মার); short 2-char roots like तप / दम remain strictly bounded inside isIndicBoundaryMatch
+      const sc = scoreTriggers(rawQuery, norm, t.triggers, true);
       if (sc > bestTScore) {
         bestTScore = sc;
         bestTattva = t;
       }
     }
-    if (bestTattva && bestTScore >= 1.7) {
+    if (bestTattva && bestTScore >= 1.75) {
       const safeIds = safeFilterVerses(bestTattva.verseIds, options.blockDistress);
       atlas = {
         kind: 'tattva',
@@ -326,17 +450,17 @@ export function routeKnowledgeModules(
     }
   }
 
-  // 4. Glossary Term Lookup (287 verified terms)
+  // 4. Glossary Term Lookup (287 verified terms) — strict word boundaries!
   let glossaryTerm: GlossaryEntry | null = null;
   const asksDef = /(অর্থ|মানে|কাকে বলে|meaning|what is|define|अर्थ|मतलब|किसे कहते)/.test(rawLow);
   if (!factual && (asksDef || (!isFactual && !atlas && !bestDoubt && !bestPlaybook))) {
     for (const g of SANSKRIT_GLOSSARY) {
-      const iastClean = g.iast.toLowerCase().replace(/[^a-z\s-]/g, '');
+      const iastClean = g.iast.toLowerCase().replace(/[^a-z\s-]/g, '').trim();
       const bnWord = g.meaning.bn.split(/[ ,—(]/)[0]?.trim() || '';
       if (
-        (g.sanskrit.length >= 2 && rawQuery.includes(g.sanskrit)) ||
-        (iastClean.length >= 5 && rawLow.includes(iastClean)) ||
-        (asksDef && bnWord.length >= 4 && rawQuery.includes(bnWord))
+        (g.sanskrit.length >= 2 && isIndicBoundaryMatch(rawQuery, g.sanskrit, false)) ||
+        (iastClean.length >= 5 && isAsciiBoundaryMatch(rawLow, iastClean)) ||
+        (asksDef && bnWord.length >= 4 && isIndicBoundaryMatch(rawQuery, bnWord, true))
       ) {
         glossaryTerm = g;
         safeFilterVerses(g.verseIds, options.blockDistress).slice(0, 2).forEach((id) => boostSet.add(id));
@@ -350,7 +474,8 @@ export function routeKnowledgeModules(
     isFactual,
     doubt: bestDoubt,
     playbook: bestPlaybook,
-    atlas: factual
+    secondaryPlaybook,
+    atlas: factual && (!allowGuidanceAlongFactual || !atlas)
       ? {
           kind: 'factual',
           id: factual.id,

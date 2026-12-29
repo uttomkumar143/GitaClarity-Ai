@@ -34,12 +34,19 @@ export const STUDY_MISFIT_IDS: ReadonlySet<string> = new Set([
   'BG-18.8',  // fear of bodily pain
 ]);
 
+export const RITUAL_GUNA_MISFIT_IDS: ReadonlySet<string> = new Set([
+  'BG-17.10', // tamasic food
+  'BG-17.12', // rajasic/showy sacrifice
+  'BG-17.22', // tamasic/disrespectful charity
+]);
+
 export interface QuerySuitabilityContext {
   explicitRefsCount: number;
   intent: FollowUpIntent;
   asksAboutArjunaOrCh1: boolean;
   asksAboutDeathLoss: boolean;
   asksAboutAsuriOrEgo: boolean;
+  asksAboutRitualOrGuna: boolean;
   isGeneralPainOrComfort: boolean;
   isStudyOrExam: boolean;
   isDirectActionRequest: boolean;
@@ -65,15 +72,19 @@ export function detectQuerySuitabilityContext(
 
   const asksAboutAsuriOrEgo =
     explicitRefsCount > 0 ||
-    /(অসুর|আসুরিক|দৈবী|অহংকার|দম্ভ|লোভ|লালচ|অহঙ্কার|chapter 16|asuri|demonic|arrogant|arrogance|ego|greed|pride|असुर|आसुरी|अहंकार|दंभ|लोभ|अध्याय 16)/.test(low);
+    /(অসুর|আসুরিক|দৈবী|অহংকার|দম্ভ|লোভ|লালচ|অহঙ্কার|chapter 16|asuri|demonic|arrogant|arrogance|greed|অধ্যায় 16|असुर|आसुरी|अहंकार|दंभ|लोभ|अध्याय 16)/.test(low);
+
+  const asksAboutRitualOrGuna =
+    explicitRefsCount > 0 ||
+    /(যজ্ঞ|দান|আহার|খাবার|ভোজন|সত্ত্ব|রজঃ|তমঃ|ত্রিগুণ|তপস্যা|chapter 17|chapter 14|sacrifice|yajna|charity|donation|dana|food|diet|ahara|guna|gunas|sattva|rajas|tamas|rajasic|tamasic|austerity|tapas|यज्ञ|दान|आहार|भोजन|सत्व|रजस|तमस|त्रिगुण|तप|अध्याय 17|अध्याय 14)/.test(low);
 
   const isStudyOrExam =
-    /(পড়ালেখা|পড়াশোনা|পরালেখা|পরা লেখাই|পড়া লেখাই|পড়া শুনা|পরীক্ষা|রেজাল্ট|মার্কস|পাস|ফেল|ছাত্র|পড়াশোনায়|\b(?:poralekha|pora lekha|porasuna|pora suna|porasona|padhai|exam|exams|marks|study|studying|student|result|failed exam)\b|पढ़ाई|परीक्षा|रिजल्ट|छात्र|अंक|फेल)/.test(low) ||
+    /(পড়ালেখা|পড়াশোনা|পরালেখা|পরা লেখাই|পড়া লেখাই|পড়া শুনা|পরীক্ষা|পরিক্ষা|রেজাল্ট|মার্কস|পাস|ফেল|ছাত্র|পড়াশোনায়|\b(?:poralekha|pora lekha|porasuna|pora suna|porasona|padhai|parhai|exam|exams|marks|study|studying|student|result|failed exam)\b|पढ़ाई|पढाइ|परीक्षा|रिजल्ट|छात्र|अंक|फेल)/.test(low) ||
     /(?:^|\s)(?:পরালেখা|পড়ালেখা|পরা লেখাই|পড়ালেখা)(?:\s|$)/.test(norm);
 
   const isGeneralPainOrComfort =
     !asksAboutDeathLoss &&
-    /(অনেক কষ্টে|খুব কষ্ট|কষ্টে আছি|কষ্ট হচ্ছে|মন খুব খারাপ|মন খারাপ|মন ভালো নেই|ভেতরে ভেঙে|যন্ত্রণা হচ্ছে|in pain|hurting inside|heart is heavy|feeling awful|so much pain|feeling low|बहुत दुख|बहुत तकलीफ|मन बहुत खराब|मन भारी|अंदर से टूट|kosto lagche|koshto lagche|koste achi|mon kharap|mon bhalo nei)/.test(low);
+    /(অনেক কষ্টে|খুব কষ্ট|কষ্টে আছি|কষ্ট হচ্ছে|মন খুব খারাপ|মন খারাপ|মন ভালো নেই|মনটা ভারী|ভেতরে ভেঙে|যন্ত্রণা হচ্ছে|in pain|hurting inside|heart is heavy|feeling awful|so much pain|feeling low|बहुत दुख|बहुत तकलीफ|मन बहुत खराब|मन भारी|अंदर से टूट|kosto lagche|koshto lagche|koste achi|mon kharap|mon bhalo nei|dil bhari)/.test(low);
 
   const isDirectActionRequest =
     intent === 'action_plan' ||
@@ -90,6 +101,7 @@ export function detectQuerySuitabilityContext(
     asksAboutArjunaOrCh1,
     asksAboutDeathLoss,
     asksAboutAsuriOrEgo,
+    asksAboutRitualOrGuna,
     isGeneralPainOrComfort,
     isStudyOrExam,
     isDirectActionRequest,
@@ -130,16 +142,13 @@ export function isVerseSuitableForQuery(
     return false;
   }
 
-  // Hard-exclude Asuri / arrogant archetypes from advice & encouragement slots
-  if (
-    !ctx.asksAboutAsuriOrEgo &&
-    ASURI_NEGATIVE_IDS.has(verseId) &&
-    (ctx.isDirectActionRequest ||
-      ctx.isGeneralPainOrComfort ||
-      ctx.isStudyOrExam ||
-      ctx.intent === 'simplify' ||
-      isPrimarySlot)
-  ) {
+  // Hard-exclude Asuri / arrogant archetypes unless the user explicitly asked about Asuri traits/ego/Ch.16
+  if (!ctx.asksAboutAsuriOrEgo && ASURI_NEGATIVE_IDS.has(verseId)) {
+    return false;
+  }
+
+  // Exclude tamasic/rajasic ritual/food/charity verses unless asked about rituals, charity, food, or gunas
+  if (!ctx.asksAboutRitualOrGuna && RITUAL_GUNA_MISFIT_IDS.has(verseId)) {
     return false;
   }
 
